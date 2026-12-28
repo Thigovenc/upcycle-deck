@@ -7,6 +7,9 @@ package io.github.thigovenc.upcycledeck
  */
 object AgentAddress {
     const val DEFAULT_PORT = 8765
+
+    /** Leads to the PC while a USB cable is plugged in: the agent sets it up (`adb.rs`). */
+    const val USB = "https://127.0.0.1:8765"
     private val hostPattern = Regex("^[A-Za-z0-9.-]+$")
 
     fun normalize(input: String): String? {

@@ -267,8 +267,11 @@ class MainActivity : Activity() {
     private fun remember(target: Target) {
         val key = CookieManager.getInstance().getCookie(target.base).orEmpty().split("; ")
             .firstOrNull { it.startsWith("$KEY_COOKIE=") }?.substringAfter('=') ?: return
+        // The cable is always tried, so keep the network address for when it is unplugged.
+        val known = pairedAgent()?.takeIf { it.fingerprint == target.fingerprint }?.base
+        val address = if (target.base == AgentAddress.USB && known != null) known else target.base
         prefs.edit()
-            .putString(KEY_ADDRESS, target.base)
+            .putString(KEY_ADDRESS, address)
             .putString(KEY_FINGERPRINT, target.fingerprint)
             .putString(KEY_KEY, key)
             .apply()
