@@ -6,7 +6,8 @@ use serde::Serialize;
 use tokio::sync::broadcast;
 
 use crate::domain::pomodoro::PomodoroView;
-use crate::domain::stats::CpuSnapshot;
+use crate::domain::processes::TopPrograms;
+use crate::domain::stats::{CpuSnapshot, DisksSnapshot, MemorySnapshot, NetworkSnapshot};
 use crate::domain::wellness::{BreakView, Period};
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -14,6 +15,14 @@ use crate::domain::wellness::{BreakView, Period};
 pub enum Event {
     #[serde(rename = "stats.cpu")]
     Cpu(CpuSnapshot),
+    #[serde(rename = "stats.memory")]
+    Memory(MemorySnapshot),
+    #[serde(rename = "stats.disks")]
+    Disks(DisksSnapshot),
+    #[serde(rename = "stats.network")]
+    Network(NetworkSnapshot),
+    #[serde(rename = "stats.processes")]
+    Processes(TopPrograms),
     #[serde(rename = "theme")]
     Theme { id: String },
     /// The pages or the buttons changed; panels ask for them again.
@@ -41,6 +50,10 @@ impl Event {
     pub fn topic(&self) -> &'static str {
         match self {
             Event::Cpu(_) => "stats.cpu",
+            Event::Memory(_) => "stats.memory",
+            Event::Disks(_) => "stats.disks",
+            Event::Network(_) => "stats.network",
+            Event::Processes(_) => "stats.processes",
             Event::Theme { .. } => "theme",
             Event::Layout { .. } => "layout",
             Event::Pomodoro { .. } => "pomodoro",

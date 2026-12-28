@@ -51,7 +51,7 @@ Every theme must set all of these in `tokens.css`, inside `:root[data-theme="<id
 | --- | --- |
 | Base colors | `--color-bg`, `--color-surface`, `--color-surface-alt`, `--color-border`, `--color-text`, `--color-text-muted` |
 | Status colors | `--color-good`, `--color-warning`, `--color-critical` |
-| Data accents | `--color-cpu`, `--color-gpu`, `--color-memory`, `--color-network`, `--color-media`, `--color-ai`, `--color-focus`, `--color-calendar`, `--color-wellness` |
+| Data accents | `--color-cpu`, `--color-gpu`, `--color-memory`, `--color-disks`, `--color-network`, `--color-media`, `--color-ai`, `--color-focus`, `--color-calendar`, `--color-wellness` |
 | Deck tiles | `--color-deck-1` … `--color-deck-6`, `--color-icon` |
 | Type | `--font-display`, `--font-body`, `--font-data` |
 | Shape | `--radius-card`, `--border-width`, `--shadow-card`, `--shadow-small`, `--shadow-pressed`, `--press-transform`, `--titlebar-height`, `--gap` |

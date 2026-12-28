@@ -5,6 +5,7 @@ pub mod json_config;
 pub mod json_devices;
 pub mod json_water;
 pub mod mdns;
-pub mod sysinfo_cpu;
+pub mod sysinfo_processes;
+pub mod sysinfo_stats;
 pub mod system_runner;
 pub mod tls_identity;

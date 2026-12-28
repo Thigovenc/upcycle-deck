@@ -21,6 +21,11 @@ export interface Wellness {
   break_minutes: number;
 }
 
+/** Mirrors `ProcessSettings` in the agent's `domain/processes.rs`. */
+export interface Processes {
+  can_end: boolean;
+}
+
 /** Mirrors `AgentConfig` in the agent's `domain/config.rs`. */
 export interface Config {
   theme: string;
@@ -28,6 +33,7 @@ export interface Config {
   actions: Action[];
   pomodoro: Pomodoro;
   wellness: Wellness;
+  processes: Processes;
 }
 
 export interface Size {

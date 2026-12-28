@@ -5,6 +5,7 @@
 //! - `POST /api/pomodoro/{command}` start, pause, skip or reset the timer
 //! - `PUT  /api/water/{period}`    mark the water of a part of the day as drunk; `DELETE` takes it back
 //! - `POST /api/breaks/restart`    the person got up from the chair
+//! - `POST /api/processes/{name}/end` end a program, if that is turned on
 //! - `GET  /api/stream`            WebSocket: `{"type":"subscribe","topics":[...]}`, then live events
 //! - `GET  /pair`                 a form for the code; also what the app opens to check the certificate first
 //! - `GET  /pair?code=&name=`      exchange a pairing code for this device's key, kept in a cookie
@@ -33,6 +34,7 @@ use crate::application::actions::{ActionService, RunActionError};
 use crate::application::config::{ConfigService, layout_event, revision, theme_event};
 use crate::application::pairing::{PairError, PairingService};
 use crate::application::pomodoro::PomodoroService;
+use crate::application::processes::{EndError, ProcessService};
 use crate::application::wellness::WellnessService;
 use crate::bus::EventBus;
 use crate::domain::pomodoro::Command;
@@ -46,6 +48,7 @@ pub struct AppState {
     pub pairing: Arc<PairingService>,
     pub pomodoro: Arc<PomodoroService>,
     pub wellness: Arc<WellnessService>,
+    pub processes: Arc<ProcessService>,
 }
 
 /// The app sets the same cookie from the key it keeps.
@@ -62,6 +65,7 @@ pub fn router(state: AppState, panel_dir: Option<PathBuf>) -> Router {
         .route("/api/pomodoro/{command}", post(pomodoro))
         .route("/api/water/{period}", put(drink_water).delete(undo_water))
         .route("/api/breaks/restart", post(restart_break))
+        .route("/api/processes/{name}/end", post(end_program))
         .route("/api/stream", get(stream))
         .route_layer(middleware::from_fn_with_state(state.clone(), require_paired_device))
         .route("/", get(|| async { Redirect::temporary("/panel/") }))
@@ -205,6 +209,23 @@ async fn restart_break(State(state): State<AppState>) -> StatusCode {
     StatusCode::NO_CONTENT
 }
 
+async fn end_program(State(state): State<AppState>, Path(name): Path<String>) -> Response {
+    // Waits for the processes to go away, so it can't run between the other requests.
+    let ended = tokio::task::spawn_blocking(move || state.processes.end(&name)).await;
+    let error = match ended {
+        Ok(Ok(())) => return StatusCode::NO_CONTENT.into_response(),
+        Ok(Err(error)) => error,
+        Err(cause) => EndError::Failed(cause.into()),
+    };
+    let status = match &error {
+        EndError::TurnedOff | EndError::Protected(_) => StatusCode::FORBIDDEN,
+        EndError::NotRunning(_) => StatusCode::NOT_FOUND,
+        EndError::Refused(_) | EndError::Failed(_) => StatusCode::INTERNAL_SERVER_ERROR,
+    };
+    tracing::warn!(?error, "did not end a program");
+    (status, Json(json!({ "error": error.to_string() }))).into_response()
+}
+
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
 enum ClientMessage {
@@ -287,6 +308,7 @@ mod tests {
     use crate::application::config::tests::service as config_service;
     use crate::application::pairing::tests::service as pairing_service;
     use crate::application::pomodoro::tests::service as pomodoro_service;
+    use crate::application::processes::tests::service as process_service;
     use crate::application::wellness::tests::service as wellness_service;
     use crate::bus::Event;
     use crate::domain::stats::CpuSnapshot;
@@ -302,6 +324,7 @@ mod tests {
                 actions,
                 pomodoro: Arc::new(pomodoro_service(bus.clone())),
                 wellness: Arc::new(wellness_service(bus.clone())),
+                processes: Arc::new(process_service(bus.clone(), false)),
                 bus,
                 pairing: Arc::new(pairing_service()),
             },
@@ -333,6 +356,7 @@ mod tests {
             Request::post("/api/pomodoro/start"),
             Request::put("/api/water/morning"),
             Request::post("/api/breaks/restart"),
+            Request::post("/api/processes/game/end"),
             Request::get("/api/stream"),
             Request::get("/api/config").header("cookie", "upcycle_key=wrong"),
         ] {
@@ -485,6 +509,24 @@ mod tests {
             assert_eq!(app.clone().oneshot(request).await.unwrap().status(), expected);
             let shown = serde_json::to_value(state.wellness.water_event()).unwrap();
             assert_eq!(shown, json!({ "type": "water", "goal_ml": 2000, "taken": taken }));
+        }
+    }
+
+    #[tokio::test]
+    async fn ends_programs_only_when_turned_on() {
+        let (mut state, _) = state();
+        let cookie = paired(&state);
+        for (can_end, name, expected) in [
+            (false, "game", StatusCode::FORBIDDEN),
+            (true, "game", StatusCode::NO_CONTENT),
+            (true, "agent", StatusCode::FORBIDDEN),
+            (true, "a%2Fb", StatusCode::NOT_FOUND),
+        ] {
+            state.processes = Arc::new(process_service(state.bus.clone(), can_end));
+            let request = Request::post(format!("/api/processes/{name}/end")).header("cookie", &cookie);
+            let app = router(state.clone(), None);
+            let res = app.oneshot(request.body(Body::empty()).unwrap()).await.unwrap();
+            assert_eq!(res.status(), expected, "{name}");
         }
     }
 

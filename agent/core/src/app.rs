@@ -15,18 +15,20 @@ use crate::adapters::json_config::JsonConfigRepository;
 use crate::adapters::json_devices::JsonDeviceRepository;
 use crate::adapters::json_water::JsonWaterRepository;
 use crate::adapters::mdns::Announcement;
-use crate::adapters::sysinfo_cpu::SysinfoCpu;
+use crate::adapters::sysinfo_processes::SysinfoProcesses;
+use crate::adapters::sysinfo_stats::{SysinfoCpu, SysinfoDisks, SysinfoMemory, SysinfoNetwork};
 use crate::adapters::system_runner::SystemActionRunner;
 use crate::adapters::tls_identity::TlsIdentity;
 use crate::api::{self, AppState};
 use crate::application::actions::ActionService;
-use crate::application::collector::run_cpu_collector;
+use crate::application::collector::run_collector;
 use crate::application::config::ConfigService;
 use crate::application::invitation::Inviter;
 use crate::application::pairing::PairingService;
 use crate::application::pomodoro::PomodoroService;
+use crate::application::processes::ProcessService;
 use crate::application::wellness::WellnessService;
-use crate::bus::EventBus;
+use crate::bus::{Event, EventBus};
 use crate::console::{Console, HELP};
 
 /// Upcycle Deck agent: serves the panel and live data to your old phone.
@@ -77,8 +79,24 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
     let tls = RustlsConfig::from_config(Arc::new(identity.server_config()?));
 
     let actions = Arc::new(ActionService::new(configs.clone(), Arc::new(SystemActionRunner)));
-    let cpu = SysinfoCpu::new()?;
-    tokio::spawn(run_cpu_collector(Box::new(cpu), bus.clone(), Duration::from_secs(1)));
+    let second = Duration::from_secs(1);
+    tokio::spawn(run_collector(SysinfoCpu::new()?, Event::Cpu, bus.clone(), second));
+    tokio::spawn(run_collector(SysinfoMemory::new()?, Event::Memory, bus.clone(), second));
+    tokio::spawn(run_collector(
+        SysinfoNetwork::new()?,
+        Event::Network,
+        bus.clone(),
+        second,
+    ));
+    // Disks fill slowly, but a panel that has just opened should not wait long for them.
+    tokio::spawn(run_collector(SysinfoDisks, Event::Disks, bus.clone(), 3 * second));
+
+    let processes = Arc::new(ProcessService::new(
+        Box::new(SysinfoProcesses::new()?),
+        configs.clone(),
+        bus.clone(),
+    ));
+    tokio::spawn(processes.clone().run());
 
     let pomodoro = Arc::new(PomodoroService::new(configs.clone(), bus.clone()));
     tokio::spawn({
@@ -109,6 +127,7 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
         pairing: pairing.clone(),
         pomodoro,
         wellness,
+        processes,
     };
     let ip = if args.lan {
         IpAddr::V4(Ipv4Addr::UNSPECIFIED)

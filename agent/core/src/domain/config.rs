@@ -7,6 +7,7 @@ use thiserror::Error;
 use super::action::{Action, ActionError, ActionId, ActionKind};
 use super::layout::{Grid, Layout, LayoutError, Page, WidgetPlacement};
 use super::pomodoro::{PomodoroError, PomodoroSettings};
+use super::processes::ProcessSettings;
 use super::wellness::{WellnessError, WellnessSettings};
 
 /// Everything the agent keeps on disk: theme, layout, the actions buttons can run and settings of widgets.
@@ -21,6 +22,8 @@ pub struct AgentConfig {
     pub pomodoro: PomodoroSettings,
     #[serde(default)]
     pub wellness: WellnessSettings,
+    #[serde(default)]
+    pub processes: ProcessSettings,
 }
 
 /// The themes the panel has, one folder each in `panel/src/themes`.
@@ -64,8 +67,8 @@ impl AgentConfig {
         Ok(())
     }
 
-    /// The configuration written on first start: a CPU widget and four buttons, a page with the
-    /// Pomodoro and one with water and breaks.
+    /// The configuration written on first start: a CPU widget and four buttons, and pages with
+    /// system readings, the programs that use the most, the Pomodoro, and water and breaks.
     pub fn default_for_this_os() -> Self {
         let actions = default_actions();
         let mut widgets = vec![WidgetPlacement {
@@ -95,6 +98,54 @@ impl AgentConfig {
                     Page {
                         name: "Main".into(),
                         widgets,
+                    },
+                    Page {
+                        name: "System".into(),
+                        widgets: vec![
+                            WidgetPlacement {
+                                widget: "cpu".into(),
+                                x: 0,
+                                y: 0,
+                                w: 2,
+                                h: 1,
+                                options: json!({}),
+                            },
+                            WidgetPlacement {
+                                widget: "memory".into(),
+                                x: 2,
+                                y: 0,
+                                w: 2,
+                                h: 1,
+                                options: json!({}),
+                            },
+                            WidgetPlacement {
+                                widget: "disks".into(),
+                                x: 0,
+                                y: 1,
+                                w: 2,
+                                h: 1,
+                                options: json!({}),
+                            },
+                            WidgetPlacement {
+                                widget: "network".into(),
+                                x: 2,
+                                y: 1,
+                                w: 2,
+                                h: 1,
+                                options: json!({}),
+                            },
+                        ],
+                    },
+                    Page {
+                        name: "Processes".into(),
+                        widgets: vec![WidgetPlacement {
+                            widget: "processes".into(),
+                            x: 0,
+                            y: 0,
+                            w: 4,
+                            h: 2,
+                            options: json!({}),
+                        }],
                     },
                     Page {
                         name: "Focus".into(),
@@ -133,6 +184,7 @@ impl AgentConfig {
             actions,
             pomodoro: PomodoroSettings::default(),
             wellness: WellnessSettings::default(),
+            processes: ProcessSettings::default(),
         }
     }
 }
@@ -220,7 +272,7 @@ mod tests {
     #[test]
     fn reads_files_from_before_the_widget_settings() {
         let mut json = serde_json::to_value(AgentConfig::default_for_this_os()).unwrap();
-        for key in ["pomodoro", "wellness"] {
+        for key in ["pomodoro", "wellness", "processes"] {
             json.as_object_mut().unwrap().remove(key);
         }
         let config: AgentConfig = serde_json::from_value(json).unwrap();

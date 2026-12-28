@@ -37,6 +37,7 @@ Over a USB cable the agent is always at `127.0.0.1:8765` on the phone, whatever 
 | `POST /api/pomodoro/{command}` | `start`, `pause`, `skip` or `reset` the timer. `204`, or `400` for anything else. The new state arrives on the stream. |
 | `PUT /api/water/{period}` | Marks the water of the `morning`, `afternoon` or `evening` as drunk; `DELETE` takes the mark back. `204`, or `400` for another period. |
 | `POST /api/breaks/restart` | The person got up, so the time sitting counts from the beginning. `204`. |
+| `POST /api/processes/{name}/end` | Ends every process of a program, then `204`. `403` while the person has not allowed it on the PC, or if the PC needs the program; `404` if it is not running; `500` if the system refused. |
 | `GET /panel/*` | The panel's files. Public: they hold no data. |
 
 There is no way to change the configuration over the network, on purpose: it says which programs the buttons start. Only the editor and the terminal on the PC can.
@@ -51,6 +52,14 @@ The phone says which topics it wants; the agent then sends only those.
 
 // agent → phone, once per second while someone listens
 { "type": "stats.cpu", "name": "AMD Ryzen 9 7950X 16-Core Processor", "usage": 41.3, "cores": [38.0, 45.1] }
+{ "type": "stats.memory", "used": 13800000000, "total": 16900000000 }
+{ "type": "stats.network", "down": 1150000, "up": 17400 }
+
+// agent → phone, every 3 seconds while someone listens
+{ "type": "stats.disks", "disks": [{ "name": "C:", "used": 453000000000, "total": 510000000000 }] }
+
+// agent → phone, every 2 seconds while someone listens and a page has the widget: the five heaviest programs
+{ "type": "stats.processes", "programs": [{ "name": "firefox", "usage": 6.1, "memory": 2500000000, "can_end": false }] }
 
 // agent → phone, right after subscribing to "theme" and whenever it changes on the PC
 { "type": "theme", "id": "modern" }
@@ -68,6 +77,6 @@ The phone says which topics it wants; the agent then sends only those.
 { "type": "breaks", "left_ms": 2160000, "total_ms": 3600000, "finished": false }
 ```
 
-CPU values are percentages from 0 to 100 with one decimal. The agent keeps the Pomodoro and the phone only counts down between messages. `phase` is `focus`, `short_break` or `long_break`; `done` counts the focus sessions since the last long break; `finished` is true only when the previous phase has just run out, so panels call for attention. `breaks` works the same way: `left_ms` stays at 0 until the person gets up. Future topics: `stats.gpu`, `stats.memory`, `stats.network`, `media`, `ai.usage`, `calendar`, `tasks`.
+CPU values are percentages from 0 to 100 with one decimal. Memory and disks are in bytes, and the network in bytes per second. Each program adds up all its processes, and is ranked by its share of the processor or of the memory, whichever is larger. The agent keeps the Pomodoro and the phone only counts down between messages. `phase` is `focus`, `short_break` or `long_break`; `done` counts the focus sessions since the last long break; `finished` is true only when the previous phase has just run out, so panels call for attention. `breaks` works the same way: `left_ms` stays at 0 until the person gets up. Future topics: `stats.gpu`, `media`, `ai.usage`, `calendar`, `tasks`.
 
 TypeScript types will be generated from the Rust structs with `ts-rs`; today they live in `panel/src/core/types.ts`.

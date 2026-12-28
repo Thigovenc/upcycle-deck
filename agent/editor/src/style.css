@@ -39,6 +39,8 @@ input, select, textarea {
 textarea { resize: vertical; font-family: "Space Mono", monospace; }
 label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-weight: 600; }
 label > * { font-weight: 400; }
+.check { display: flex; align-items: center; gap: 8px; }
+.check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--teal); }
 :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 
 h1 { margin: 0; font: 400 19px "Archivo Black", sans-serif; }

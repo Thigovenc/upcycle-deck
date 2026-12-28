@@ -2,12 +2,20 @@ import { registerWidget } from "../core/registry";
 import { breaksWidget } from "./breaks";
 import { buttonWidget } from "./button";
 import { cpuWidget } from "./cpu";
+import { disksWidget } from "./disks";
+import { memoryWidget } from "./memory";
+import { networkWidget } from "./network";
 import { pomodoroWidget } from "./pomodoro";
+import { processesWidget } from "./processes";
 import { waterWidget } from "./water";
 
 /** Every built-in widget. A new widget is a new folder plus one line here. */
 export function registerBuiltInWidgets(): void {
   registerWidget(cpuWidget);
+  registerWidget(memoryWidget);
+  registerWidget(disksWidget);
+  registerWidget(networkWidget);
+  registerWidget(processesWidget);
   registerWidget(buttonWidget);
   registerWidget(pomodoroWidget);
   registerWidget(waterWidget);
