@@ -10,8 +10,8 @@ use crate::application::pairing::{CODE_LIFETIME, PairingService};
 
 pub struct Console {
     pub pairing: Arc<PairingService>,
-    /// Where the phone finds this agent, e.g. `192.168.0.10:8765`.
-    pub address: String,
+    /// Where the phone finds this agent now, e.g. `192.168.0.10:8765`.
+    pub address: Box<dyn Fn() -> String + Send>,
     pub port: u16,
     pub fingerprint: String,
 }
@@ -39,8 +39,9 @@ impl Console {
 
     fn pairing_screen(&self) -> anyhow::Result<String> {
         let code = self.pairing.new_code()?;
+        let address = (self.address)();
         // Light squares are drawn and dark ones left empty: terminals are usually dark.
-        let qr = QrCode::new(pairing_link(&self.address, &code, &self.fingerprint))?
+        let qr = QrCode::new(pairing_link(&address, &code, &self.fingerprint))?
             .render::<Dense1x2>()
             .dark_color(Dense1x2::Light)
             .light_color(Dense1x2::Dark)
@@ -48,12 +49,11 @@ impl Console {
         let fingerprint = self.fingerprint.replace('\n', "\n      ");
         Ok(format!(
             "\n{qr}\n\n  Scan it with the Upcycle Deck app. It works once, for {} minutes.\n\n  \
-             Without a camera, type in the app:\n    Address:  {}\n    Code:     {}-{}\n  \
+             Without a camera, type in the app:\n    Address:  {address}\n    Code:     {}-{}\n  \
              and check that the phone then shows exactly this:\n      {fingerprint}\n\n  \
              To use the panel in this computer's browser instead, open:\n    \
              https://127.0.0.1:{}/pair?code={code}\n\n{HELP}",
             CODE_LIFETIME.as_secs() / 60,
-            self.address,
             &code[..4],
             &code[4..],
             self.port,
@@ -104,7 +104,7 @@ mod tests {
     fn console() -> Console {
         Console {
             pairing: Arc::new(service()),
-            address: "192.168.0.10:8765".into(),
+            address: Box::new(|| "192.168.0.10:8765".into()),
             port: 8765,
             fingerprint: "AAAA BBBB\nCCCC DDDD".into(),
         }

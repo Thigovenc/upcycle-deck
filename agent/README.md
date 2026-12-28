@@ -5,6 +5,7 @@ The agent that runs on the PC (Windows and Linux), written in Rust.
 - Collects system data and publishes it on an in-process event bus (Phase 1: CPU).
 - Runs the actions behind the deck buttons (open a program, open a website).
 - Pairs devices with a one-time QR code and refuses any other.
+- Announces its address on the local network, so paired phones find it again.
 - Stores the configuration and serves the panel and the API (REST + WebSocket) to the phone.
 
 ## Layout
@@ -15,7 +16,7 @@ core/                 The agent itself (library + `upcycle-agent` binary)
     domain/           Action, Layout, AgentConfig, CpuSnapshot, PairedDevice: rules, no I/O
     ports.rs          Traits the application depends on (CpuSource, ActionRunner, ConfigRepository, DeviceRepository)
     application/      Use cases: run an action, collect readings, pair devices
-    adapters/         sysinfo CPU, system action runner, JSON config and device files, TLS certificate
+    adapters/         sysinfo CPU, system action runner, JSON config and device files, TLS certificate, mDNS announcement
     bus.rs            Event topics (stats.cpu, …)
     api.rs            Inbound adapter: REST, WebSocket, /pair, /panel/
     console.rs        Inbound adapter: QR code and commands in the terminal

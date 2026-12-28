@@ -31,11 +31,13 @@ While no device is paired it shows a QR code. Press **Enter** in this window whe
 
 1. Install the app: run it from Android Studio with the phone plugged in, or copy `app-debug.apk` to the phone and install it.
 2. Open **Upcycle Deck**, tap **Scan the QR code** and point the camera at the agent's window.
-3. The panel opens full screen and stays on. Next time it opens by itself.
+3. The panel opens full screen and stays on. Next time it opens by itself, even if the PC got another address on the network.
 
 **No camera?** Type the address and the pairing code shown below the QR code and tap **Connect**. The app then shows the PC's identity: continue only if it is the same as the one in the agent's window.
 
 Press **Back** to return to the pairing screen.
+
+**Stuck on "Looking for your PC…"?** Check that the agent is running with `--lan` and that both are on the same network. Some routers, mostly on guest networks, keep devices from finding each other. The phone then only finds the PC at its last address: if that changed, tap **Pair again**.
 
 ### Remove a device
 
