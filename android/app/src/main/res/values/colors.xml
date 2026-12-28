@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Retro theme colors, the same as the panel's tokens. -->
+<resources>
+    <color name="retro_bg">#ECDCC6</color>
+    <color name="retro_surface">#F6ECDC</color>
+    <color name="retro_ink">#2B2118</color>
+    <color name="retro_muted">#6E5A4A</color>
+    <color name="retro_yellow">#F2C14E</color>
+    <color name="retro_green">#2E9E6A</color>
+    <color name="retro_tomato">#E5603D</color>
+</resources>

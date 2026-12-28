@@ -1,0 +1,78 @@
+//! In-process event bus. Collectors publish, phone connections subscribe to the topics they show.
+
+use serde::Serialize;
+use tokio::sync::broadcast;
+
+use crate::domain::stats::CpuSnapshot;
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(tag = "type")]
+pub enum Event {
+    #[serde(rename = "stats.cpu")]
+    Cpu(CpuSnapshot),
+}
+
+impl Event {
+    pub fn topic(&self) -> &'static str {
+        match self {
+            Event::Cpu(_) => "stats.cpu",
+        }
+    }
+}
+
+pub struct EventBus {
+    tx: broadcast::Sender<Event>,
+}
+
+impl EventBus {
+    pub fn new(capacity: usize) -> Self {
+        let (tx, _) = broadcast::channel(capacity);
+        Self { tx }
+    }
+
+    /// Publishes to everyone listening. With no listener the event is simply dropped.
+    pub fn publish(&self, event: Event) {
+        let _ = self.tx.send(event);
+    }
+
+    pub fn subscribe(&self) -> broadcast::Receiver<Event> {
+        self.tx.subscribe()
+    }
+
+    /// Collectors skip work while nobody is connected.
+    pub fn has_subscribers(&self) -> bool {
+        self.tx.receiver_count() > 0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn events_serialize_with_their_topic_as_type() {
+        let e = Event::Cpu(CpuSnapshot {
+            name: "CPU".into(),
+            usage: 12.5,
+            cores: vec![10.0],
+        });
+        let v: serde_json::Value = serde_json::to_value(&e).unwrap();
+        assert_eq!(v["type"], "stats.cpu");
+        assert_eq!(v["usage"], 12.5);
+        assert_eq!(e.topic(), "stats.cpu");
+    }
+
+    #[tokio::test]
+    async fn subscribers_receive_published_events() {
+        let bus = EventBus::new(8);
+        assert!(!bus.has_subscribers());
+        let mut rx = bus.subscribe();
+        assert!(bus.has_subscribers());
+        bus.publish(Event::Cpu(CpuSnapshot {
+            name: "CPU".into(),
+            usage: 1.0,
+            cores: vec![],
+        }));
+        assert_eq!(rx.recv().await.unwrap().topic(), "stats.cpu");
+    }
+}

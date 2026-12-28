@@ -1,13 +1,24 @@
 # panel
 
-The web panel, written in TypeScript. The same code runs in the editor's live preview (on the PC) and in the Android app's WebView.
+The web panel, written in TypeScript with Vite. The same code runs in the Android app's WebView and, from Phase 3, in the editor's live preview.
 
 ```
-core/               Grid, pages, connection and widget registry
-widgets/<name>/     One widget per folder: index.ts, style.css and manifest.ts
-themes/<name>/      One theme per folder: theme.json, tokens.css, chrome.css (see themes/README.md)
+src/
+  core/               Connection (WebSocket), API client, widget registry, grid renderer, charts, icons
+  widgets/<name>/     One widget per folder: index.ts (definition) and style.css
+  themes/
+    base.css          Layout and card frame, built only from tokens
+    <theme>/          One theme per folder: theme.json and tokens.css (see themes/README.md)
+  main.ts
 ```
 
-Each widget declares in its `manifest` its grid size, the options shown in the editor and the data topics it subscribes to (`needs`).
+Each widget declares its grid size, its title and the stream topics it listens to (`needs`). Widgets only use theme tokens, never fixed colors.
 
-🚧 No code yet: work starts in Phase 1.
+## Develop
+
+```bash
+pnpm install
+pnpm dev     # http://localhost:5173/panel/, proxies /api to an agent on 127.0.0.1:8765
+pnpm test
+pnpm build   # dist/, served by the agent at /panel/
+```

@@ -1,0 +1,62 @@
+/* Retro: cream windows, colored title bars, thick outlines and hard shadows. */
+:root[data-theme="retro"] {
+  /* base colors */
+  --color-bg: #ecdcc6;
+  --color-surface: #f6ecdc;
+  --color-surface-alt: #e1cfb7;
+  --color-border: #2b2118;
+  --color-text: #2b2118;
+  --color-text-muted: #6e5a4a;
+
+  /* status */
+  --color-good: #2e9e6a;
+  --color-warning: #f2c14e;
+  --color-critical: #e5603d;
+
+  /* data accents */
+  --color-cpu: #2a9d8f;
+  --color-gpu: #2e9e6a;
+  --color-memory: #8f74c8;
+  --color-network: #f2c14e;
+  --color-media: #ef9aa8;
+  --color-ai: #3d7cc9;
+  --color-focus: #e5603d;
+  --color-calendar: #3d7cc9;
+
+  /* deck tiles */
+  --color-deck-1: #f2c14e;
+  --color-deck-2: #2a9d8f;
+  --color-deck-3: #ef9aa8;
+  --color-deck-4: #3d7cc9;
+  --color-deck-5: #2e9e6a;
+  --color-deck-6: #8f74c8;
+  --color-icon: #2b2118;
+
+  /* type */
+  --font-display: "Archivo Black", "Arial Black", sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-data: "Space Mono", ui-monospace, monospace;
+
+  /* shape */
+  --radius-card: 10px;
+  --border-width: 2.5px;
+  --shadow-card: 4px 4px 0 var(--color-border);
+  --shadow-small: 2px 2px 0 var(--color-border);
+  --shadow-pressed: 1px 1px 0 var(--color-border);
+  --press-transform: translate(3px, 3px);
+  --titlebar-height: 26px;
+  --gap: 14px;
+
+  /* charts */
+  --chart-line-width: 2.2;
+  --chart-fill-opacity: 0.35;
+  --chart-grid: rgba(43, 33, 24, 0.25);
+
+  /* motion */
+  --motion-duration: 120ms;
+}
+
+/* Ink-colored chart lines over a pastel fill. */
+:root[data-theme="retro"] .card {
+  --chart-stroke: var(--color-border);
+}

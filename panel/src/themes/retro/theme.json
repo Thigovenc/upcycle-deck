@@ -1,0 +1,9 @@
+{
+  "id": "retro",
+  "name": "Retro",
+  "author": "Thigovenc",
+  "colorScheme": "light",
+  "card": { "titleBar": true, "windowControls": true },
+  "motion": "full",
+  "fonts": ["Archivo Black", "Space Mono", "Inter"]
+}

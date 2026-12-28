@@ -1,0 +1,225 @@
+/* Layout and the card frame. Only theme tokens here: no colors, fonts or borders of its own. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#app {
+  height: 100%;
+  padding: var(--gap);
+  padding-left: max(var(--gap), env(safe-area-inset-left));
+  padding-right: max(var(--gap), env(safe-area-inset-right));
+}
+
+/* ---------------------------------------------------------------- page grid */
+.page {
+  display: grid;
+  height: 100%;
+  gap: var(--gap);
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--grid-rows), minmax(0, 1fr));
+}
+
+/* Portrait: two columns, widgets stacked in reading order, the page scrolls. */
+@media (orientation: portrait) {
+  .page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: minmax(130px, auto);
+    overflow-y: auto;
+    padding-bottom: var(--gap);
+  }
+  .page > .card {
+    grid-column: auto / span var(--pw) !important;
+    grid-row: auto / span var(--ph) !important;
+  }
+}
+
+/* ---------------------------------------------------------------- card frame */
+.card {
+  --accent: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.card[data-accent="cpu"] {
+  --accent: var(--color-cpu);
+}
+
+.card--frameless {
+  background: none;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.card__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: var(--titlebar-height);
+  padding: 0 10px;
+  background: var(--accent);
+  border-bottom: var(--border-width) solid var(--color-border);
+  font-family: var(--font-data);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--color-text);
+}
+
+:root[data-titlebar="false"] .card__bar {
+  background: none;
+  border-bottom: none;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+:root[data-window-controls="false"] .card__controls {
+  display: none;
+}
+
+.card__controls i {
+  font-style: normal;
+  margin-left: 8px;
+}
+
+.card__body {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px 12px;
+}
+
+.card--frameless .card__body {
+  padding: 0;
+}
+
+/* ---------------------------------------------------------------- small parts */
+.tag {
+  font-family: var(--font-data);
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 8px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: calc(var(--border-width) * 0.75) solid var(--color-border);
+  border-radius: calc(var(--radius-card) * 0.6);
+  box-shadow: var(--shadow-small);
+}
+
+.chart {
+  display: block;
+  width: 100%;
+}
+
+.status {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  font-family: var(--font-data);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--color-text);
+  background: var(--color-warning);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: calc(var(--radius-card) * 0.6);
+  box-shadow: var(--shadow-small);
+  z-index: 10;
+}
+
+.toasts {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--gap) * 2);
+  padding: 0 var(--gap);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 8px 16px;
+  font-family: var(--font-data);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-left: 12px solid var(--color-good);
+  border-radius: calc(var(--radius-card) * 0.6);
+  box-shadow: var(--shadow-small);
+  transition: opacity var(--motion-duration), transform var(--motion-duration);
+}
+
+.toast--error {
+  border-left-color: var(--color-critical);
+}
+
+.toast--leaving {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.fatal {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  gap: 14px;
+  text-align: center;
+  font-family: var(--font-data);
+}
+
+.fatal h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.fatal button {
+  justify-self: center;
+  padding: 8px 18px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--color-warning);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: calc(var(--radius-card) * 0.6);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+}
+
+:root[data-motion="none"] * {
+  transition: none !important;
+  animation: none !important;
+}
