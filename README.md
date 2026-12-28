@@ -95,7 +95,7 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
 - [x] **Phase 3 · Panel and editor:** pages you swipe between, Retro and Modern themes, visual editor with live preview, tray icon and pairing from the window
 - [ ] **Phase 4 · MVP widgets** (in progress)
   - [x] Focus: Pomodoro
-  - [ ] Wellness: water and breaks
+  - [x] Wellness: water and breaks
   - [ ] System, media, AI, today and deck
 - [ ] **Phase 5 · Release:** Terminal, Minimal and E-ink themes, theme guide, templates, installers and APK in GitHub Releases
 

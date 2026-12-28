@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { WidgetContext, WidgetInstance } from "../../core/registry";
 import type { PomodoroState, StreamEvent } from "../../core/types";
-import { clock, pomodoroWidget } from "./index";
+import { clock } from "../../core/clock";
+import { pomodoroWidget } from "./index";
 
 let send: (event: StreamEvent) => void;
 let body: HTMLElement;
@@ -13,7 +14,7 @@ const ready: PomodoroState = {
   type: "pomodoro", phase: "focus", running: false, left_ms: minutes(25), total_ms: minutes(25), done: 0, sessions: 4, finished: false,
 };
 const time = () => body.querySelector("[role=timer]")!.textContent;
-const main = () => body.querySelector<HTMLButtonElement>(".pomodoro__main")!;
+const main = () => body.querySelector<HTMLButtonElement>("[data-main]")!;
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });

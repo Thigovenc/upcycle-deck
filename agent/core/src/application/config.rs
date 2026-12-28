@@ -77,10 +77,10 @@ pub fn layout_event(config: &AgentConfig) -> Event {
 }
 
 /// Changes whenever a panel has to draw its pages again. The theme is left out: it needs no redrawing.
-/// The Pomodoro settings are in: drawing again asks for the timer again.
+/// The settings of widgets are in: drawing again asks for what they show again.
 pub fn revision(config: &AgentConfig) -> String {
     let actions: Vec<_> = config.actions.iter().map(|a| a.public_view()).collect();
-    let shown = serde_json::json!([config.layout, actions, config.pomodoro]).to_string();
+    let shown = serde_json::json!([config.layout, actions, config.pomodoro, config.wellness]).to_string();
     let mut hasher = DefaultHasher::new();
     shown.hash(&mut hasher);
     format!("{:016x}", hasher.finish())

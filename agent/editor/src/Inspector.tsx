@@ -1,6 +1,6 @@
 import { iconNames, iconSvg } from "../../../panel/src/core/icons";
 import { getWidget } from "../../../panel/src/core/registry";
-import { type Action, type Config, fullUrl, newActionId, type Pomodoro, type WidgetPlacement, withoutAction } from "./config";
+import { type Action, type Config, fullUrl, newActionId, type WidgetPlacement, withoutAction } from "./config";
 
 interface Props {
   config: Config;
@@ -55,7 +55,32 @@ export function Inspector({ config, widget, onConfig, onWidget, onRemove }: Prop
         </>
       )}
       {widget.widget === "pomodoro" && (
-        <PomodoroForm value={config.pomodoro} onChange={(pomodoro) => onConfig({ ...config, pomodoro })} />
+        <Numbers
+          title="Minutes"
+          value={config.pomodoro}
+          labels={{ focus: "Focus", short_break: "Short break", long_break: "Long break" }}
+          note="The long break comes after four focus sessions."
+          onChange={(pomodoro) => onConfig({ ...config, pomodoro })}
+        />
+      )}
+      {widget.widget === "water" && (
+        <Numbers
+          title="Every day"
+          value={config.wellness}
+          labels={{ water_ml: "Water, in ml" }}
+          step={250}
+          note="Split into morning, afternoon and evening."
+          onChange={(wellness) => onConfig({ ...config, wellness })}
+        />
+      )}
+      {widget.widget === "breaks" && (
+        <Numbers
+          title="Reminder"
+          value={config.wellness}
+          labels={{ break_minutes: "Get up every (minutes)" }}
+          note="It counts while Upcycle Deck is running, and starts again when you say you got up."
+          onChange={(wellness) => onConfig({ ...config, wellness })}
+        />
       )}
       <button className="danger" onClick={onRemove}>
         Remove widget
@@ -64,26 +89,33 @@ export function Inspector({ config, widget, onConfig, onWidget, onRemove }: Prop
   );
 }
 
-function PomodoroForm({ value, onChange }: { value: Pomodoro; onChange: (next: Pomodoro) => void }) {
-  const field = (key: keyof Pomodoro, label: string) => (
-    <label>
-      {label}
-      <input
-        type="number"
-        min={1}
-        max={180}
-        value={value[key] || ""}
-        onChange={(e) => onChange({ ...value, [key]: Number(e.target.value) })}
-      />
-    </label>
-  );
+interface NumbersProps<T> {
+  title: string;
+  value: T;
+  /** The settings to show, with their names. */
+  labels: Partial<Record<keyof T, string>>;
+  step?: number;
+  note: string;
+  onChange: (next: T) => void;
+}
+
+function Numbers<T extends object>({ title, value, labels, step = 1, note, onChange }: NumbersProps<T>) {
   return (
     <fieldset>
-      <legend>Minutes</legend>
-      {field("focus", "Focus")}
-      {field("short_break", "Short break")}
-      {field("long_break", "Long break")}
-      <p>The long break comes after four focus sessions.</p>
+      <legend>{title}</legend>
+      {(Object.entries(labels) as [keyof T & string, string][]).map(([key, label]) => (
+        <label key={key}>
+          {label}
+          <input
+            type="number"
+            min={step}
+            step={step}
+            value={(value[key] as number) || ""}
+            onChange={(e) => onChange({ ...value, [key]: Number(e.target.value) })}
+          />
+        </label>
+      ))}
+      <p>{note}</p>
     </fieldset>
   );
 }
