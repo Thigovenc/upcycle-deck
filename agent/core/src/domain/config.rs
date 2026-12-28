@@ -7,6 +7,7 @@ use thiserror::Error;
 use super::action::{Action, ActionError, ActionId, ActionKind};
 use super::layout::{Grid, Layout, LayoutError, Page, WidgetPlacement};
 use super::pomodoro::{PomodoroError, PomodoroSettings};
+use super::wellness::{WellnessError, WellnessSettings};
 
 /// Everything the agent keeps on disk: theme, layout, the actions buttons can run and settings of widgets.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -18,6 +19,8 @@ pub struct AgentConfig {
     pub actions: Vec<Action>,
     #[serde(default)]
     pub pomodoro: PomodoroSettings,
+    #[serde(default)]
+    pub wellness: WellnessSettings,
 }
 
 /// The themes the panel has, one folder each in `panel/src/themes`.
@@ -35,6 +38,8 @@ pub enum ConfigError {
     Action(#[from] ActionError),
     #[error(transparent)]
     Pomodoro(#[from] PomodoroError),
+    #[error(transparent)]
+    Wellness(#[from] WellnessError),
     #[error("two actions share the id '{0}'")]
     DuplicateAction(String),
     #[error("a button points at the action '{0}', which does not exist")]
@@ -45,6 +50,7 @@ impl AgentConfig {
     pub fn validate(&self) -> Result<(), ConfigError> {
         self.layout.validate()?;
         self.pomodoro.validate()?;
+        self.wellness.validate()?;
         let mut ids = HashSet::new();
         for action in &self.actions {
             action.validate()?;
@@ -58,7 +64,8 @@ impl AgentConfig {
         Ok(())
     }
 
-    /// The configuration written on first start: a CPU widget and four buttons, and a page with the Pomodoro.
+    /// The configuration written on first start: a CPU widget and four buttons, a page with the
+    /// Pomodoro and one with water and breaks.
     pub fn default_for_this_os() -> Self {
         let actions = default_actions();
         let mut widgets = vec![WidgetPlacement {
@@ -100,10 +107,32 @@ impl AgentConfig {
                             options: json!({}),
                         }],
                     },
+                    Page {
+                        name: "Wellness".into(),
+                        widgets: vec![
+                            WidgetPlacement {
+                                widget: "water".into(),
+                                x: 0,
+                                y: 0,
+                                w: 2,
+                                h: 2,
+                                options: json!({}),
+                            },
+                            WidgetPlacement {
+                                widget: "breaks".into(),
+                                x: 2,
+                                y: 0,
+                                w: 2,
+                                h: 2,
+                                options: json!({}),
+                            },
+                        ],
+                    },
                 ],
             },
             actions,
             pomodoro: PomodoroSettings::default(),
+            wellness: WellnessSettings::default(),
         }
     }
 }
@@ -189,11 +218,13 @@ mod tests {
     }
 
     #[test]
-    fn reads_files_written_before_the_pomodoro() {
+    fn reads_files_from_before_the_widget_settings() {
         let mut json = serde_json::to_value(AgentConfig::default_for_this_os()).unwrap();
-        json.as_object_mut().unwrap().remove("pomodoro");
+        for key in ["pomodoro", "wellness"] {
+            json.as_object_mut().unwrap().remove(key);
+        }
         let config: AgentConfig = serde_json::from_value(json).unwrap();
-        assert_eq!(config.pomodoro, PomodoroSettings::default());
+        assert_eq!(config, AgentConfig::default_for_this_os());
     }
 
     #[test]

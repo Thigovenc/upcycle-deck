@@ -13,6 +13,7 @@ use clap::Parser;
 use crate::adapters::adb::{self, PHONE_PORT};
 use crate::adapters::json_config::JsonConfigRepository;
 use crate::adapters::json_devices::JsonDeviceRepository;
+use crate::adapters::json_water::JsonWaterRepository;
 use crate::adapters::mdns::Announcement;
 use crate::adapters::sysinfo_cpu::SysinfoCpu;
 use crate::adapters::system_runner::SystemActionRunner;
@@ -24,6 +25,7 @@ use crate::application::config::ConfigService;
 use crate::application::invitation::Inviter;
 use crate::application::pairing::PairingService;
 use crate::application::pomodoro::PomodoroService;
+use crate::application::wellness::WellnessService;
 use crate::bus::EventBus;
 use crate::console::{Console, HELP};
 
@@ -83,6 +85,16 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
         let pomodoro = pomodoro.clone();
         async move { pomodoro.run().await }
     });
+    let wellness = Arc::new(WellnessService::new(
+        Arc::new(JsonWaterRepository::new(repo.path().with_file_name("water.json"))),
+        Box::new(|| chrono::Local::now().date_naive().to_string()),
+        configs.clone(),
+        bus.clone(),
+    ));
+    tokio::spawn({
+        let wellness = wellness.clone();
+        async move { wellness.run().await }
+    });
 
     let panel_dir = args.panel_dir.or_else(find_panel_dir);
     match &panel_dir {
@@ -96,6 +108,7 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
         bus,
         pairing: pairing.clone(),
         pomodoro,
+        wellness,
     };
     let ip = if args.lan {
         IpAddr::V4(Ipv4Addr::UNSPECIFIED)

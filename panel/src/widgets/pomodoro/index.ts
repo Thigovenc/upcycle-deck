@@ -1,21 +1,15 @@
 import "./style.css";
 import type { PomodoroCommand } from "../../core/api";
+import { chime } from "../../core/chime";
+import { clock } from "../../core/clock";
 import type { WidgetDefinition } from "../../core/registry";
 import type { PomodoroState } from "../../core/types";
-import { chime } from "./chime";
 
 const NAMES: Record<PomodoroState["phase"], string> = {
   focus: "Focus",
   short_break: "Short break",
   long_break: "Long break",
 };
-
-/** 1500000 → "25:00". Rounded up, so it shows 00:00 only when the time is up. */
-export function clock(ms: number): string {
-  const seconds = Math.max(0, Math.ceil(ms / 1000));
-  const two = (n: number) => String(n).padStart(2, "0");
-  return `${two(Math.floor(seconds / 60))}:${two(seconds % 60)}`;
-}
 
 /** Shows the timer that runs on the PC. Taps only ask; the answer comes back over the stream. */
 export const pomodoroWidget: WidgetDefinition = {
@@ -33,11 +27,11 @@ export const pomodoroWidget: WidgetDefinition = {
           <span class="pomodoro__sessions" data-sessions role="img"></span>
         </div>
         <div class="pomodoro__time" data-time role="timer">--:--</div>
-        <div class="pomodoro__track" aria-hidden="true"><div class="pomodoro__fill" data-fill></div></div>
+        <div class="meter" aria-hidden="true"><div class="meter__fill" data-fill></div></div>
         <div class="pomodoro__buttons">
-          <button type="button" class="pomodoro__main" data-main disabled>Start</button>
-          <button type="button" data-reset disabled>Reset</button>
-          <button type="button" data-skip disabled>Skip</button>
+          <button type="button" class="push push--main" data-main disabled>Start</button>
+          <button type="button" class="push" data-reset disabled>Reset</button>
+          <button type="button" class="push" data-skip disabled>Skip</button>
         </div>
       </div>`;
     const find = <T extends HTMLElement>(name: string) => body.querySelector<T>(`[data-${name}]`)!;

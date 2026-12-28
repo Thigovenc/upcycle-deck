@@ -15,12 +15,19 @@ export interface Pomodoro {
   long_break: number;
 }
 
+/** Mirrors `WellnessSettings` in the agent's `domain/wellness.rs`. */
+export interface Wellness {
+  water_ml: number;
+  break_minutes: number;
+}
+
 /** Mirrors `AgentConfig` in the agent's `domain/config.rs`. */
 export interface Config {
   theme: string;
   layout: Layout;
   actions: Action[];
   pomodoro: Pomodoro;
+  wellness: Wellness;
 }
 
 export interface Size {
@@ -94,9 +101,12 @@ export function problem(config: Config): string | null {
     if (action.type === "app" && action.command.trim() === "") return `The shortcut "${name}" needs a program to open.`;
     if (action.type === "url" && !/^https?:\/\/./i.test(action.url)) return `The shortcut "${name}" needs a web address.`;
   }
-  if (Object.values(config.pomodoro).some((minutes) => !Number.isInteger(minutes) || minutes < 1 || minutes > 180)) {
+  const outside = (value: number, min: number, max: number) => !Number.isInteger(value) || value < min || value > max;
+  if (Object.values(config.pomodoro).some((minutes) => outside(minutes, 1, 180))) {
     return "Each part of the Pomodoro takes from 1 to 180 minutes.";
   }
+  if (outside(config.wellness.water_ml, 250, 10_000)) return "The water for a day goes from 250 to 10000 ml.";
+  if (outside(config.wellness.break_minutes, 1, 240)) return "The reminder to get up comes every 1 to 240 minutes.";
   return null;
 }
 

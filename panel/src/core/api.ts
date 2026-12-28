@@ -1,4 +1,4 @@
-import type { PanelConfig } from "./types";
+import type { DayPeriod, PanelConfig } from "./types";
 
 /** The agent does not know this device, or no longer does. */
 export class NotPairedError extends Error {
@@ -21,15 +21,23 @@ export class AgentApi {
   }
 
   runAction(id: string): Promise<void> {
-    return this.post(`/api/actions/${encodeURIComponent(id)}/run`);
+    return this.send("POST", `/api/actions/${encodeURIComponent(id)}/run`);
   }
 
   pomodoro(command: PomodoroCommand): Promise<void> {
-    return this.post(`/api/pomodoro/${command}`);
+    return this.send("POST", `/api/pomodoro/${command}`);
   }
 
-  private async post(path: string): Promise<void> {
-    const res = await fetch(this.base + path, { method: "POST" });
+  markWater(period: DayPeriod, taken: boolean): Promise<void> {
+    return this.send(taken ? "PUT" : "DELETE", `/api/water/${period}`);
+  }
+
+  restartBreak(): Promise<void> {
+    return this.send("POST", "/api/breaks/restart");
+  }
+
+  private async send(method: string, path: string): Promise<void> {
+    const res = await fetch(this.base + path, { method });
     if (res.status === 401) throw new NotPairedError();
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };

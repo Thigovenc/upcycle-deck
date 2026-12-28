@@ -3,6 +3,8 @@
 //! - `GET  /api/config`            layout, theme and the public view of the actions
 //! - `POST /api/actions/{id}/run`  run an action by id
 //! - `POST /api/pomodoro/{command}` start, pause, skip or reset the timer
+//! - `PUT  /api/water/{period}`    mark the water of a part of the day as drunk; `DELETE` takes it back
+//! - `POST /api/breaks/restart`    the person got up from the chair
 //! - `GET  /api/stream`            WebSocket: `{"type":"subscribe","topics":[...]}`, then live events
 //! - `GET  /pair`                 a form for the code; also what the app opens to check the certificate first
 //! - `GET  /pair?code=&name=`      exchange a pairing code for this device's key, kept in a cookie
@@ -19,7 +21,7 @@ use axum::extract::{Path, Query, Request, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{Html, IntoResponse, Redirect, Response};
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 use axum::{Extension, Json, Router};
 use futures_util::{SinkExt, StreamExt};
 use serde::Deserialize;
@@ -31,8 +33,10 @@ use crate::application::actions::{ActionService, RunActionError};
 use crate::application::config::{ConfigService, layout_event, revision, theme_event};
 use crate::application::pairing::{PairError, PairingService};
 use crate::application::pomodoro::PomodoroService;
+use crate::application::wellness::WellnessService;
 use crate::bus::EventBus;
 use crate::domain::pomodoro::Command;
+use crate::domain::wellness::Period;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -41,6 +45,7 @@ pub struct AppState {
     pub bus: Arc<EventBus>,
     pub pairing: Arc<PairingService>,
     pub pomodoro: Arc<PomodoroService>,
+    pub wellness: Arc<WellnessService>,
 }
 
 /// The app sets the same cookie from the key it keeps.
@@ -55,6 +60,8 @@ pub fn router(state: AppState, panel_dir: Option<PathBuf>) -> Router {
         .route("/api/config", get(get_config))
         .route("/api/actions/{id}/run", post(run_action))
         .route("/api/pomodoro/{command}", post(pomodoro))
+        .route("/api/water/{period}", put(drink_water).delete(undo_water))
+        .route("/api/breaks/restart", post(restart_break))
         .route("/api/stream", get(stream))
         .route_layer(middleware::from_fn_with_state(state.clone(), require_paired_device))
         .route("/", get(|| async { Redirect::temporary("/panel/") }))
@@ -174,6 +181,30 @@ async fn pomodoro(State(state): State<AppState>, Path(command): Path<Command>) -
     StatusCode::NO_CONTENT
 }
 
+async fn drink_water(State(state): State<AppState>, Path(period): Path<Period>) -> Response {
+    mark_water(&state, period, true)
+}
+
+async fn undo_water(State(state): State<AppState>, Path(period): Path<Period>) -> Response {
+    mark_water(&state, period, false)
+}
+
+fn mark_water(state: &AppState, period: Period, taken: bool) -> Response {
+    match state.wellness.mark_water(period, taken) {
+        Ok(()) => StatusCode::NO_CONTENT.into_response(),
+        Err(cause) => {
+            tracing::error!(cause = format!("{cause:#}"), "could not save the water");
+            let error = Json(json!({ "error": "The PC could not save it." }));
+            (StatusCode::INTERNAL_SERVER_ERROR, error).into_response()
+        }
+    }
+}
+
+async fn restart_break(State(state): State<AppState>) -> StatusCode {
+    state.wellness.restart_break();
+    StatusCode::NO_CONTENT
+}
+
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
 enum ClientMessage {
@@ -200,7 +231,14 @@ async fn forward_events(socket: WebSocket, state: AppState, device: String) {
                         let before = std::mem::replace(&mut topics, wanted.into_iter().collect());
                         // These may have changed while the panel was away.
                         let config = state.configs.current();
-                        for event in [theme_event(&config), layout_event(&config), state.pomodoro.event()] {
+                        let now = [
+                            theme_event(&config),
+                            layout_event(&config),
+                            state.pomodoro.event(),
+                            state.wellness.water_event(),
+                            state.wellness.break_event(),
+                        ];
+                        for event in now {
                             if !topics.contains(event.topic()) || before.contains(event.topic()) {
                                 continue;
                             }
@@ -249,6 +287,7 @@ mod tests {
     use crate::application::config::tests::service as config_service;
     use crate::application::pairing::tests::service as pairing_service;
     use crate::application::pomodoro::tests::service as pomodoro_service;
+    use crate::application::wellness::tests::service as wellness_service;
     use crate::bus::Event;
     use crate::domain::stats::CpuSnapshot;
 
@@ -262,6 +301,7 @@ mod tests {
                 configs,
                 actions,
                 pomodoro: Arc::new(pomodoro_service(bus.clone())),
+                wellness: Arc::new(wellness_service(bus.clone())),
                 bus,
                 pairing: Arc::new(pairing_service()),
             },
@@ -291,6 +331,8 @@ mod tests {
             Request::get("/api/config"),
             Request::post("/api/actions/files/run"),
             Request::post("/api/pomodoro/start"),
+            Request::put("/api/water/morning"),
+            Request::post("/api/breaks/restart"),
             Request::get("/api/stream"),
             Request::get("/api/config").header("cookie", "upcycle_key=wrong"),
         ] {
@@ -410,6 +452,40 @@ mod tests {
         }
         let shown = serde_json::to_value(state.pomodoro.event()).unwrap();
         assert_eq!((&shown["type"], &shown["running"]), (&json!("pomodoro"), &json!(true)));
+    }
+
+    #[tokio::test]
+    async fn marks_and_unmarks_the_water() {
+        let (state, _) = state();
+        let cookie = paired(&state);
+        let app = router(state.clone(), None);
+        for (request, expected, taken) in [
+            (
+                Request::put("/api/water/morning"),
+                StatusCode::NO_CONTENT,
+                json!(["morning"]),
+            ),
+            (
+                Request::put("/api/water/evening"),
+                StatusCode::NO_CONTENT,
+                json!(["morning", "evening"]),
+            ),
+            (
+                Request::delete("/api/water/morning"),
+                StatusCode::NO_CONTENT,
+                json!(["evening"]),
+            ),
+            (
+                Request::put("/api/water/night"),
+                StatusCode::BAD_REQUEST,
+                json!(["evening"]),
+            ),
+        ] {
+            let request = request.header("cookie", &cookie).body(Body::empty()).unwrap();
+            assert_eq!(app.clone().oneshot(request).await.unwrap().status(), expected);
+            let shown = serde_json::to_value(state.wellness.water_event()).unwrap();
+            assert_eq!(shown, json!({ "type": "water", "goal_ml": 2000, "taken": taken }));
+        }
     }
 
     #[tokio::test]

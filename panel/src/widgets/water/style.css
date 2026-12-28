@@ -1,0 +1,55 @@
+.water {
+  display: grid;
+  grid-template-rows: auto repeat(3, minmax(44px, 1fr));
+  gap: 10px;
+  height: 100%;
+  /* Room for the theme's hard shadow. */
+  padding: 0 4px 4px 0;
+}
+
+.water__top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-data);
+  font-weight: 700;
+  font-size: clamp(13px, 4vmin, 20px);
+}
+
+.water__part {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px 0 10px;
+  font-size: clamp(14px, 4vmin, 20px);
+}
+
+.water__part[aria-pressed="true"] {
+  color: var(--color-icon);
+  background: var(--color-wellness);
+}
+
+.water__check {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+  color: var(--color-text);
+  background: var(--color-surface-alt);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: calc(var(--radius-card) * 0.5);
+}
+
+.water__check svg {
+  display: block;
+  width: 100%;
+  visibility: hidden;
+}
+
+.water__part[aria-pressed="true"] svg {
+  visibility: visible;
+}
+
+.water__amount {
+  margin-left: auto;
+  font-weight: 400;
+}

@@ -126,6 +126,11 @@ body {
   --accent: var(--color-focus);
 }
 
+.card[data-accent="water"],
+.card[data-accent="breaks"] {
+  --accent: var(--color-wellness);
+}
+
 .card--frameless {
   background: none;
   border: none;
@@ -191,6 +196,55 @@ body {
   border: calc(var(--border-width) * 0.75) solid var(--color-border);
   border-radius: calc(var(--radius-card) * 0.6);
   box-shadow: var(--shadow-small);
+}
+
+/* How much of something is done. Widgets set --meter to its color. */
+.meter {
+  flex: none;
+  height: 18px;
+  overflow: hidden;
+  background: var(--color-surface-alt);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: calc(var(--radius-card) * 0.6);
+}
+
+.meter__fill {
+  height: 100%;
+  background: var(--meter);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* A button inside a card. */
+.push {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  font: 700 14px var(--font-data);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: calc(var(--radius-card) * 0.8);
+  box-shadow: var(--shadow-small);
+  cursor: pointer;
+  transition: transform var(--motion-duration), box-shadow var(--motion-duration);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.push--main {
+  color: var(--color-icon);
+  background: var(--meter);
+}
+
+.push:active {
+  transform: var(--press-transform);
+  box-shadow: var(--shadow-pressed);
+}
+
+.push:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .chart {

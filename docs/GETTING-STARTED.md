@@ -72,6 +72,13 @@ Tap **Start** on the phone. When a focus session ends, the phone plays a sound a
 
 The timer runs on the PC, so it goes on if the phone disconnects. Quitting the agent clears it.
 
+### Water and breaks
+
+A new configuration comes with a **Wellness** page. If yours is older, add a page and then **Water** and **Breaks**.
+
+- **Water:** choose the amount for the day in the editor. On the phone, tap morning, afternoon or evening once you drank that part; tap again to take it back. The marks are cleared at midnight.
+- **Breaks:** the phone plays a sound when it is time to get up from the chair, every 60 minutes unless you change it. It waits until you tap **I got up** and then counts again. It also starts over when the PC wakes up from sleep.
+
 ## Without a window
 
 In the terminal, type:

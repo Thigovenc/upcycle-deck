@@ -1,10 +1,13 @@
 //! In-process event bus. Collectors publish, phone connections subscribe to the topics they show.
 
+use std::collections::BTreeSet;
+
 use serde::Serialize;
 use tokio::sync::broadcast;
 
 use crate::domain::pomodoro::PomodoroView;
 use crate::domain::stats::CpuSnapshot;
+use crate::domain::wellness::{BreakView, Period};
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(tag = "type")]
@@ -23,6 +26,15 @@ pub enum Event {
         /// The time of the previous phase has just run out, so panels call for attention.
         finished: bool,
     },
+    #[serde(rename = "water")]
+    Water { goal_ml: u16, taken: BTreeSet<Period> },
+    #[serde(rename = "breaks")]
+    Breaks {
+        #[serde(flatten)]
+        view: BreakView,
+        /// It has just become time to get up, so panels call for attention.
+        finished: bool,
+    },
 }
 
 impl Event {
@@ -32,6 +44,8 @@ impl Event {
             Event::Theme { .. } => "theme",
             Event::Layout { .. } => "layout",
             Event::Pomodoro { .. } => "pomodoro",
+            Event::Water { .. } => "water",
+            Event::Breaks { .. } => "breaks",
         }
     }
 }

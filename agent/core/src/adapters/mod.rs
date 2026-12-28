@@ -3,6 +3,7 @@
 pub mod adb;
 pub mod json_config;
 pub mod json_devices;
+pub mod json_water;
 pub mod mdns;
 pub mod sysinfo_cpu;
 pub mod system_runner;

@@ -6,6 +6,7 @@ use crate::domain::action::Action;
 use crate::domain::config::AgentConfig;
 use crate::domain::device::PairedDevice;
 use crate::domain::stats::CpuSnapshot;
+use crate::domain::wellness::WaterDay;
 
 /// Reads the CPU. Takes `&mut self` because most sources compare with the previous reading.
 pub trait CpuSource: Send {
@@ -27,6 +28,12 @@ pub trait ConfigRepository: Send + Sync {
 pub trait DeviceRepository: Send + Sync {
     fn load(&self) -> anyhow::Result<Vec<PairedDevice>>;
     fn save(&self, devices: &[PairedDevice]) -> anyhow::Result<()>;
+}
+
+/// Remembers the water marked today.
+pub trait WaterRepository: Send + Sync {
+    fn load(&self) -> anyhow::Result<WaterDay>;
+    fn save(&self, day: &WaterDay) -> anyhow::Result<()>;
 }
 
 #[derive(Debug, Error, PartialEq)]

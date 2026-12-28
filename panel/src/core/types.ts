@@ -72,5 +72,24 @@ export interface PomodoroState {
   finished: boolean;
 }
 
+export type DayPeriod = "morning" | "afternoon" | "evening";
+
+/** Sent on subscribing, whenever a mark changes and at midnight. */
+export interface WaterState {
+  type: "water";
+  goal_ml: number;
+  taken: DayPeriod[];
+}
+
+/** Sent on subscribing, when it is time to get up and when the person did. It counts down here in between. */
+export interface BreaksState {
+  type: "breaks";
+  /** Zero while it is time to get up. */
+  left_ms: number;
+  total_ms: number;
+  /** It has just become time to get up. */
+  finished: boolean;
+}
+
 /** Every message the agent can push over the stream. */
-export type StreamEvent = CpuStats | ThemeChange | LayoutChange | PomodoroState;
+export type StreamEvent = CpuStats | ThemeChange | LayoutChange | PomodoroState | WaterState | BreaksState;
