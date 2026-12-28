@@ -35,7 +35,7 @@ While no device is paired it shows a QR code. Press **Enter** in this window whe
 
 **No camera?** Type the address and the pairing code shown below the QR code and tap **Connect**. The app then shows the PC's identity: continue only if it is the same as the one in the agent's window.
 
-Press **Back** to return to the pairing screen.
+Press **Back** to return to the pairing screen. If your phone uses gestures instead of a Back button, swipe up from the bottom first: until then, swipes from the sides change pages.
 
 **Stuck on "Looking for your PC…"?** Check that the agent is running with `--lan` and that both are on the same network. Some routers, mostly on guest networks, keep devices from finding each other. The phone then only finds the PC at its last address: if that changed, tap **Pair again**.
 
@@ -70,6 +70,22 @@ Edit the `actions` list and restart the agent. Two kinds exist today:
 ```
 
 Icons: `folder`, `chart`, `calculator`, `globe`, `terminal`, `play`. The phone only ever sends an action's `id`; the command itself never leaves the PC. The visual editor replaces this file editing in Phase 3.
+
+### Add pages
+
+Swipe sideways to change pages, or tap the dots at the bottom. To add one, put another entry in the `pages` list of the same file and restart the agent:
+
+```json
+{
+  "name": "Media",
+  "widgets": [
+    { "widget": "button", "x": 0, "y": 0, "w": 1, "h": 1, "options": { "action": "files" } },
+    { "widget": "cpu", "x": 2, "y": 0, "w": 2, "h": 2 }
+  ]
+}
+```
+
+`x` and `y` are the widget's column and row, counted from 0, and `w` and `h` its size in cells. The grid has 4 columns and 2 rows. In portrait the widgets are stacked in the order of the list.
 
 ## Tests
 

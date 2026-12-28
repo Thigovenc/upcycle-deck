@@ -22,16 +22,69 @@ body {
 }
 
 #app {
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  padding: var(--gap);
-  padding-left: max(var(--gap), env(safe-area-inset-left));
-  padding-right: max(var(--gap), env(safe-area-inset-right));
+}
+
+/* ---------------------------------------------------------------- pages */
+.pages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.pages::-webkit-scrollbar {
+  display: none;
+}
+
+.dots {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  margin-top: calc(var(--gap) * -0.5);
+  padding-bottom: calc(var(--gap) * 0.25);
+}
+
+/* The button is larger than the dot it shows, so a finger can hit it. */
+.dots__dot {
+  padding: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.dots__dot::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: var(--color-surface);
+  border: calc(var(--border-width) * 0.75) solid var(--color-border);
+  border-radius: calc(var(--radius-card) * 0.6);
+  transition: width var(--motion-duration);
+}
+
+.dots__dot[aria-current]::before {
+  width: 28px;
+  background: var(--color-warning);
 }
 
 /* ---------------------------------------------------------------- page grid */
 .page {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
   display: grid;
   height: 100%;
+  padding: var(--gap);
+  padding-left: max(var(--gap), env(safe-area-inset-left));
+  padding-right: max(var(--gap), env(safe-area-inset-right));
   gap: var(--gap);
   grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
   grid-template-rows: repeat(var(--grid-rows), minmax(0, 1fr));
@@ -44,7 +97,6 @@ body {
     grid-template-rows: none;
     grid-auto-rows: minmax(130px, auto);
     overflow-y: auto;
-    padding-bottom: var(--gap);
   }
   .page > .card {
     grid-column: auto / span var(--pw) !important;
@@ -193,6 +245,7 @@ body {
 
 .fatal {
   height: 100%;
+  padding: var(--gap);
   display: grid;
   place-content: center;
   gap: 14px;

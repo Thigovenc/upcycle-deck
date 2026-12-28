@@ -9,7 +9,7 @@ import "./themes/retro/tokens.css";
 import { AgentApi, NotPairedError } from "./core/api";
 import { Connection } from "./core/connection";
 import { reportLostConnection } from "./core/host";
-import { renderPage } from "./core/render";
+import { renderPages } from "./core/pages";
 import { applyTheme } from "./core/theme";
 import { toast } from "./core/toast";
 import { registerBuiltInWidgets } from "./widgets";
@@ -22,7 +22,6 @@ const api = new AgentApi();
 
 function showFatal(error: unknown): void {
   status.hidden = true;
-  app.className = ""; // leave the widget grid
   app.innerHTML = `
     <div class="fatal">
       <h1></h1>
@@ -73,12 +72,7 @@ async function boot(): Promise<void> {
   connection.start();
 
   const actions = new Map(config.actions.map((a) => [a.id, a]));
-  const page = config.layout.pages[0];
-  if (!page) {
-    showFatal("The layout has no pages.");
-    return;
-  }
-  renderPage(app, page, config.layout.grid, (options) => ({ options, actions, api, connection, toast }));
+  renderPages(app, config.layout, (options) => ({ options, actions, api, connection, toast }));
 }
 
 void boot();
