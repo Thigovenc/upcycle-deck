@@ -40,6 +40,8 @@ Less e-waste, more use out of what you already own.
 
 You build the pages however you like in a **visual editor on your PC**, with a live preview, and swipe between them on the phone. It works in **landscape and portrait**.
 
+The look is **retro on purpose**: cream windows with colored title bars, thick outlines and hard shadows, like an old desktop OS. An old phone, dressed like an old computer.
+
 ## How it works
 
 ```mermaid
@@ -77,6 +79,7 @@ panel/      Web panel and widgets, one widget per folder
 android/    Android app (Kotlin)
 protocol/   Messages exchanged between the PC and the phone
 docs/       Documentation and project decisions
+tools/      Helper scripts (for example, the one that renders the demo GIF)
 ```
 
 ## Roadmap
