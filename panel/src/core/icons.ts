@@ -9,6 +9,9 @@ const paths: Record<string, string> = {
   app: '<rect x="5" y="5" width="14" height="14" rx="3"/>',
 };
 
+/** What a button can use; `app` is the fallback for the rest. */
+export const iconNames = Object.keys(paths);
+
 export function iconSvg(name: string | undefined): string {
   const body = paths[name ?? ""] ?? paths.app;
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;

@@ -90,4 +90,4 @@ Example (Retro):
 
 The panel's tests check that every token is set, that text is readable and that no widget uses a hard-coded color, so a theme can't break a widget and a widget can't break a theme.
 
-Status: **Retro** (`retro/tokens.css`, the reference for every token) and **Modern** are in. For now the theme is changed in the agent's window: `theme modern`. The theme picker arrives with the visual editor in Phase 3, and the other three themes in Phase 5.
+Status: **Retro** (`retro/tokens.css`, the reference for every token) and **Modern** are in. Choose one in the visual editor, or type `theme modern` in the agent's window. The other three themes arrive in Phase 5.

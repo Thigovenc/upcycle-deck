@@ -35,6 +35,8 @@ export interface PanelConfig {
   theme: string;
   layout: Layout;
   actions: PublicAction[];
+  /** Changes whenever the pages have to be drawn again. */
+  revision: string;
 }
 
 export interface CpuStats {
@@ -50,5 +52,11 @@ export interface ThemeChange {
   id: string;
 }
 
+/** Sent on subscribing and whenever the pages or the buttons change on the PC. */
+export interface LayoutChange {
+  type: "layout";
+  revision: string;
+}
+
 /** Every message the agent can push over the stream. */
-export type StreamEvent = CpuStats | ThemeChange;
+export type StreamEvent = CpuStats | ThemeChange | LayoutChange;

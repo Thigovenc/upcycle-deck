@@ -7,32 +7,38 @@ The agent that runs on the PC (Windows and Linux), written in Rust.
 - Pairs devices with a one-time QR code and refuses any other.
 - Connects phones plugged in with USB debugging on.
 - Announces its address on the local network, so paired phones find it again.
+- Has a visual editor, in a window on the PC, to build the pages.
 - Stores the configuration and serves the panel and the API (REST + WebSocket) to the phone.
 
 ## Layout
 
 ```
-core/                 The agent itself (library + `upcycle-agent` binary)
+desktop/              The agent with its window (Tauri): two commands, load and save the configuration
+editor/               The visual editor shown in that window (React). The preview is the real panel, in a frame
+core/                 The agent itself (library + `upcycle-agent` binary, for the terminal only)
   src/
     domain/           Action, Layout, AgentConfig, CpuSnapshot, PairedDevice: rules, no I/O
     ports.rs          Traits the application depends on (CpuSource, ActionRunner, ConfigRepository, DeviceRepository)
-    application/      Use cases: run an action, collect readings, pair devices, change the theme
+    application/      Use cases: run an action, collect readings, pair devices, change the configuration
     adapters/         sysinfo CPU, system action runner, JSON config and device files, TLS certificate, mDNS announcement, USB cable (adb)
-    bus.rs            Event topics (stats.cpu, theme, …)
+    bus.rs            Event topics (stats.cpu, theme, layout, …)
     api.rs            Inbound adapter: REST, WebSocket, /pair, /panel/
     console.rs        Inbound adapter: QR code and commands in the terminal
-    main.rs           Composition root: picks the adapters and wires everything
+    app.rs            Composition root: picks the adapters and wires everything
 ```
 
-Architecture: hexagonal (ports and adapters), an in-process event bus and lightweight DDD. The Tauri shell (tray icon, editor window, installers) arrives in Phase 3 as another inbound adapter around `core`.
+Architecture: hexagonal (ports and adapters), an in-process event bus and lightweight DDD. The Tauri window is another inbound adapter around `core`, in the same process. It uses no network, so a phone can never change what the buttons open.
 
 ## Run
 
 ```bash
-cd core
-cargo run -- --lan --panel-dir ../../panel/dist   # build the panel first: cd panel && pnpm build
-cargo test
+# Build the panel and the editor first: pnpm install && pnpm build in panel/ and then in agent/editor/
+cd desktop   # or core, to run without a window
+cargo run -- --lan --panel-dir ../../panel/dist
+cargo test   # in core
 ```
+
+After changing the editor, build it again and then `desktop`, which carries its files inside.
 
 Options: `--port` (default 8765), `--lan` (listen on the local network), `--no-usb` (leave the USB cable alone), `--config <file>`, `--panel-dir <dir>`.
 

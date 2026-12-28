@@ -32,9 +32,11 @@ Over a USB cable the agent is always at `127.0.0.1:8765` on the phone, whatever 
 | --- | --- |
 | `GET /pair` | A form for the pairing code. |
 | `GET /pair?code=…&name=…` | Pairs the device: `303` to `/panel/` with the key, or `403` if the code is wrong, used or expired. |
-| `GET /api/config` | Theme, layout and the public view of each action (`id`, `label`, `icon`, `kind`). Commands never leave the PC. |
+| `GET /api/config` | Theme, layout, the public view of each action (`id`, `label`, `icon`, `kind`) and the `revision` they add up to. A panel that hears another revision on the stream asks again. Commands never leave the PC. |
 | `POST /api/actions/{id}/run` | Runs an action. `204` on success, `404` for an unknown id, `500` with `{ "error": "…" }` if it could not start. |
 | `GET /panel/*` | The panel's files. Public: they hold no data. |
+
+There is no way to change the configuration over the network, on purpose: it says which programs the buttons start. Only the editor and the terminal on the PC can.
 
 ## WebSocket `GET /api/stream` (WSS)
 
@@ -49,8 +51,11 @@ The phone says which topics it wants; the agent then sends only those.
 
 // agent → phone, right after subscribing to "theme" and whenever it changes on the PC
 { "type": "theme", "id": "modern" }
+
+// agent → phone, right after subscribing to "layout" and whenever the pages or buttons change
+{ "type": "layout", "revision": "5f0c1d9a7be24c38" }
 ```
 
-CPU values are percentages from 0 to 100 with one decimal. Future topics: `stats.gpu`, `stats.memory`, `stats.network`, `media`, `ai.usage`, `calendar`, `tasks`, `pomodoro`, `config.changed`.
+CPU values are percentages from 0 to 100 with one decimal. Future topics: `stats.gpu`, `stats.memory`, `stats.network`, `media`, `ai.usage`, `calendar`, `tasks`, `pomodoro`.
 
 TypeScript types will be generated from the Rust structs with `ts-rs`; today they live in `panel/src/core/types.ts`.

@@ -10,19 +10,24 @@ You need Rust (stable) and Node 22 with pnpm 10. For the phone app, Android Stud
 
 ```bash
 cd panel && pnpm install && pnpm build
-cd ../agent/core && cargo build --release
+cd ../agent/editor && pnpm install && pnpm build
+cd ../desktop && cargo build --release
 cd ../../android && ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
 ```
 
 ## 2. Start the agent on the PC
 
-From `agent/core`:
+From `agent/desktop`:
 
 ```bash
 cargo run --release -- --lan --panel-dir ../../panel/dist
 ```
 
-While no device is paired it shows a QR code. Press **Enter** in this window whenever you want a new one. Each code works once, for 5 minutes.
+This opens the visual editor. The terminal stays open too: it is where you pair phones. Closing the editor stops the agent.
+
+> On Linux, Tauri needs [a few system packages](https://tauri.app/start/prerequisites/#linux). To run without a window, use the same command from `agent/core`.
+
+While no device is paired the terminal shows a QR code. Press **Enter** in it whenever you want a new one. Each code works once, for 5 minutes.
 
 - **Windows:** when the firewall asks, allow access on **private networks** only.
 - To see the panel in a browser on the PC, open the link shown below the QR code. It pairs that browser. The browser warns about the certificate because the agent signs its own; on this address it is safe to continue.
@@ -55,6 +60,12 @@ You need `adb` on the PC. Android Studio installs it; without it, get Android's 
 
 A paired phone uses the cable when it opens with one plugged in, and goes back to Wi‑Fi when you unplug it (if the agent runs with `--lan`).
 
+## Build your panel
+
+In the editor's window you add, move and resize widgets on a phone that shows the real panel, create pages, and choose what each button opens. **Save** (Ctrl+S) shows it on every open panel right away.
+
+Everything below can also be done without the editor.
+
 ## Change the theme
 
 In the agent's window, type `theme` to list the themes and `theme modern` to use one. Every open panel changes right away, and the choice is saved.
@@ -73,7 +84,7 @@ Edit the `actions` list and restart the agent. Two kinds exist today:
 { "id": "twitch", "label": "Twitch", "icon": "globe", "type": "url", "url": "https://twitch.tv" }
 ```
 
-Icons: `folder`, `chart`, `calculator`, `globe`, `terminal`, `play`. The phone only ever sends an action's `id`; the command itself never leaves the PC. The visual editor replaces this file editing in Phase 3.
+Icons: `folder`, `chart`, `calculator`, `globe`, `terminal`, `play`. The phone only ever sends an action's `id`; the command itself never leaves the PC. The visual editor writes this same file.
 
 ### Add pages
 

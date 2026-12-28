@@ -12,6 +12,9 @@ pub enum Event {
     Cpu(CpuSnapshot),
     #[serde(rename = "theme")]
     Theme { id: String },
+    /// The pages or the buttons changed; panels ask for them again.
+    #[serde(rename = "layout")]
+    Layout { revision: String },
 }
 
 impl Event {
@@ -19,6 +22,7 @@ impl Event {
         match self {
             Event::Cpu(_) => "stats.cpu",
             Event::Theme { .. } => "theme",
+            Event::Layout { .. } => "layout",
         }
     }
 }

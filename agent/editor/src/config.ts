@@ -1,0 +1,96 @@
+import type { Grid, Layout, Page, PublicAction, WidgetPlacement } from "../../../panel/src/core/types";
+
+export type { Grid, Page, WidgetPlacement };
+
+/** Mirrors `Action` in the agent's `domain/action.rs`. */
+export type Action = { id: string; label: string; icon?: string } & (
+  | { type: "app"; command: string; args?: string[] }
+  | { type: "url"; url: string }
+);
+
+/** Mirrors `AgentConfig` in the agent's `domain/config.rs`. */
+export interface Config {
+  theme: string;
+  layout: Layout;
+  actions: Action[];
+}
+
+export interface Size {
+  w: number;
+  h: number;
+}
+
+export interface Rect extends Size {
+  x: number;
+  y: number;
+}
+
+/** Inside the grid and not on top of another widget. `self` is the index of the widget being moved. */
+export function fits(page: Page, grid: Grid, rect: Rect, self = -1): boolean {
+  const inside =
+    rect.x >= 0 && rect.y >= 0 && rect.w > 0 && rect.h > 0 && rect.x + rect.w <= grid.columns && rect.y + rect.h <= grid.rows;
+  return (
+    inside &&
+    page.widgets.every(
+      (w, i) => i === self || rect.x >= w.x + w.w || w.x >= rect.x + rect.w || rect.y >= w.y + w.h || w.y >= rect.y + rect.h,
+    )
+  );
+}
+
+/** The first place for a new widget: at its usual size, or at its smallest if the page is crowded. */
+export function freeSpot(page: Page, grid: Grid, usual: Size, smallest: Size): Rect | null {
+  for (const size of [usual, smallest]) {
+    for (let y = 0; y < grid.rows; y++) {
+      for (let x = 0; x < grid.columns; x++) {
+        const rect = { x, y, ...size };
+        if (fits(page, grid, rect)) return rect;
+      }
+    }
+  }
+  return null;
+}
+
+/** A readable id that no other action uses, e.g. `vs-code-2`. */
+export function newActionId(label: string, actions: Action[]): string {
+  const base =
+    label
+      .normalize("NFD")
+      .toLowerCase()
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "shortcut";
+  const used = new Set(actions.map((a) => a.id));
+  let id = base;
+  for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+  return id;
+}
+
+/** Removes an action and leaves the buttons that used it empty. */
+export function withoutAction(config: Config, id: string): Config {
+  const free = (w: WidgetPlacement): WidgetPlacement => (w.options?.action === id ? { ...w, options: {} } : w);
+  return {
+    ...config,
+    actions: config.actions.filter((a) => a.id !== id),
+    layout: { ...config.layout, pages: config.layout.pages.map((p) => ({ ...p, widgets: p.widgets.map(free) })) },
+  };
+}
+
+export function publicView(action: Action): PublicAction {
+  return { id: action.id, label: action.label, icon: action.icon, kind: action.type };
+}
+
+/** What stops this configuration from being saved, in words. The agent checks everything again. */
+export function problem(config: Config): string | null {
+  for (const action of config.actions) {
+    const name = action.label.trim() || "with no name";
+    if (action.type === "app" && action.command.trim() === "") return `The shortcut "${name}" needs a program to open.`;
+    if (action.type === "url" && !/^https?:\/\/./i.test(action.url)) return `The shortcut "${name}" needs a web address.`;
+  }
+  return null;
+}
+
+/** People type `twitch.tv`; the agent wants a full address. */
+export function fullUrl(text: string): string {
+  const url = text.trim();
+  return url === "" || /^[a-z][a-z0-9+.-]*:/i.test(url) ? url : `https://${url}`;
+}
