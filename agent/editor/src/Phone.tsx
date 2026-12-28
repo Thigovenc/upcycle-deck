@@ -57,8 +57,9 @@ export function Phone({ config, page, portrait, selected, onSelect, onPlace, onR
 
   useEffect(() => {
     if (!ready) return;
-    const { theme, pomodoro, wellness } = config;
-    const request: PreviewRequest = { theme, grid, page, actions: config.actions.map(publicView), pomodoro, wellness };
+    const { theme, pomodoro, wellness, processes } = config;
+    const actions = config.actions.map(publicView);
+    const request: PreviewRequest = { theme, grid, page, actions, pomodoro, wellness, processes };
     frame.current?.contentWindow?.postMessage(request, window.location.origin);
   }, [ready, config, grid, page]);
 

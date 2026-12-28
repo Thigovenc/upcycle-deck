@@ -96,7 +96,9 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
 - [ ] **Phase 4 · MVP widgets** (in progress)
   - [x] Focus: Pomodoro
   - [x] Wellness: water and breaks
-  - [ ] System, media, AI, today and deck
+  - [x] System: processor, memory, disks, network and top processes
+  - [ ] System: graphics card, temperatures, ping and volume
+  - [ ] Media, AI, today and deck
 - [ ] **Phase 5 · Release:** Terminal, Minimal and E-ink themes, theme guide, templates, installers and APK in GitHub Releases
 
 After the MVP: iOS, macOS, a theme editor, weather and integrations (OBS, Discord, Home Assistant).

@@ -82,6 +82,20 @@ export function Inspector({ config, widget, onConfig, onWidget, onRemove }: Prop
           onChange={(wellness) => onConfig({ ...config, wellness })}
         />
       )}
+      {widget.widget === "processes" && (
+        <fieldset>
+          <legend>From the phone</legend>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={config.processes.can_end}
+              onChange={(e) => onConfig({ ...config, processes: { can_end: e.target.checked } })}
+            />
+            Allow ending programs
+          </label>
+          <p>Any paired phone can then close a program, and what was not saved in it is lost. The phone asks first.</p>
+        </fieldset>
+      )}
       <button className="danger" onClick={onRemove}>
         Remove widget
       </button>

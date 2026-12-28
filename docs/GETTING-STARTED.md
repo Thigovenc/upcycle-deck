@@ -64,6 +64,23 @@ A paired phone uses the cable when it opens with one plugged in, and goes back t
 
 In the editor's window you add, move and resize widgets on a phone that shows the real panel, create pages, and choose what each button opens. **Save** (Ctrl+S) shows it on every open panel right away.
 
+### System
+
+A new configuration comes with a **System** page. If yours is older, add a page and then **Processor**, **Memory**, **Disks** and **Network**.
+
+- **Disks:** shows the free space of each one. The bar turns red when a disk is 90% full.
+- **Network:** the large number is the download and the arrow is the upload, in bytes per second. Internet providers advertise bits: 100 Mbps is about 12 MB/s.
+
+### Processes
+
+A new configuration comes with a **Processes** page. If yours is older, add a page and then **Processes**.
+
+It shows the five programs that use the most, with their share of the processor and their memory. A program with many processes, such as a browser, is one line.
+
+To end programs from the phone, select the widget in the editor, turn on **Allow ending programs** and save. Then tap a program and confirm. It closes at once, so anything not saved in it is lost. Programs without a **×** can't be ended: they belong to the system, or Upcycle Deck depends on them.
+
+Windows only tells administrators how much its protected processes use, such as the antivirus, so those don't show up.
+
 ### Pomodoro
 
 A new configuration comes with a **Focus** page. If yours is older, click **Add page** and then **Pomodoro**.

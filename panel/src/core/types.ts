@@ -46,6 +46,33 @@ export interface CpuStats {
   cores: number[];
 }
 
+/** Bytes. */
+export interface MemoryStats {
+  type: "stats.memory";
+  used: number;
+  total: number;
+}
+
+/** Bytes. */
+export interface DisksStats {
+  type: "stats.disks";
+  disks: { name: string; used: number; total: number }[];
+}
+
+/** Bytes per second. */
+export interface NetworkStats {
+  type: "stats.network";
+  down: number;
+  up: number;
+}
+
+/** The programs that use the most, the heaviest first. */
+export interface ProcessesStats {
+  type: "stats.processes";
+  /** `usage` is a percentage of the whole processor, `memory` is in bytes. */
+  programs: { name: string; usage: number; memory: number; can_end: boolean }[];
+}
+
 /** Sent on subscribing and whenever the theme changes on the PC. */
 export interface ThemeChange {
   type: "theme";
@@ -92,4 +119,14 @@ export interface BreaksState {
 }
 
 /** Every message the agent can push over the stream. */
-export type StreamEvent = CpuStats | ThemeChange | LayoutChange | PomodoroState | WaterState | BreaksState;
+export type StreamEvent =
+  | CpuStats
+  | MemoryStats
+  | DisksStats
+  | NetworkStats
+  | ProcessesStats
+  | ThemeChange
+  | LayoutChange
+  | PomodoroState
+  | WaterState
+  | BreaksState;

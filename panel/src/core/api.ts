@@ -36,6 +36,10 @@ export class AgentApi {
     return this.send("POST", "/api/breaks/restart");
   }
 
+  endProgram(name: string): Promise<void> {
+    return this.send("POST", `/api/processes/${encodeURIComponent(name)}/end`);
+  }
+
   private async send(method: string, path: string): Promise<void> {
     const res = await fetch(this.base + path, { method });
     if (res.status === 401) throw new NotPairedError();

@@ -4,6 +4,7 @@ import { type Config, fits, freeSpot, fullUrl, newActionId, type Page, problem, 
 const grid = { columns: 4, rows: 2 };
 const pomodoro = { focus: 25, short_break: 5, long_break: 15 };
 const wellness = { water_ml: 2000, break_minutes: 60 };
+const processes = { can_end: false };
 const page: Page = {
   name: "Main",
   widgets: [
@@ -50,6 +51,7 @@ it("empties the buttons of a deleted action", () => {
     theme: "retro",
     pomodoro,
     wellness,
+    processes,
     layout: { grid, pages: [page] },
     actions: [{ id: "files", label: "Files", type: "app", command: "explorer.exe" }],
   };
@@ -60,7 +62,7 @@ it("empties the buttons of a deleted action", () => {
 });
 
 it("says which shortcut is not finished", () => {
-  const config: Config = { theme: "retro", layout: { grid, pages: [page] }, actions: [], pomodoro, wellness };
+  const config: Config = { theme: "retro", layout: { grid, pages: [page] }, actions: [], pomodoro, wellness, processes };
   expect(problem({ ...config, pomodoro: { ...pomodoro, focus: 0 } })).toContain("from 1 to 180");
   expect(problem({ ...config, wellness: { ...wellness, water_ml: 0 } })).toContain("250 to 10000 ml");
   expect(problem({ ...config, wellness: { ...wellness, break_minutes: 0.5 } })).toContain("1 to 240 minutes");
