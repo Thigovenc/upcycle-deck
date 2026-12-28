@@ -20,4 +20,4 @@ Coming next: QR pairing, TLS with a pinned certificate, mDNS discovery and USB d
 ./gradlew testDebugUnitTest
 ```
 
-Requires JDK 17 and the Android SDK (Android Studio includes both). GitHub Actions builds the APK on every push.
+Requires JDK 17 and the Android SDK (Android Studio includes both). CI runs these tests on every push.
