@@ -1,0 +1,102 @@
+.pomodoro {
+  --phase: var(--color-focus);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  height: 100%;
+}
+
+.pomodoro[data-phase$="break"] {
+  --phase: var(--color-good);
+}
+
+.pomodoro__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-data);
+  font-weight: 700;
+  font-size: clamp(13px, 4vmin, 20px);
+}
+
+.pomodoro__sessions {
+  display: flex;
+  gap: 6px;
+}
+
+.pomodoro__sessions i {
+  width: 14px;
+  height: 14px;
+  background: var(--color-surface-alt);
+  border: max(1px, calc(var(--border-width) * 0.75)) solid var(--color-border);
+  border-radius: calc(var(--radius-card) * 0.4);
+}
+
+.pomodoro__sessions .is-done {
+  background: var(--color-focus);
+}
+
+.pomodoro__time {
+  font-family: var(--font-data);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(48px, 25vmin, 180px);
+  line-height: 1;
+  text-align: center;
+}
+
+.pomodoro__track {
+  flex: none;
+  height: 18px;
+  overflow: hidden;
+  background: var(--color-surface-alt);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: calc(var(--radius-card) * 0.6);
+}
+
+.pomodoro__fill {
+  height: 100%;
+  background: var(--phase);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.pomodoro__buttons {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 10px;
+  /* Room for the theme's hard shadow. */
+  padding: 0 4px 4px 0;
+}
+
+.pomodoro__buttons button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  font: 700 14px var(--font-data);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: calc(var(--radius-card) * 0.8);
+  box-shadow: var(--shadow-small);
+  cursor: pointer;
+  transition: transform var(--motion-duration), box-shadow var(--motion-duration);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.pomodoro__buttons .pomodoro__main {
+  color: var(--color-icon);
+  background: var(--phase);
+}
+
+.pomodoro__buttons button:active {
+  transform: var(--press-transform);
+  box-shadow: var(--shadow-pressed);
+}
+
+.pomodoro__buttons button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

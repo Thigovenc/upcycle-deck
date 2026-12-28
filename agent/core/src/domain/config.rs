@@ -6,8 +6,9 @@ use thiserror::Error;
 
 use super::action::{Action, ActionError, ActionId, ActionKind};
 use super::layout::{Grid, Layout, LayoutError, Page, WidgetPlacement};
+use super::pomodoro::{PomodoroError, PomodoroSettings};
 
-/// Everything the agent keeps on disk: theme, layout and the actions buttons can run.
+/// Everything the agent keeps on disk: theme, layout, the actions buttons can run and settings of widgets.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AgentConfig {
     #[serde(default = "default_theme")]
@@ -15,6 +16,8 @@ pub struct AgentConfig {
     pub layout: Layout,
     #[serde(default)]
     pub actions: Vec<Action>,
+    #[serde(default)]
+    pub pomodoro: PomodoroSettings,
 }
 
 /// The themes the panel has, one folder each in `panel/src/themes`.
@@ -30,6 +33,8 @@ pub enum ConfigError {
     Layout(#[from] LayoutError),
     #[error(transparent)]
     Action(#[from] ActionError),
+    #[error(transparent)]
+    Pomodoro(#[from] PomodoroError),
     #[error("two actions share the id '{0}'")]
     DuplicateAction(String),
     #[error("a button points at the action '{0}', which does not exist")]
@@ -39,6 +44,7 @@ pub enum ConfigError {
 impl AgentConfig {
     pub fn validate(&self) -> Result<(), ConfigError> {
         self.layout.validate()?;
+        self.pomodoro.validate()?;
         let mut ids = HashSet::new();
         for action in &self.actions {
             action.validate()?;
@@ -52,7 +58,7 @@ impl AgentConfig {
         Ok(())
     }
 
-    /// The configuration written on first start: a CPU widget and four buttons.
+    /// The configuration written on first start: a CPU widget and four buttons, and a page with the Pomodoro.
     pub fn default_for_this_os() -> Self {
         let actions = default_actions();
         let mut widgets = vec![WidgetPlacement {
@@ -78,12 +84,26 @@ impl AgentConfig {
             theme: default_theme(),
             layout: Layout {
                 grid: Grid { columns: 4, rows: 2 },
-                pages: vec![Page {
-                    name: "Main".into(),
-                    widgets,
-                }],
+                pages: vec![
+                    Page {
+                        name: "Main".into(),
+                        widgets,
+                    },
+                    Page {
+                        name: "Focus".into(),
+                        widgets: vec![WidgetPlacement {
+                            widget: "pomodoro".into(),
+                            x: 0,
+                            y: 0,
+                            w: 4,
+                            h: 2,
+                            options: json!({}),
+                        }],
+                    },
+                ],
             },
             actions,
+            pomodoro: PomodoroSettings::default(),
         }
     }
 }
@@ -166,6 +186,14 @@ mod tests {
         let copy = config.actions[0].clone();
         config.actions.push(copy);
         assert!(matches!(config.validate(), Err(ConfigError::DuplicateAction(_))));
+    }
+
+    #[test]
+    fn reads_files_written_before_the_pomodoro() {
+        let mut json = serde_json::to_value(AgentConfig::default_for_this_os()).unwrap();
+        json.as_object_mut().unwrap().remove("pomodoro");
+        let config: AgentConfig = serde_json::from_value(json).unwrap();
+        assert_eq!(config.pomodoro, PomodoroSettings::default());
     }
 
     #[test]

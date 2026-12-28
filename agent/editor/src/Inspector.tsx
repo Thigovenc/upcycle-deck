@@ -1,6 +1,6 @@
 import { iconNames, iconSvg } from "../../../panel/src/core/icons";
 import { getWidget } from "../../../panel/src/core/registry";
-import { type Action, type Config, fullUrl, newActionId, type WidgetPlacement, withoutAction } from "./config";
+import { type Action, type Config, fullUrl, newActionId, type Pomodoro, type WidgetPlacement, withoutAction } from "./config";
 
 interface Props {
   config: Config;
@@ -54,10 +54,37 @@ export function Inspector({ config, widget, onConfig, onWidget, onRemove }: Prop
           {action && <button onClick={() => onConfig(withoutAction(config, action.id))}>Delete this shortcut</button>}
         </>
       )}
+      {widget.widget === "pomodoro" && (
+        <PomodoroForm value={config.pomodoro} onChange={(pomodoro) => onConfig({ ...config, pomodoro })} />
+      )}
       <button className="danger" onClick={onRemove}>
         Remove widget
       </button>
     </aside>
+  );
+}
+
+function PomodoroForm({ value, onChange }: { value: Pomodoro; onChange: (next: Pomodoro) => void }) {
+  const field = (key: keyof Pomodoro, label: string) => (
+    <label>
+      {label}
+      <input
+        type="number"
+        min={1}
+        max={180}
+        value={value[key] || ""}
+        onChange={(e) => onChange({ ...value, [key]: Number(e.target.value) })}
+      />
+    </label>
+  );
+  return (
+    <fieldset>
+      <legend>Minutes</legend>
+      {field("focus", "Focus")}
+      {field("short_break", "Short break")}
+      {field("long_break", "Long break")}
+      <p>The long break comes after four focus sessions.</p>
+    </fieldset>
   );
 }
 

@@ -7,6 +7,8 @@ export class NotPairedError extends Error {
   }
 }
 
+export type PomodoroCommand = "start" | "pause" | "skip" | "reset";
+
 /** Talks to the agent that served this page. */
 export class AgentApi {
   constructor(private readonly base: string = "") {}
@@ -18,8 +20,16 @@ export class AgentApi {
     return (await res.json()) as PanelConfig;
   }
 
-  async runAction(id: string): Promise<void> {
-    const res = await fetch(`${this.base}/api/actions/${encodeURIComponent(id)}/run`, { method: "POST" });
+  runAction(id: string): Promise<void> {
+    return this.post(`/api/actions/${encodeURIComponent(id)}/run`);
+  }
+
+  pomodoro(command: PomodoroCommand): Promise<void> {
+    return this.post(`/api/pomodoro/${command}`);
+  }
+
+  private async post(path: string): Promise<void> {
+    const res = await fetch(this.base + path, { method: "POST" });
     if (res.status === 401) throw new NotPairedError();
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };

@@ -2,6 +2,7 @@
 //!
 //! - `GET  /api/config`            layout, theme and the public view of the actions
 //! - `POST /api/actions/{id}/run`  run an action by id
+//! - `POST /api/pomodoro/{command}` start, pause, skip or reset the timer
 //! - `GET  /api/stream`            WebSocket: `{"type":"subscribe","topics":[...]}`, then live events
 //! - `GET  /pair`                 a form for the code; also what the app opens to check the certificate first
 //! - `GET  /pair?code=&name=`      exchange a pairing code for this device's key, kept in a cookie
@@ -29,7 +30,9 @@ use tower_http::services::ServeDir;
 use crate::application::actions::{ActionService, RunActionError};
 use crate::application::config::{ConfigService, layout_event, revision, theme_event};
 use crate::application::pairing::{PairError, PairingService};
+use crate::application::pomodoro::PomodoroService;
 use crate::bus::EventBus;
+use crate::domain::pomodoro::Command;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -37,6 +40,7 @@ pub struct AppState {
     pub actions: Arc<ActionService>,
     pub bus: Arc<EventBus>,
     pub pairing: Arc<PairingService>,
+    pub pomodoro: Arc<PomodoroService>,
 }
 
 /// The app sets the same cookie from the key it keeps.
@@ -50,6 +54,7 @@ pub fn router(state: AppState, panel_dir: Option<PathBuf>) -> Router {
     let mut app = Router::new()
         .route("/api/config", get(get_config))
         .route("/api/actions/{id}/run", post(run_action))
+        .route("/api/pomodoro/{command}", post(pomodoro))
         .route("/api/stream", get(stream))
         .route_layer(middleware::from_fn_with_state(state.clone(), require_paired_device))
         .route("/", get(|| async { Redirect::temporary("/panel/") }))
@@ -164,6 +169,11 @@ async fn run_action(State(state): State<AppState>, Path(id): Path<String>) -> Re
     }
 }
 
+async fn pomodoro(State(state): State<AppState>, Path(command): Path<Command>) -> StatusCode {
+    state.pomodoro.apply(command);
+    StatusCode::NO_CONTENT
+}
+
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
 enum ClientMessage {
@@ -190,7 +200,7 @@ async fn forward_events(socket: WebSocket, state: AppState, device: String) {
                         let before = std::mem::replace(&mut topics, wanted.into_iter().collect());
                         // These may have changed while the panel was away.
                         let config = state.configs.current();
-                        for event in [theme_event(&config), layout_event(&config)] {
+                        for event in [theme_event(&config), layout_event(&config), state.pomodoro.event()] {
                             if !topics.contains(event.topic()) || before.contains(event.topic()) {
                                 continue;
                             }
@@ -238,6 +248,7 @@ mod tests {
     use crate::application::actions::tests::RecordingRunner;
     use crate::application::config::tests::service as config_service;
     use crate::application::pairing::tests::service as pairing_service;
+    use crate::application::pomodoro::tests::service as pomodoro_service;
     use crate::bus::Event;
     use crate::domain::stats::CpuSnapshot;
 
@@ -250,6 +261,7 @@ mod tests {
             AppState {
                 configs,
                 actions,
+                pomodoro: Arc::new(pomodoro_service(bus.clone())),
                 bus,
                 pairing: Arc::new(pairing_service()),
             },
@@ -278,6 +290,7 @@ mod tests {
         for request in [
             Request::get("/api/config"),
             Request::post("/api/actions/files/run"),
+            Request::post("/api/pomodoro/start"),
             Request::get("/api/stream"),
             Request::get("/api/config").header("cookie", "upcycle_key=wrong"),
         ] {
@@ -383,6 +396,20 @@ mod tests {
             .unwrap();
         assert_eq!(missing.status(), StatusCode::NOT_FOUND);
         assert_eq!(*runner.ran.lock().unwrap(), vec!["files".to_string()]);
+    }
+
+    #[tokio::test]
+    async fn starts_the_timer_and_refuses_unknown_commands() {
+        let (state, _) = state();
+        let cookie = paired(&state);
+        let app = router(state.clone(), None);
+        for (command, expected) in [("start", StatusCode::NO_CONTENT), ("explode", StatusCode::BAD_REQUEST)] {
+            let request = Request::post(format!("/api/pomodoro/{command}")).header("cookie", &cookie);
+            let res = app.clone().oneshot(request.body(Body::empty()).unwrap()).await.unwrap();
+            assert_eq!(res.status(), expected);
+        }
+        let shown = serde_json::to_value(state.pomodoro.event()).unwrap();
+        assert_eq!((&shown["type"], &shown["running"]), (&json!("pomodoro"), &json!(true)));
     }
 
     #[tokio::test]

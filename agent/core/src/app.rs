@@ -23,6 +23,7 @@ use crate::application::collector::run_cpu_collector;
 use crate::application::config::ConfigService;
 use crate::application::invitation::Inviter;
 use crate::application::pairing::PairingService;
+use crate::application::pomodoro::PomodoroService;
 use crate::bus::EventBus;
 use crate::console::{Console, HELP};
 
@@ -77,6 +78,12 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
     let cpu = SysinfoCpu::new()?;
     tokio::spawn(run_cpu_collector(Box::new(cpu), bus.clone(), Duration::from_secs(1)));
 
+    let pomodoro = Arc::new(PomodoroService::new(configs.clone(), bus.clone()));
+    tokio::spawn({
+        let pomodoro = pomodoro.clone();
+        async move { pomodoro.run().await }
+    });
+
     let panel_dir = args.panel_dir.or_else(find_panel_dir);
     match &panel_dir {
         Some(dir) => tracing::info!(dir = %dir.display(), "serving the panel"),
@@ -88,6 +95,7 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
         actions,
         bus,
         pairing: pairing.clone(),
+        pomodoro,
     };
     let ip = if args.lan {
         IpAddr::V4(Ipv4Addr::UNSPECIFIED)

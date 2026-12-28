@@ -5,6 +5,7 @@ The agent that runs on the PC (Windows and Linux), written in Rust.
 - Collects system data and publishes it on an in-process event bus (Phase 1: CPU).
 - Runs the actions behind the deck buttons (open a program, open a website).
 - Lives next to the clock (tray icon), so phones stay connected with the window closed.
+- Keeps the Pomodoro timer, so it goes on while a phone is away.
 - Pairs devices with a one-time QR code and refuses any other.
 - Connects phones plugged in with USB debugging on.
 - Announces its address on the local network, so paired phones find it again.
@@ -18,11 +19,11 @@ desktop/              The agent with its window and tray icon (Tauri). `commands
 editor/               What that window shows (React): the visual editor and pairing. The preview is the real panel, in a frame
 core/                 The agent itself (library + `upcycle-agent` binary, for the terminal only)
   src/
-    domain/           Action, Layout, AgentConfig, CpuSnapshot, PairedDevice: rules, no I/O
+    domain/           Action, Layout, AgentConfig, Pomodoro, CpuSnapshot, PairedDevice: rules, no I/O
     ports.rs          Traits the application depends on (CpuSource, ActionRunner, ConfigRepository, DeviceRepository)
-    application/      Use cases: run an action, collect readings, pair devices, change the configuration
+    application/      Use cases: run an action, collect readings, pair devices, change the configuration, run the Pomodoro
     adapters/         sysinfo CPU, system action runner, JSON config and device files, TLS certificate, mDNS announcement, USB cable (adb)
-    bus.rs            Event topics (stats.cpu, theme, layout, …)
+    bus.rs            Event topics (stats.cpu, theme, layout, pomodoro)
     api.rs            Inbound adapter: REST, WebSocket, /pair, /panel/
     console.rs        Inbound adapter: QR code and commands in the terminal
     app.rs            Composition root: picks the adapters and wires everything

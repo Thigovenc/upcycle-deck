@@ -3,6 +3,7 @@
 use serde::Serialize;
 use tokio::sync::broadcast;
 
+use crate::domain::pomodoro::PomodoroView;
 use crate::domain::stats::CpuSnapshot;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -15,6 +16,13 @@ pub enum Event {
     /// The pages or the buttons changed; panels ask for them again.
     #[serde(rename = "layout")]
     Layout { revision: String },
+    #[serde(rename = "pomodoro")]
+    Pomodoro {
+        #[serde(flatten)]
+        view: PomodoroView,
+        /// The time of the previous phase has just run out, so panels call for attention.
+        finished: bool,
+    },
 }
 
 impl Event {
@@ -23,6 +31,7 @@ impl Event {
             Event::Cpu(_) => "stats.cpu",
             Event::Theme { .. } => "theme",
             Event::Layout { .. } => "layout",
+            Event::Pomodoro { .. } => "pomodoro",
         }
     }
 }
