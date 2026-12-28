@@ -24,6 +24,8 @@ With `--lan` the agent announces itself on the local network over mDNS, as the s
 
 The name proves nothing, since anyone can announce it. The phone first makes a TLS handshake and only uses an address whose certificate is the paired one.
 
+Over a USB cable the agent is always at `127.0.0.1:8765` on the phone, whatever port it uses on the PC. The phone tries that address first, with the same certificate check.
+
 ## REST (HTTPS)
 
 | Method and path | What it does |

@@ -9,6 +9,7 @@ use axum_server::tls_rustls::RustlsConfig;
 use clap::Parser;
 use tracing_subscriber::EnvFilter;
 
+use upcycle_agent::adapters::adb::{self, PHONE_PORT};
 use upcycle_agent::adapters::json_config::JsonConfigRepository;
 use upcycle_agent::adapters::json_devices::JsonDeviceRepository;
 use upcycle_agent::adapters::mdns::Announcement;
@@ -32,9 +33,13 @@ struct Args {
     port: u16,
 
     /// Listen on the local network so the phone can connect over Wi-Fi.
-    /// Without it the agent only answers on this computer (use `adb reverse` for USB).
+    /// Without it the agent only answers on this computer and over a USB cable.
     #[arg(long)]
     lan: bool,
+
+    /// Do not look for phones on the USB cable.
+    #[arg(long)]
+    no_usb: bool,
 
     /// Configuration file (created on first start).
     #[arg(long)]
@@ -99,11 +104,16 @@ async fn main() -> anyhow::Result<()> {
     });
     println!("\n  Upcycle Deck agent is running.");
     if !args.lan {
-        println!(
-            "  Phone over USB:    run `adb reverse tcp:{0} tcp:{0}` first",
-            args.port
-        );
         println!("  Phone over Wi-Fi:  restart with --lan");
+    }
+    if !args.no_usb {
+        match adb::find_adb() {
+            Some(adb) => {
+                println!("  Phone over USB:    turn on USB debugging on the phone and plug it in");
+                tokio::spawn(adb::forward_usb(adb, args.port));
+            }
+            None => println!("  Phone over USB:    install Android's platform-tools (adb) on this computer first"),
+        }
     }
     match pairing.devices().len() {
         0 => println!("{}\n", console.answer("")?),
@@ -143,7 +153,7 @@ fn phone_address(lan: bool, port: u16) -> String {
     match lan_ip() {
         Some(ip) if lan => format!("{ip}:{port}"),
         None if lan => format!("<this computer's IP>:{port}"),
-        _ => format!("127.0.0.1:{port}"),
+        _ => format!("127.0.0.1:{PHONE_PORT}"),
     }
 }
 

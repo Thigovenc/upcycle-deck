@@ -47,9 +47,13 @@ In the agent's window, type `devices` to list the paired devices and `forget 1` 
 
 ### Over a USB cable instead of Wi‑Fi
 
-1. Turn on **USB debugging** on the phone (Developer options) and plug it in.
-2. On the PC, start the agent **without** `--lan` and run `adb reverse tcp:8765 tcp:8765`.
-3. Pair as above. The QR code already carries the right address, `127.0.0.1:8765`.
+You need `adb` on the PC. Android Studio installs it; without it, get Android's [platform-tools](https://developer.android.com/tools/releases/platform-tools) and add the folder to your `PATH`.
+
+1. Turn on **USB debugging** on the phone (Developer options), plug it in and accept the question on its screen.
+2. Start the agent. It finds the phone and sets up the cable by itself.
+3. Pair as above. Without `--lan` the QR code already carries the cable's address. With `--lan` it carries the Wi‑Fi one; if the phone has no Wi‑Fi, type `127.0.0.1:8765` and the code.
+
+A paired phone uses the cable when it opens with one plugged in, and goes back to Wi‑Fi when you unplug it (if the agent runs with `--lan`).
 
 ## Change the buttons
 

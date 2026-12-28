@@ -11,7 +11,7 @@
     <string name="setup_code_label">Pairing code</string>
     <string name="setup_code_hint">ABCD-2345</string>
     <string name="setup_connect">Connect</string>
-    <string name="setup_usb">Using a USB cable? Run <b>adb reverse tcp:8765 tcp:8765</b> on the PC and connect to <b>127.0.0.1:8765</b>.</string>
+    <string name="setup_usb">Using a USB cable? Turn on USB debugging in the phone\'s developer options. Without a camera, the address is <b>127.0.0.1:8765</b>.</string>
     <string name="setup_invalid">That doesn\'t look like an address. Try something like 192.168.0.10:8765.</string>
     <string name="setup_unreachable">Couldn\'t reach %1$s. Is the agent running with --lan, and is the phone on the same Wi-Fi?</string>
     <string name="setup_untrusted">Not connected: the code wasn\'t confirmed.</string>
