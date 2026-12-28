@@ -13,7 +13,7 @@ Turn that Android sitting in a drawer into a desk panel and a shortcut deck for 
 
 ---
 
-> 🚧 **Early preview.** Phase 1 works end to end: a live CPU widget and deck buttons from your PC to your phone. There is no pairing or encryption yet. To try it, see [Getting started](docs/GETTING-STARTED.md).
+> 🚧 **Early preview.** Phase 1 works end to end: a live CPU widget and deck buttons from your PC to your phone. The connection is encrypted, but there is no pairing yet, so use it only on a network you trust. To try it, see [Getting started](docs/GETTING-STARTED.md).
 
 ## Why "upcycle"?
 

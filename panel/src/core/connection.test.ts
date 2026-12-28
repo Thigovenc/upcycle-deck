@@ -82,6 +82,18 @@ describe("Connection", () => {
     expect(sockets).toHaveLength(3);
   });
 
+  it("gives up on an attempt that never answers and tries again", () => {
+    connection.start();
+    vi.advanceTimersByTime(5000);
+    expect(sockets[0].readyState).toBe(3);
+    vi.advanceTimersByTime(1000);
+    expect(sockets).toHaveLength(2);
+    sockets[1].open();
+    vi.advanceTimersByTime(60_000);
+    expect(sockets[1].readyState).toBe(1);
+    expect(sockets).toHaveLength(2);
+  });
+
   it("ignores malformed messages", () => {
     const cpu = vi.fn();
     connection.on("stats.cpu", cpu);

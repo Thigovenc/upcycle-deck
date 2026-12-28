@@ -10,4 +10,11 @@
     <string name="setup_usb">Using a USB cable? Run <b>adb reverse tcp:8765 tcp:8765</b> on the PC and connect to <b>127.0.0.1:8765</b>.</string>
     <string name="setup_invalid">That doesn\'t look like an address. Try something like 192.168.0.10:8765.</string>
     <string name="setup_unreachable">Couldn\'t reach %1$s. Is the agent running with --lan, and is the phone on the same Wi-Fi?</string>
+    <string name="setup_untrusted">Not connected: the code wasn\'t confirmed.</string>
+    <string name="trust_title">Is this your PC?</string>
+    <string name="trust_message">Compare this code with the one the agent shows on your PC:\n\n%1$s\n\nOnly continue if every character is the same.</string>
+    <string name="trust_changed_title">This isn\'t the PC you trusted</string>
+    <string name="trust_changed_message">The code is different from the one you confirmed before. That is expected if you changed PCs or reset the agent. Otherwise, someone may be intercepting the connection.\n\n%1$s\n\nOnly continue if the agent on your PC shows exactly this code.</string>
+    <string name="trust_accept">It\'s the same</string>
+    <string name="trust_refuse">Cancel</string>
 </resources>
