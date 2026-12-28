@@ -55,6 +55,10 @@ You need `adb` on the PC. Android Studio installs it; without it, get Android's 
 
 A paired phone uses the cable when it opens with one plugged in, and goes back to Wi‑Fi when you unplug it (if the agent runs with `--lan`).
 
+## Change the theme
+
+In the agent's window, type `theme` to list the themes and `theme modern` to use one. Every open panel changes right away, and the choice is saved.
+
 ## Change the buttons
 
 On first start the agent writes its configuration to:

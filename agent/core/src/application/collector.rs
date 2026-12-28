@@ -47,10 +47,13 @@ mod tests {
             bus.clone(),
             Duration::from_millis(10),
         ));
-        let Event::Cpu(first) = tokio::time::timeout(Duration::from_secs(2), rx.recv())
+        let event = tokio::time::timeout(Duration::from_secs(2), rx.recv())
             .await
             .unwrap()
             .unwrap();
+        let Event::Cpu(first) = event else {
+            panic!("expected a CPU reading, got {event:?}");
+        };
         assert_eq!(first.name, "Fake CPU");
         assert!(first.usage >= 1.0);
         task.abort();

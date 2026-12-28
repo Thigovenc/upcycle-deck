@@ -1,0 +1,62 @@
+/* Modern: dark, rounded cards, vivid accents and a soft glow on charts. */
+:root[data-theme="modern"] {
+  /* base colors */
+  --color-bg: #11131a;
+  --color-surface: #1c1f2a;
+  --color-surface-alt: #272b39;
+  --color-border: #343a4d;
+  --color-text: #eef0f7;
+  --color-text-muted: #a3aabf;
+
+  /* status */
+  --color-good: #3ddc97;
+  --color-warning: #ffc857;
+  --color-critical: #ff6b6b;
+
+  /* data accents */
+  --color-cpu: #2fd6c3;
+  --color-gpu: #3ddc97;
+  --color-memory: #a88bff;
+  --color-network: #ffc857;
+  --color-media: #ff8fab;
+  --color-ai: #5aa9ff;
+  --color-focus: #ff7f5c;
+  --color-calendar: #5aa9ff;
+
+  /* deck tiles */
+  --color-deck-1: #ffc857;
+  --color-deck-2: #2fd6c3;
+  --color-deck-3: #ff8fab;
+  --color-deck-4: #5aa9ff;
+  --color-deck-5: #3ddc97;
+  --color-deck-6: #a88bff;
+  --color-icon: #11131a;
+
+  /* type */
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-data: "Inter", system-ui, sans-serif;
+
+  /* shape */
+  --radius-card: 18px;
+  --border-width: 1px;
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-small: 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-pressed: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --press-transform: scale(0.97);
+  --titlebar-height: 30px;
+  --gap: 14px;
+
+  /* charts */
+  --chart-line-width: 2.4;
+  --chart-fill-opacity: 0.18;
+  --chart-grid: rgba(238, 240, 247, 0.14);
+  --chart-glow: 10;
+
+  /* motion */
+  --motion-duration: 160ms;
+}
+
+:root[data-theme="modern"] .card {
+  --chart-stroke: var(--accent);
+}

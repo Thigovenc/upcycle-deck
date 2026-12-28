@@ -5,12 +5,13 @@ import "@fontsource/inter/400.css";
 import "@fontsource/inter/600.css";
 import "./themes/base.css";
 import "./themes/retro/tokens.css";
+import "./themes/modern/tokens.css";
 
 import { AgentApi, NotPairedError } from "./core/api";
 import { Connection } from "./core/connection";
 import { reportLostConnection } from "./core/host";
 import { renderPages } from "./core/pages";
-import { applyTheme } from "./core/theme";
+import { applyTheme, startWithLastTheme } from "./core/theme";
 import { toast } from "./core/toast";
 import { registerBuiltInWidgets } from "./widgets";
 
@@ -35,7 +36,7 @@ function showFatal(error: unknown): void {
 }
 
 async function boot(): Promise<void> {
-  applyTheme("retro");
+  startWithLastTheme();
   let config;
   try {
     config = await api.config();
@@ -68,6 +69,9 @@ async function boot(): Promise<void> {
     clearTimeout(statusTimer);
     showFatal(err);
   };
+  connection.on("theme", (event) => {
+    if (event.type === "theme") applyTheme(event.id);
+  });
   reportLostConnection(connection, window.UpcycleApp);
   connection.start();
 

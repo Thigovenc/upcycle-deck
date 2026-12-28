@@ -33,11 +33,7 @@ impl ConfigRepository for JsonConfigRepository {
     fn load(&self) -> anyhow::Result<AgentConfig> {
         if !self.path.exists() {
             let config = AgentConfig::default_for_this_os();
-            if let Some(dir) = self.path.parent() {
-                fs::create_dir_all(dir).with_context(|| format!("could not create {}", dir.display()))?;
-            }
-            fs::write(&self.path, serde_json::to_string_pretty(&config)?)
-                .with_context(|| format!("could not write {}", self.path.display()))?;
+            self.save(&config)?;
             tracing::info!(path = %self.path.display(), "wrote the default configuration");
             return Ok(config);
         }
@@ -48,6 +44,17 @@ impl ConfigRepository for JsonConfigRepository {
             .validate()
             .with_context(|| format!("{} has an invalid configuration", self.path.display()))?;
         Ok(config)
+    }
+
+    fn save(&self, config: &AgentConfig) -> anyhow::Result<()> {
+        if let Some(dir) = self.path.parent() {
+            fs::create_dir_all(dir).with_context(|| format!("could not create {}", dir.display()))?;
+        }
+        // Write aside and swap, so a crash halfway never leaves a broken file.
+        let temporary = self.path.with_extension("json.tmp");
+        fs::write(&temporary, serde_json::to_string_pretty(config)?)
+            .and_then(|()| fs::rename(&temporary, &self.path))
+            .with_context(|| format!("could not write {}", self.path.display()))
     }
 }
 
@@ -68,6 +75,11 @@ mod tests {
         let first = repo.load().unwrap();
         assert!(path.exists());
         assert_eq!(repo.load().unwrap(), first);
+
+        let mut changed = first;
+        changed.theme = "modern".into();
+        repo.save(&changed).unwrap();
+        assert_eq!(repo.load().unwrap(), changed);
     }
 
     #[test]

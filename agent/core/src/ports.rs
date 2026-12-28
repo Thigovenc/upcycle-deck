@@ -17,9 +17,10 @@ pub trait ActionRunner: Send + Sync {
     fn run(&self, action: &Action) -> Result<(), RunError>;
 }
 
-/// Loads the agent's configuration.
+/// Keeps the agent's configuration.
 pub trait ConfigRepository: Send + Sync {
     fn load(&self) -> anyhow::Result<AgentConfig>;
+    fn save(&self, config: &AgentConfig) -> anyhow::Result<()>;
 }
 
 /// Remembers the paired devices.

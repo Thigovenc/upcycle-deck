@@ -65,7 +65,7 @@ body {
   width: 12px;
   height: 12px;
   background: var(--color-surface);
-  border: calc(var(--border-width) * 0.75) solid var(--color-border);
+  border: max(1px, calc(var(--border-width) * 0.75)) solid var(--color-text-muted);
   border-radius: calc(var(--radius-card) * 0.6);
   transition: width var(--motion-duration);
 }
@@ -152,6 +152,11 @@ body {
   letter-spacing: 0.06em;
 }
 
+:root:not([data-titlebar="false"]) .card__label,
+:root[data-titlebar="false"] .card__title {
+  display: none;
+}
+
 :root[data-window-controls="false"] .card__controls {
   display: none;
 }
@@ -198,7 +203,7 @@ body {
   font-family: var(--font-data);
   font-weight: 700;
   font-size: 13px;
-  color: var(--color-text);
+  color: var(--color-icon);
   background: var(--color-warning);
   border: var(--border-width) solid var(--color-border);
   border-radius: calc(var(--radius-card) * 0.6);
@@ -264,7 +269,7 @@ body {
   padding: 8px 18px;
   font: inherit;
   font-weight: 700;
-  color: var(--color-text);
+  color: var(--color-icon);
   background: var(--color-warning);
   border: var(--border-width) solid var(--color-border);
   border-radius: calc(var(--radius-card) * 0.6);

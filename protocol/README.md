@@ -42,12 +42,15 @@ The phone says which topics it wants; the agent then sends only those.
 
 ```json
 // phone → agent
-{ "type": "subscribe", "topics": ["stats.cpu"] }
+{ "type": "subscribe", "topics": ["stats.cpu", "theme"] }
 
 // agent → phone, once per second while someone listens
 { "type": "stats.cpu", "name": "AMD Ryzen 9 7950X 16-Core Processor", "usage": 41.3, "cores": [38.0, 45.1] }
+
+// agent → phone, right after subscribing to "theme" and whenever it changes on the PC
+{ "type": "theme", "id": "modern" }
 ```
 
-Values are percentages from 0 to 100 with one decimal. Future topics: `stats.gpu`, `stats.memory`, `stats.network`, `media`, `ai.usage`, `calendar`, `tasks`, `pomodoro`, `config.changed`.
+CPU values are percentages from 0 to 100 with one decimal. Future topics: `stats.gpu`, `stats.memory`, `stats.network`, `media`, `ai.usage`, `calendar`, `tasks`, `pomodoro`, `config.changed`.
 
 TypeScript types will be generated from the Rust structs with `ts-rs`; today they live in `panel/src/core/types.ts`.

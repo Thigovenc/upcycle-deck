@@ -44,5 +44,11 @@ export interface CpuStats {
   cores: number[];
 }
 
+/** Sent on subscribing and whenever the theme changes on the PC. */
+export interface ThemeChange {
+  type: "theme";
+  id: string;
+}
+
 /** Every message the agent can push over the stream. */
-export type StreamEvent = CpuStats;
+export type StreamEvent = CpuStats | ThemeChange;

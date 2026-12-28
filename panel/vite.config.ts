@@ -17,5 +17,6 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    css: true, // the theme tests read the real files
   },
 });

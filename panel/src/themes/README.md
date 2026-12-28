@@ -55,7 +55,7 @@ Every theme must set all of these in `tokens.css`, inside `:root[data-theme="<id
 | Deck tiles | `--color-deck-1` … `--color-deck-6`, `--color-icon` |
 | Type | `--font-display`, `--font-body`, `--font-data` |
 | Shape | `--radius-card`, `--border-width`, `--shadow-card`, `--shadow-small`, `--shadow-pressed`, `--press-transform`, `--titlebar-height`, `--gap` |
-| Charts | `--chart-line-width`, `--chart-fill-opacity`, `--chart-grid`, and `--chart-stroke` on `.card` (line color; widgets set `--accent`) |
+| Charts | `--chart-line-width`, `--chart-fill-opacity`, `--chart-grid`, `--chart-glow` (blur around the line, `0` for none), and `--chart-stroke` on `.card` (line color; widgets set `--accent`) |
 | Motion | `--motion-duration` |
 
 Example (Retro):
@@ -84,9 +84,10 @@ Example (Retro):
 2. Edit `theme.json` and give every token a value in `tokens.css`.
 3. Check all pages in the editor's live preview, in **landscape and portrait**.
 4. Make sure text contrast is at least 4.5:1 against its background.
-5. Add a `preview.png` of the System page.
-6. Open a pull request.
+5. Import its `tokens.css` in `main.ts`, add its `theme.json` to `core/theme.ts` and its id to `THEMES` in the agent (`agent/core/src/domain/config.rs`).
+6. Add a `preview.png` of the System page.
+7. Open a pull request.
 
-The build checks that every token is set and that no widget uses a hard-coded color, so a theme can't break a widget and a widget can't break a theme.
+The panel's tests check that every token is set, that text is readable and that no widget uses a hard-coded color, so a theme can't break a widget and a widget can't break a theme.
 
-Status: **Retro** is in (`retro/tokens.css`, the reference for every token). The theme picker and the other four themes arrive in Phases 3 and 5.
+Status: **Retro** (`retro/tokens.css`, the reference for every token) and **Modern** are in. For now the theme is changed in the agent's window: `theme modern`. The theme picker arrives with the visual editor in Phase 3, and the other three themes in Phase 5.

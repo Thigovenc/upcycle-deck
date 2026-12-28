@@ -28,7 +28,8 @@ use tower_http::services::ServeDir;
 
 use crate::application::actions::{ActionService, RunActionError};
 use crate::application::pairing::{PairError, PairingService};
-use crate::bus::EventBus;
+use crate::application::theme::ThemeService;
+use crate::bus::{Event, EventBus};
 use crate::domain::config::AgentConfig;
 
 #[derive(Clone)]
@@ -37,6 +38,7 @@ pub struct AppState {
     pub actions: Arc<ActionService>,
     pub bus: Arc<EventBus>,
     pub pairing: Arc<PairingService>,
+    pub themes: Arc<ThemeService>,
 }
 
 /// The app sets the same cookie from the key it keeps.
@@ -139,7 +141,7 @@ async fn pair(State(state): State<AppState>, Query(request): Query<PairRequest>)
 async fn get_config(State(state): State<AppState>) -> Json<serde_json::Value> {
     let actions: Vec<_> = state.config.actions.iter().map(|a| a.public_view()).collect();
     Json(json!({
-        "theme": state.config.theme,
+        "theme": state.themes.current(),
         "layout": state.config.layout,
         "actions": actions,
     }))
@@ -173,18 +175,29 @@ async fn stream(
     State(state): State<AppState>,
     Extension(DeviceId(device)): Extension<DeviceId>,
 ) -> Response {
-    ws.on_upgrade(move |socket| forward_events(socket, state.bus, state.pairing, device))
+    ws.on_upgrade(move |socket| forward_events(socket, state, device))
 }
 
-async fn forward_events(socket: WebSocket, bus: Arc<EventBus>, pairing: Arc<PairingService>, device: String) {
+async fn forward_events(socket: WebSocket, state: AppState, device: String) {
     let (mut sender, mut receiver) = socket.split();
-    let mut events = bus.subscribe();
+    let mut events = state.bus.subscribe();
     let mut topics: HashSet<String> = HashSet::new();
     loop {
         tokio::select! {
             incoming = receiver.next() => match incoming {
                 Some(Ok(Message::Text(text))) => match serde_json::from_str::<ClientMessage>(&text) {
-                    Ok(ClientMessage::Subscribe { topics: wanted }) => topics = wanted.into_iter().collect(),
+                    Ok(ClientMessage::Subscribe { topics: wanted }) => {
+                        let knew_theme = topics.contains("theme");
+                        topics = wanted.into_iter().collect();
+                        // It may have changed while the panel was away.
+                        if topics.contains("theme") && !knew_theme {
+                            let event = Event::Theme { id: state.themes.current() };
+                            let Ok(text) = serde_json::to_string(&event) else { continue };
+                            if sender.send(Message::Text(text.into())).await.is_err() {
+                                break;
+                            }
+                        }
+                    }
                     Err(err) => tracing::debug!(%err, "ignored an unknown message"),
                 },
                 Some(Ok(Message::Close(_))) | None | Some(Err(_)) => break,
@@ -192,7 +205,7 @@ async fn forward_events(socket: WebSocket, bus: Arc<EventBus>, pairing: Arc<Pair
             },
             event = events.recv() => match event {
                 // Forgotten on the PC while connected.
-                Ok(_) if !pairing.is_paired(&device) => break,
+                Ok(_) if !state.pairing.is_paired(&device) => break,
                 Ok(event) if topics.contains(event.topic()) => {
                     let Ok(text) = serde_json::to_string(&event) else { continue };
                     if sender.send(Message::Text(text.into())).await.is_err() {
@@ -222,18 +235,20 @@ mod tests {
     use crate::adapters::tls_identity::TlsIdentity;
     use crate::application::actions::tests::RecordingRunner;
     use crate::application::pairing::tests::service as pairing_service;
-    use crate::bus::Event;
+    use crate::application::theme::tests::service as theme_service;
     use crate::domain::stats::CpuSnapshot;
 
     fn state() -> (AppState, Arc<RecordingRunner>) {
         let config = AgentConfig::default_for_this_os();
         let runner = Arc::new(RecordingRunner::default());
         let actions = Arc::new(ActionService::new(&config.actions, runner.clone()));
+        let bus = Arc::new(EventBus::new(16));
         (
             AppState {
                 config: Arc::new(config),
                 actions,
-                bus: Arc::new(EventBus::new(16)),
+                themes: Arc::new(theme_service(bus.clone()).0),
+                bus,
                 pairing: Arc::new(pairing_service()),
             },
             runner,
@@ -412,6 +427,30 @@ mod tests {
         }));
         let next = tokio::time::timeout(Duration::from_secs(2), ws.next()).await.unwrap();
         assert!(!matches!(next, Some(Ok(tungstenite::Message::Text(_)))));
+    }
+
+    #[tokio::test]
+    async fn sends_the_theme_on_subscribing_and_on_every_change() {
+        let (state, _) = state();
+        let cookie = paired(&state);
+        let themes = state.themes.clone();
+        themes.change("modern").unwrap();
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, router(state, None)).await.unwrap() });
+        let (mut ws, _) = tokio_tungstenite::connect_async(ws_request(format!("ws://{addr}/api/stream"), &cookie))
+            .await
+            .unwrap();
+        let subscribe = r#"{"type":"subscribe","topics":["theme"]}"#;
+        ws.send(tungstenite::Message::Text(subscribe.into())).await.unwrap();
+
+        let mut next = async || {
+            let message = tokio::time::timeout(Duration::from_secs(2), ws.next()).await.unwrap();
+            message.unwrap().unwrap().to_text().unwrap().to_string()
+        };
+        assert_eq!(next().await, r#"{"type":"theme","id":"modern"}"#);
+        themes.change("retro").unwrap();
+        assert_eq!(next().await, r#"{"type":"theme","id":"retro"}"#);
     }
 
     #[tokio::test]

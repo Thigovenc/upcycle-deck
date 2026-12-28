@@ -16,9 +16,9 @@ core/                 The agent itself (library + `upcycle-agent` binary)
   src/
     domain/           Action, Layout, AgentConfig, CpuSnapshot, PairedDevice: rules, no I/O
     ports.rs          Traits the application depends on (CpuSource, ActionRunner, ConfigRepository, DeviceRepository)
-    application/      Use cases: run an action, collect readings, pair devices
+    application/      Use cases: run an action, collect readings, pair devices, change the theme
     adapters/         sysinfo CPU, system action runner, JSON config and device files, TLS certificate, mDNS announcement, USB cable (adb)
-    bus.rs            Event topics (stats.cpu, …)
+    bus.rs            Event topics (stats.cpu, theme, …)
     api.rs            Inbound adapter: REST, WebSocket, /pair, /panel/
     console.rs        Inbound adapter: QR code and commands in the terminal
     main.rs           Composition root: picks the adapters and wires everything
@@ -51,6 +51,10 @@ Commands in the agent's window:
 | `forget 1` | Removes the first one and cuts its connection. |
 
 They are kept in `devices.json` next to the configuration file, with only a hash of each device's key.
+
+## Theme
+
+`theme` lists the panel's themes and `theme modern` changes it on every open panel. The choice is saved in the configuration file, keeping any edit made to it since the agent started. A new theme also needs its id in `THEMES`, in `domain/config.rs`.
 
 ## Certificate
 
