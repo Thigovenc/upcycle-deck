@@ -2,7 +2,7 @@
 
 The Android app, written in Kotlin (Android 7.0 or newer), with a single runtime library (ZXing, which reads QR codes without Google services) so it stays light on old phones.
 
-The app pairs with the agent once, by QR code or by typing the address and code, then shows the panel full screen in a WebView, keeps the screen on and rotates without reloading. Back returns to the pairing screen.
+The app pairs with the agent once, by QR code or by typing the address and code, then shows the panel full screen in a WebView, keeps the screen on and rotates without reloading. Back returns to the pairing screen. When the PC stops answering, the app looks for it at its last address and on the network, and reopens the panel by itself.
 
 The connection is always TLS. The QR code carries the fingerprint of the PC's certificate; when typing, the app shows it to compare with the PC. The pairing code and the device's key are only sent after the certificate was checked.
 
@@ -12,12 +12,13 @@ app/src/main/java/io/github/thigovenc/upcycledeck/
   ScanActivity.kt     Camera screen that looks for the QR code
   QrDecoder.kt        Finds a QR code in a camera frame
   PairingLink.kt      Reads what the QR code says
+  AgentFinder.kt      Finds the paired PC again, wherever its address is now
   AgentAddress.kt     Turns what was typed into the agent's base address
   Fingerprint.kt      Writes a certificate's fingerprint the way the agent prints it
 app/src/main/res/     Retro layout, drawables, launcher icon
 ```
 
-Coming next: mDNS discovery and USB detection (Phase 2), with Jetpack Compose screens.
+Coming next: USB detection (Phase 2), with Jetpack Compose screens.
 
 ## Build
 

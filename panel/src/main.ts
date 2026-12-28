@@ -8,6 +8,7 @@ import "./themes/retro/tokens.css";
 
 import { AgentApi, NotPairedError } from "./core/api";
 import { Connection } from "./core/connection";
+import { reportLostConnection } from "./core/host";
 import { renderPage } from "./core/render";
 import { applyTheme } from "./core/theme";
 import { toast } from "./core/toast";
@@ -68,6 +69,7 @@ async function boot(): Promise<void> {
     clearTimeout(statusTimer);
     showFatal(err);
   };
+  reportLostConnection(connection, window.UpcycleApp);
   connection.start();
 
   const actions = new Map(config.actions.map((a) => [a.id, a]));

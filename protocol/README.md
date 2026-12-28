@@ -18,6 +18,12 @@ upcycledeck://pair?address=192.168.0.10:8765&code=ABCD2345&cert=<SHA-256 of the 
 
 Everything under `/api/` needs that cookie. Without a valid one the answer is `401`; a request coming from another site gets `403`. When a device is removed, its open WebSocket is closed too.
 
+## Discovery
+
+With `--lan` the agent announces itself on the local network over mDNS, as the service `_upcycledeck._tcp` with the name `Upcycle Deck XXXXXXXX`: the first 8 hex digits of its certificate's fingerprint. A paired phone that can't reach the PC looks for that name.
+
+The name proves nothing, since anyone can announce it. The phone first makes a TLS handshake and only uses an address whose certificate is the paired one.
+
 ## REST (HTTPS)
 
 | Method and path | What it does |
