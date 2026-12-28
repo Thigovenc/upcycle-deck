@@ -137,3 +137,29 @@ legend { padding: 0 6px; font-weight: 600; }
 .icons svg { width: 18px; height: 18px; pointer-events: none; }
 .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .danger { margin-top: auto; color: var(--red); }
+
+.phones {
+  width: 620px;
+  max-height: 90vh;
+  padding: 18px 20px;
+  color: inherit;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+}
+.phones::backdrop { background: rgb(43 33 24 / 45%); }
+.phones header { display: flex; justify-content: space-between; align-items: center; }
+.phones h3 { margin: 18px 0 6px; font-size: 14px; }
+.phones ul { margin: 0; padding: 0; list-style: none; }
+.phones li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--desk); }
+.phones li span { min-width: 0; overflow-wrap: anywhere; }
+.phones__message { min-height: 20px; margin: 8px 0; font-weight: 600; }
+.invitation { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 18px; }
+.invitation p { margin: 0 0 12px; }
+.invitation__usb { color: var(--muted); }
+.qr { display: block; width: 270px; border: 2px solid var(--ink); border-radius: 7px; }
+summary { cursor: pointer; font-weight: 600; }
+dl { margin: 8px 0 0; }
+dt { color: var(--muted); }
+dd { margin: 0 0 8px; font-family: "Space Mono", monospace; user-select: text; }
+.fingerprint { font-size: 12px; white-space: pre-line; overflow-wrap: anywhere; }

@@ -4,7 +4,7 @@
   "identifier": "io.github.thigovenc.upcycledeck.desktop",
   "build": { "frontendDist": "../editor/dist" },
   "app": {
-    "windows": [{ "title": "Upcycle Deck", "width": 1240, "height": 780, "minWidth": 960, "minHeight": 620 }],
+    "windows": [{ "create": false, "title": "Upcycle Deck", "width": 1240, "height": 780, "minWidth": 960, "minHeight": 620 }],
     "security": {
       "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
     }

@@ -65,6 +65,11 @@ impl PairingService {
         Ok(code)
     }
 
+    /// Takes back a code nobody used.
+    pub fn cancel_code(&self) {
+        self.state.lock().unwrap().offer = None;
+    }
+
     /// Exchanges the code for the device's key.
     pub fn pair(&self, code: &str, name: &str) -> Result<String, PairError> {
         self.pair_at(code, name, Instant::now())

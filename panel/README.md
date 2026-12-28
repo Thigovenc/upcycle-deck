@@ -23,4 +23,4 @@ pnpm test
 pnpm build   # dist/, served by the agent at /panel/
 ```
 
-The agent only answers paired browsers. Open `http://localhost:5173/pair` once and type the code from the agent's window.
+The agent only answers paired browsers. Open `http://localhost:5173/pair` once and type the code shown under **Phones** in the agent's window.

@@ -1,6 +1,6 @@
 {
   "identifier": "editor",
-  "description": "What the editor's window may do besides loading and saving the configuration.",
+  "description": "What the editor's window may do besides calling the commands in src/commands.rs.",
   "windows": ["main"],
-  "permissions": ["core:event:default", "core:window:allow-destroy"]
+  "permissions": ["core:event:default"]
 }

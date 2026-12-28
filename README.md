@@ -96,7 +96,7 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
   - [x] Grid and pages you swipe between
   - [x] Theme system: Retro and Modern, changed without restarting
   - [x] Visual editor with live preview
-  - [ ] Tray icon, and pairing from the window instead of the terminal
+  - [x] Tray icon, and pairing from the window
 - [ ] **Phase 4 · MVP widgets:** system, media, AI, focus, today, wellness and deck
 - [ ] **Phase 5 · Release:** Terminal, Minimal and E-ink themes, theme guide, templates, installers and APK in GitHub Releases
 

@@ -3,7 +3,7 @@ import type { PanelConfig } from "./types";
 /** The agent does not know this device, or no longer does. */
 export class NotPairedError extends Error {
   constructor() {
-    super("On the PC, press Enter in the agent's window and pair this device with the new code.");
+    super("On the PC, open Upcycle Deck, click Phones and pair this device with the new code.");
   }
 }
 

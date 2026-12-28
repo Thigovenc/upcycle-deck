@@ -4,6 +4,7 @@ The agent that runs on the PC (Windows and Linux), written in Rust.
 
 - Collects system data and publishes it on an in-process event bus (Phase 1: CPU).
 - Runs the actions behind the deck buttons (open a program, open a website).
+- Lives next to the clock (tray icon), so phones stay connected with the window closed.
 - Pairs devices with a one-time QR code and refuses any other.
 - Connects phones plugged in with USB debugging on.
 - Announces its address on the local network, so paired phones find it again.
@@ -13,8 +14,8 @@ The agent that runs on the PC (Windows and Linux), written in Rust.
 ## Layout
 
 ```
-desktop/              The agent with its window (Tauri): two commands, load and save the configuration
-editor/               The visual editor shown in that window (React). The preview is the real panel, in a frame
+desktop/              The agent with its window and tray icon (Tauri). `commands.rs` lists all the window can ask for
+editor/               What that window shows (React): the visual editor and pairing. The preview is the real panel, in a frame
 core/                 The agent itself (library + `upcycle-agent` binary, for the terminal only)
   src/
     domain/           Action, Layout, AgentConfig, CpuSnapshot, PairedDevice: rules, no I/O
@@ -48,7 +49,7 @@ The agent follows the phones that `adb` sees and runs `adb reverse tcp:8765 tcp:
 
 ## Paired devices
 
-Commands in the agent's window:
+**Phones**, in the window, pairs and removes devices. The terminal does it too:
 
 | Command | What it does |
 | --- | --- |

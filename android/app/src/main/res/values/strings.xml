@@ -7,7 +7,7 @@
     <string name="setup_label">No camera? Type the address</string>
     <string name="setup_hint">192.168.0.10:8765</string>
     <string name="setup_scan">Scan the QR code</string>
-    <string name="setup_scan_hint">On the PC, press Enter in the agent\'s window to show it.</string>
+    <string name="setup_scan_hint">On the PC, open Upcycle Deck and click Phones to show it.</string>
     <string name="setup_code_label">Pairing code</string>
     <string name="setup_code_hint">ABCD-2345</string>
     <string name="setup_connect">Connect</string>
