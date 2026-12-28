@@ -14,7 +14,7 @@ core/                 The agent itself (library + `upcycle-agent` binary)
     domain/           Action, Layout, AgentConfig, CpuSnapshot: rules, no I/O
     ports.rs          Traits the application depends on (CpuSource, ActionRunner, ConfigRepository)
     application/      Use cases: run an action, collect readings
-    adapters/         sysinfo CPU, system action runner, JSON config file
+    adapters/         sysinfo CPU, system action runner, JSON config file, TLS certificate
     bus.rs            Event topics (stats.cpu, …)
     api.rs            Inbound adapter: REST, WebSocket, /panel/
     main.rs           Composition root: picks the adapters and wires everything
@@ -31,3 +31,7 @@ cargo test
 ```
 
 Options: `--port` (default 8765), `--lan` (listen on the local network), `--config <file>`, `--panel-dir <dir>`.
+
+## Certificate
+
+The agent only speaks HTTPS. On first start it signs its own certificate and keeps it, with the private key, in `identity.pem` next to the configuration file. Keep that file private. Deleting it creates a new certificate, and every phone will ask to confirm the new code.

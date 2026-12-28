@@ -14,6 +14,8 @@ export interface SocketLike {
 }
 
 const OPEN = 1;
+/** A PC that is off or restarting may never answer; without a limit the attempt hangs for minutes. */
+const CONNECT_TIMEOUT_MS = 5000;
 
 /**
  * Keeps one WebSocket to the agent open, reconnects with backoff, subscribes to the topics
@@ -26,6 +28,7 @@ export class Connection {
   private retryMs = 1000;
   private stopped = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private connectTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly url: string,
@@ -40,6 +43,7 @@ export class Connection {
   stop(): void {
     this.stopped = true;
     clearTimeout(this.timer);
+    clearTimeout(this.connectTimer);
     this.socket?.close();
   }
 
@@ -74,13 +78,16 @@ export class Connection {
     this.emitState("connecting");
     const socket = this.makeSocket(this.url);
     this.socket = socket;
+    this.connectTimer = setTimeout(() => socket.close(), CONNECT_TIMEOUT_MS);
     socket.onopen = () => {
+      clearTimeout(this.connectTimer);
       this.retryMs = 1000;
       this.emitState("open");
       this.sendSubscription();
     };
     socket.onmessage = (ev) => this.dispatch(ev.data);
     socket.onclose = () => {
+      clearTimeout(this.connectTimer);
       this.emitState("closed");
       if (this.stopped) return;
       this.timer = setTimeout(() => this.open(), this.retryMs);

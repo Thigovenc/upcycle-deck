@@ -8,14 +8,19 @@ class AgentAddressTest {
 
     @Test
     fun addsSchemeAndDefaultPort() {
-        assertEquals("http://192.168.0.10:8765", AgentAddress.normalize("192.168.0.10"))
-        assertEquals("http://192.168.0.10:8765", AgentAddress.normalize("  192.168.0.10:8765 "))
+        assertEquals("https://192.168.0.10:8765", AgentAddress.normalize("192.168.0.10"))
+        assertEquals("https://192.168.0.10:8765", AgentAddress.normalize("  192.168.0.10:8765 "))
     }
 
     @Test
-    fun keepsAnExplicitSchemeAndPortAndDropsThePath() {
-        assertEquals("http://pc.local:9000", AgentAddress.normalize("http://pc.local:9000/panel/"))
+    fun keepsAnExplicitPortAndDropsThePath() {
+        assertEquals("https://pc.local:9000", AgentAddress.normalize("https://pc.local:9000/panel/"))
         assertEquals("https://pc.local:8765", AgentAddress.normalize("https://pc.local"))
+    }
+
+    @Test
+    fun upgradesPlainHttp() {
+        assertEquals("https://pc.local:9000", AgentAddress.normalize("HTTP://pc.local:9000"))
     }
 
     @Test

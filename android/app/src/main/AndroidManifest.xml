@@ -3,7 +3,6 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Phase 1: plain HTTP on the local network. Pairing and TLS arrive in Phase 2. -->
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
