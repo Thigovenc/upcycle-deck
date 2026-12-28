@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderPages } from "./pages";
-import type { WidgetContext } from "./registry";
+import { registerWidget, type WidgetContext } from "./registry";
 import type { Layout } from "./types";
 
 const WIDTH = 400;
@@ -29,6 +29,7 @@ describe("renderPages", () => {
         resized = callback;
       }
       observe() {}
+      disconnect() {}
     });
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(WIDTH);
     HTMLElement.prototype.scrollTo = function (this: HTMLElement, options?: ScrollToOptions | number) {
@@ -39,6 +40,15 @@ describe("renderPages", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("lets go of its widgets when asked", () => {
+    const destroy = vi.fn();
+    registerWidget({ id: "probe", name: "Probe", needs: [], defaultSize: { w: 1, h: 1 }, minSize: { w: 1, h: 1 }, create: () => ({ destroy }) });
+    const pages = layout("Main", "Media");
+    for (const page of pages.pages) page.widgets.push({ widget: "probe", x: 0, y: 0, w: 1, h: 1 });
+    renderPages(app, pages, ctx)();
+    expect(destroy).toHaveBeenCalledTimes(2);
   });
 
   it("shows no dots when there is a single page", () => {

@@ -1,0 +1,6 @@
+{
+  "identifier": "editor",
+  "description": "What the editor's window may do besides loading and saving the configuration.",
+  "windows": ["main"],
+  "permissions": ["core:event:default", "core:window:allow-destroy"]
+}

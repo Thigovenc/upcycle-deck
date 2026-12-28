@@ -1,11 +1,4 @@
-import "@fontsource/archivo-black/400.css";
-import "@fontsource/space-mono/400.css";
-import "@fontsource/space-mono/700.css";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/600.css";
-import "./themes/base.css";
-import "./themes/retro/tokens.css";
-import "./themes/modern/tokens.css";
+import "./styles";
 
 import { AgentApi, NotPairedError } from "./core/api";
 import { Connection } from "./core/connection";
@@ -13,6 +6,7 @@ import { reportLostConnection } from "./core/host";
 import { renderPages } from "./core/pages";
 import { applyTheme, startWithLastTheme } from "./core/theme";
 import { toast } from "./core/toast";
+import type { PanelConfig } from "./core/types";
 import { registerBuiltInWidgets } from "./widgets";
 
 registerBuiltInWidgets();
@@ -37,7 +31,7 @@ function showFatal(error: unknown): void {
 
 async function boot(): Promise<void> {
   startWithLastTheme();
-  let config;
+  let config: PanelConfig;
   try {
     config = await api.config();
   } catch (err) {
@@ -72,11 +66,22 @@ async function boot(): Promise<void> {
   connection.on("theme", (event) => {
     if (event.type === "theme") applyTheme(event.id);
   });
+  let clear = () => {};
+  let shown = "";
+  const draw = (config: PanelConfig) => {
+    clear();
+    shown = config.revision;
+    const actions = new Map(config.actions.map((a) => [a.id, a]));
+    clear = renderPages(app, config.layout, (options) => ({ options, actions, api, connection, toast }));
+  };
+  // Saved in the editor on the PC, now or while this panel was away.
+  connection.on("layout", (event) => {
+    if (event.type !== "layout" || event.revision === shown) return;
+    api.config().then(draw, () => toast("Could not load the new pages", "error"));
+  });
   reportLostConnection(connection, window.UpcycleApp);
   connection.start();
-
-  const actions = new Map(config.actions.map((a) => [a.id, a]));
-  renderPages(app, config.layout, (options) => ({ options, actions, api, connection, toast }));
+  draw(config);
 }
 
 void boot();

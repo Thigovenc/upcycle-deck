@@ -25,7 +25,7 @@ Almost everyone has an old phone in a drawer: the battery no longer lasts the da
 
 - a **monitoring panel** for your computer;
 - a **shortcut deck**, like a Stream Deck, without buying anything;
-- a **focus corner**, with a Pomodoro timer, tasks and your calendar.
+- a **focus corner**, with a Pomodoro timer, your day at a glance and reminders to drink water and stand up.
 
 Less e-waste, more use out of what you already own.
 
@@ -36,7 +36,9 @@ Less e-waste, more use out of what you already own.
 | 🖥️ **System** | CPU, GPU, temperatures, RAM, VRAM, disks, network, ping, top processes and volume |
 | 🎵 **Media** | What's playing (Spotify, YouTube Music or any player), with cover art and controls |
 | 🤖 **AI** | Claude Code and Codex quota usage and reset times, plus your open sessions |
-| ⏱️ **Productivity** | Pomodoro timer, to-do list and upcoming calendar events |
+| ⏱️ **Focus** | The Pomodoro timer, on a page of its own |
+| 📅 **Today** | To-do list and upcoming calendar events |
+| 💧 **Wellness** | Your daily water goal, marked off in the morning, afternoon and evening, and reminders to get up from the chair |
 | 🎛️ **Deck** | Buttons that open apps and websites, send keyboard shortcuts and control media |
 | 🕐 **Desk** | Clock, date and the phone's own battery |
 
@@ -78,7 +80,7 @@ flowchart LR
 ## Repository layout
 
 ```
-agent/      PC agent (Rust + Tauri) and visual editor (React)
+agent/      PC agent (Rust), its window (Tauri) and the visual editor (React)
 panel/      Web panel and widgets, one widget per folder
 android/    Android app (Kotlin)
 protocol/   Messages exchanged between the PC and the phone
@@ -93,8 +95,9 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
 - [ ] **Phase 3 · Panel and editor** (in progress)
   - [x] Grid and pages you swipe between
   - [x] Theme system: Retro and Modern, changed without restarting
-  - [ ] Visual editor with live preview
-- [ ] **Phase 4 · MVP widgets:** system, media, AI, productivity and deck
+  - [x] Visual editor with live preview
+  - [ ] Tray icon, and pairing from the window instead of the terminal
+- [ ] **Phase 4 · MVP widgets:** system, media, AI, focus, today, wellness and deck
 - [ ] **Phase 5 · Release:** Terminal, Minimal and E-ink themes, theme guide, templates, installers and APK in GitHub Releases
 
 After the MVP: iOS, macOS, a theme editor, weather and integrations (OBS, Discord, Home Assistant).

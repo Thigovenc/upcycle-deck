@@ -7,13 +7,13 @@ use std::sync::Arc;
 use qrcode::QrCode;
 use qrcode::render::unicode::Dense1x2;
 
+use crate::application::config::ConfigService;
 use crate::application::pairing::{CODE_LIFETIME, PairingService};
-use crate::application::theme::ThemeService;
 use crate::domain::config::THEMES;
 
 pub struct Console {
     pub pairing: Arc<PairingService>,
-    pub themes: Arc<ThemeService>,
+    pub configs: Arc<ConfigService>,
     /// Where the phone finds this agent now, e.g. `192.168.0.10:8765`.
     pub address: Box<dyn Fn() -> String + Send>,
     pub port: u16,
@@ -39,7 +39,7 @@ impl Console {
             ["forget", number] => self.forget(number),
             ["theme"] => Ok(self.theme_list()),
             ["theme", id] => {
-                self.themes.change(id)?;
+                self.configs.change_theme(id)?;
                 Ok(format!("  The panel now uses the theme {id}."))
             }
             _ => Ok(HELP.into()),
@@ -83,7 +83,7 @@ impl Console {
     }
 
     fn theme_list(&self) -> String {
-        let current = self.themes.current();
+        let current = &self.configs.current().theme;
         let lines = THEMES.map(|id| format!("  {} {id}", if id == current { "*" } else { " " }));
         lines.join("\n")
     }
@@ -114,14 +114,14 @@ fn pairing_link(address: &str, code: &str, fingerprint: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::application::config::tests::service as config_service;
     use crate::application::pairing::tests::service;
-    use crate::application::theme::tests::service as theme_service;
     use crate::bus::EventBus;
 
     fn console() -> Console {
         Console {
             pairing: Arc::new(service()),
-            themes: Arc::new(theme_service(Arc::new(EventBus::new(4))).0),
+            configs: Arc::new(config_service(Arc::new(EventBus::new(4))).0),
             address: Box::new(|| "192.168.0.10:8765".into()),
             port: 8765,
             fingerprint: "AAAA BBBB\nCCCC DDDD".into(),

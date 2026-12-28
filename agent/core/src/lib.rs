@@ -7,10 +7,12 @@
 //! - [`adapters`]: implementations of the ports (operating system, files).
 //! - [`bus`]: in-process event bus (topics such as `stats.cpu`).
 //! - [`api`]: inbound adapter: REST + WebSocket + the panel files.
+//! - [`app`]: composition root, shared by the terminal program and the desktop app.
 //! - [`console`]: inbound adapter: pairing codes and devices in the terminal.
 
 pub mod adapters;
 pub mod api;
+pub mod app;
 pub mod application;
 pub mod bus;
 pub mod console;

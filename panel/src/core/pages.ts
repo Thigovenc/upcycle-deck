@@ -1,4 +1,4 @@
-import type { WidgetContext } from "./registry";
+import type { WidgetContext, WidgetInstance } from "./registry";
 import { renderPage } from "./render";
 import type { Layout } from "./types";
 
@@ -7,22 +7,25 @@ const STORAGE_KEY = "upcycle.page";
 /**
  * Draws every page side by side. Swiping is the browser's own scrolling, which stays smooth on old phones.
  * All pages stay alive, so charts keep their history while another page is showing.
+ * Returns a function that lets go of everything, to call before drawing again.
  */
 export function renderPages(
   app: HTMLElement,
   layout: Layout,
   ctxFor: (options: Record<string, unknown>) => WidgetContext,
-): void {
+): () => void {
+  const instances: WidgetInstance[] = [];
   const track = document.createElement("div");
   track.className = "pages";
   for (const page of layout.pages) {
     const el = document.createElement("section");
-    renderPage(el, page, layout.grid, ctxFor);
+    instances.push(...renderPage(el, page, layout.grid, ctxFor));
     el.setAttribute("aria-label", page.name);
     track.append(el);
   }
   app.replaceChildren(track);
-  if (layout.pages.length < 2) return;
+  const destroy = () => instances.forEach((instance) => instance.destroy?.());
+  if (layout.pages.length < 2) return destroy;
 
   const nav = document.createElement("nav");
   nav.className = "dots";
@@ -58,14 +61,19 @@ export function renderPages(
   track.addEventListener("scroll", () => {
     if (track.clientWidth === width && width > 0) mark(Math.round(track.scrollLeft / width));
   });
-  new ResizeObserver(() => {
+  const resize = new ResizeObserver(() => {
     width = track.clientWidth;
     show(current, false);
-  }).observe(track);
+  });
+  resize.observe(track);
 
   // The app loads the panel again whenever the PC comes back: return to the same page.
   mark(Math.min(lastPage(), layout.pages.length - 1));
   show(current, false);
+  return () => {
+    resize.disconnect();
+    destroy();
+  };
 }
 
 function lastPage(): number {
