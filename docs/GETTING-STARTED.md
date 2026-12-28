@@ -140,4 +140,4 @@ Swipe sideways to change pages, or tap the dots at the bottom. To add one, put a
 
 ## Tests
 
-`cargo test` in `agent/core`, `pnpm test` in `panel`, `./gradlew testDebugUnitTest` in `android`. CI runs all of them on every push to `main` and every pull request.
+`cargo test` in `agent/core`, `pnpm test` in `panel`, `./gradlew testDebugUnitTest` in `android`. Run them before opening a pull request.

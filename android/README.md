@@ -25,4 +25,4 @@ app/src/main/res/     Retro layout, drawables, launcher icon
 ./gradlew testDebugUnitTest
 ```
 
-Requires JDK 17 and the Android SDK (Android Studio includes both). CI runs these tests on every push to `main` and every pull request.
+Requires JDK 17 and the Android SDK (Android Studio includes both).
