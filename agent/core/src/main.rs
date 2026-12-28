@@ -1,15 +1,18 @@
-use std::net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, UdpSocket};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Context;
+use axum_server::Handle;
+use axum_server::tls_rustls::RustlsConfig;
 use clap::Parser;
 use tracing_subscriber::EnvFilter;
 
 use upcycle_agent::adapters::json_config::JsonConfigRepository;
 use upcycle_agent::adapters::sysinfo_cpu::SysinfoCpu;
 use upcycle_agent::adapters::system_runner::SystemActionRunner;
+use upcycle_agent::adapters::tls_identity::TlsIdentity;
 use upcycle_agent::api::{self, AppState};
 use upcycle_agent::application::actions::ActionService;
 use upcycle_agent::application::collector::run_cpu_collector;
@@ -49,6 +52,8 @@ async fn main() -> anyhow::Result<()> {
     let repo = JsonConfigRepository::new(args.config.unwrap_or_else(JsonConfigRepository::default_path));
     let config = repo.load()?;
     tracing::info!(path = %repo.path().display(), "configuration loaded");
+    let identity = TlsIdentity::load_or_create(&repo.path().with_file_name("identity.pem"))?;
+    let tls = RustlsConfig::from_config(Arc::new(identity.server_config()?));
 
     let bus = Arc::new(EventBus::new(64));
     let actions = Arc::new(ActionService::new(&config.actions, Arc::new(SystemActionRunner)));
@@ -72,33 +77,47 @@ async fn main() -> anyhow::Result<()> {
         IpAddr::V4(Ipv4Addr::LOCALHOST)
     };
     let addr = SocketAddr::new(ip, args.port);
-    let listener = tokio::net::TcpListener::bind(addr)
-        .await
-        .with_context(|| format!("could not listen on {addr}"))?;
+    let listener = TcpListener::bind(addr).with_context(|| format!("could not listen on {addr}"))?;
 
     println!();
     println!("  Upcycle Deck agent is running.");
-    println!("  On this computer:  http://127.0.0.1:{}/panel/", args.port);
+    println!("  On this computer:  https://127.0.0.1:{}/panel/", args.port);
     if args.lan {
         match lan_ip() {
-            Some(lan) => println!("  On the phone:      http://{lan}:{}", args.port),
-            None => println!("  On the phone:      http://<this computer's IP>:{}", args.port),
+            Some(lan) => println!("  On the phone:      https://{lan}:{}", args.port),
+            None => println!("  On the phone:      https://<this computer's IP>:{}", args.port),
         }
-        println!();
-        println!("  Phase 1 preview: no pairing or encryption yet. Use --lan only on a network you trust.");
     } else {
         println!(
-            "  Phone over USB:    adb reverse tcp:{0} tcp:{0}, then http://127.0.0.1:{0}",
+            "  Phone over USB:    adb reverse tcp:{0} tcp:{0}, then https://127.0.0.1:{0}",
             args.port
         );
         println!("  Phone over Wi-Fi:  restart with --lan");
     }
     println!();
+    println!("  On the first connection the phone shows a code. It must be exactly this one:");
+    for line in identity.fingerprint().lines() {
+        println!("    {line}");
+    }
+    if args.lan {
+        println!();
+        println!("  Preview: the connection is encrypted, but any device on this network can still connect");
+        println!("  and press the buttons. Use --lan only on a network you trust.");
+    }
+    println!();
 
-    axum::serve(listener, api::router(state, panel_dir))
-        .with_graceful_shutdown(async {
+    let handle = Handle::new();
+    tokio::spawn({
+        let handle = handle.clone();
+        async move {
             let _ = tokio::signal::ctrl_c().await;
-        })
+            // Panels keep their WebSocket open, so don't wait for them forever.
+            handle.graceful_shutdown(Some(Duration::from_secs(1)));
+        }
+    });
+    axum_server::from_tcp_rustls(listener, tls)?
+        .handle(handle)
+        .serve(api::router(state, panel_dir).into_make_service())
         .await?;
     Ok(())
 }
