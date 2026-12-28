@@ -10,12 +10,15 @@ use crate::domain::stats::CpuSnapshot;
 pub enum Event {
     #[serde(rename = "stats.cpu")]
     Cpu(CpuSnapshot),
+    #[serde(rename = "theme")]
+    Theme { id: String },
 }
 
 impl Event {
     pub fn topic(&self) -> &'static str {
         match self {
             Event::Cpu(_) => "stats.cpu",
+            Event::Theme { .. } => "theme",
         }
     }
 }

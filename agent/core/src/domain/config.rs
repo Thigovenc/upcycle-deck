@@ -17,8 +17,11 @@ pub struct AgentConfig {
     pub actions: Vec<Action>,
 }
 
+/// The themes the panel has, one folder each in `panel/src/themes`.
+pub const THEMES: [&str; 2] = ["retro", "modern"];
+
 fn default_theme() -> String {
-    "retro".into()
+    THEMES[0].into()
 }
 
 #[derive(Debug, Error, PartialEq)]

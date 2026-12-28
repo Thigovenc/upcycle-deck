@@ -51,6 +51,7 @@
   --chart-line-width: 2.2;
   --chart-fill-opacity: 0.35;
   --chart-grid: rgba(43, 33, 24, 0.25);
+  --chart-glow: 0;
 
   /* motion */
   --motion-duration: 120ms;

@@ -1,0 +1,9 @@
+{
+  "id": "modern",
+  "name": "Modern",
+  "author": "Thigovenc",
+  "colorScheme": "dark",
+  "card": { "titleBar": false, "windowControls": false },
+  "motion": "full",
+  "fonts": ["Inter"]
+}

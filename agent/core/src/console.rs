@@ -1,4 +1,5 @@
-//! Inbound adapter: the terminal the agent runs in. It shows pairing codes and manages paired devices.
+//! Inbound adapter: the terminal the agent runs in. It shows pairing codes, manages paired devices
+//! and changes the theme.
 
 use std::io::BufRead;
 use std::sync::Arc;
@@ -7,9 +8,12 @@ use qrcode::QrCode;
 use qrcode::render::unicode::Dense1x2;
 
 use crate::application::pairing::{CODE_LIFETIME, PairingService};
+use crate::application::theme::ThemeService;
+use crate::domain::config::THEMES;
 
 pub struct Console {
     pub pairing: Arc<PairingService>,
+    pub themes: Arc<ThemeService>,
     /// Where the phone finds this agent now, e.g. `192.168.0.10:8765`.
     pub address: Box<dyn Fn() -> String + Send>,
     pub port: u16,
@@ -33,6 +37,11 @@ impl Console {
             [] => self.pairing_screen(),
             ["devices"] => Ok(self.device_list()),
             ["forget", number] => self.forget(number),
+            ["theme"] => Ok(self.theme_list()),
+            ["theme", id] => {
+                self.themes.change(id)?;
+                Ok(format!("  The panel now uses the theme {id}."))
+            }
             _ => Ok(HELP.into()),
         }
     }
@@ -73,6 +82,12 @@ impl Console {
         lines.join("\n")
     }
 
+    fn theme_list(&self) -> String {
+        let current = self.themes.current();
+        let lines = THEMES.map(|id| format!("  {} {id}", if id == current { "*" } else { " " }));
+        lines.join("\n")
+    }
+
     fn forget(&self, number: &str) -> anyhow::Result<String> {
         let devices = self.pairing.devices();
         let device = number
@@ -88,7 +103,7 @@ impl Console {
     }
 }
 
-pub const HELP: &str = "  Enter: pair a device   devices: list them   forget 1: remove one   Ctrl+C: stop";
+pub const HELP: &str = "  Enter: pair a device   devices: list them   forget 1: remove one\n  theme modern: change the theme   Ctrl+C: stop";
 
 /// What the QR code says. The app reads the same format in `PairingLink.kt`.
 fn pairing_link(address: &str, code: &str, fingerprint: &str) -> String {
@@ -100,10 +115,13 @@ fn pairing_link(address: &str, code: &str, fingerprint: &str) -> String {
 mod tests {
     use super::*;
     use crate::application::pairing::tests::service;
+    use crate::application::theme::tests::service as theme_service;
+    use crate::bus::EventBus;
 
     fn console() -> Console {
         Console {
             pairing: Arc::new(service()),
+            themes: Arc::new(theme_service(Arc::new(EventBus::new(4))).0),
             address: Box::new(|| "192.168.0.10:8765".into()),
             port: 8765,
             fingerprint: "AAAA BBBB\nCCCC DDDD".into(),
@@ -128,6 +146,15 @@ mod tests {
             .and_then(|s| s.split_whitespace().next())
             .unwrap();
         assert!(console.pairing.pair(code, "Phone").is_ok());
+    }
+
+    #[test]
+    fn lists_and_changes_the_theme() {
+        let console = console();
+        assert_eq!(console.answer("theme").unwrap(), "  * retro\n    modern");
+        assert!(console.answer("theme modern").unwrap().contains("modern"));
+        assert_eq!(console.answer("theme").unwrap(), "    retro\n  * modern");
+        assert!(console.answer("theme neon").is_err());
     }
 
     #[test]

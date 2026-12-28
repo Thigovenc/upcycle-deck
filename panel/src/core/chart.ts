@@ -2,7 +2,7 @@ import { token } from "./theme";
 
 /**
  * Area chart for 0–100 values on a canvas. Colors and widths come from theme tokens:
- * --accent (set per widget), --chart-stroke, --chart-fill-opacity, --chart-line-width, --chart-grid.
+ * --accent (set per widget), --chart-stroke, --chart-fill-opacity, --chart-line-width, --chart-grid, --chart-glow.
  */
 export function drawAreaChart(canvas: HTMLCanvasElement, values: readonly number[], capacity: number): void {
   const ratio = window.devicePixelRatio || 1;
@@ -46,7 +46,10 @@ export function drawAreaChart(canvas: HTMLCanvasElement, values: readonly number
   ctx.lineJoin = "round";
   ctx.lineWidth = lineWidth;
   ctx.strokeStyle = stroke;
+  ctx.shadowColor = stroke;
+  ctx.shadowBlur = Number(token(canvas, "--chart-glow", "0")) * ratio;
   ctx.stroke();
+  ctx.shadowBlur = 0;
 
   ctx.lineTo(width, height);
   ctx.lineTo(start, height);

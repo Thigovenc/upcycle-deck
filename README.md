@@ -13,7 +13,9 @@ Turn that Android sitting in a drawer into a desk panel and a shortcut deck for 
 
 ---
 
-> 🚧 **Early preview.** Phase 1 works end to end: a live CPU widget and deck buttons from your PC to your phone. The connection is encrypted and only devices you paired by QR code can use it. To try it, see [Getting started](docs/GETTING-STARTED.md).
+> 🚧 **Early preview.** Phases 1 and 2 are done: a live CPU widget and deck buttons from your PC to your phone, over Wi‑Fi or a USB cable. The connection is encrypted and only devices you paired by QR code can use it. Phase 3 is under way.
+>
+> **Want to try it?** There is no installer yet: [Getting started](docs/GETTING-STARTED.md) shows how to build it, start it and pair your phone.
 
 ## Why "upcycle"?
 
@@ -88,7 +90,10 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
 
 - [x] **Phase 1 · Proof of concept:** a live CPU widget and buttons that open apps and sites on the PC
 - [x] **Phase 2 · Secure connection:** QR pairing, TLS, automatic network discovery and USB
-- [ ] **Phase 3 · Panel and editor:** grid, pages, theme system (Retro + Modern), visual editor with live preview
+- [ ] **Phase 3 · Panel and editor** (in progress)
+  - [x] Grid and pages you swipe between
+  - [x] Theme system: Retro and Modern, changed without restarting
+  - [ ] Visual editor with live preview
 - [ ] **Phase 4 · MVP widgets:** system, media, AI, productivity and deck
 - [ ] **Phase 5 · Release:** Terminal, Minimal and E-ink themes, theme guide, templates, installers and APK in GitHub Releases
 

@@ -1,4 +1,7 @@
-/** What a theme decides about the card frame. Mirrors each theme's theme.json. */
+import modern from "../themes/modern/theme.json";
+import retro from "../themes/retro/theme.json";
+
+/** What a theme decides about the card frame. Read from each theme's theme.json. */
 export interface ThemeInfo {
   id: string;
   name: string;
@@ -7,25 +10,34 @@ export interface ThemeInfo {
   motion: "full" | "reduced" | "none";
 }
 
-const themes: Record<string, ThemeInfo> = {
-  retro: {
-    id: "retro",
-    name: "Retro",
-    colorScheme: "light",
-    card: { titleBar: true, windowControls: true },
-    motion: "full",
-  },
-};
+const themes = new Map([retro, modern].map((theme) => [theme.id, theme as ThemeInfo]));
+const STORAGE_KEY = "upcycle.theme";
 
 export function applyTheme(id: string): ThemeInfo {
-  const theme = themes[id] ?? themes.retro;
+  const theme = themes.get(id) ?? (retro as ThemeInfo);
   const root = document.documentElement;
   root.dataset.theme = theme.id;
   root.dataset.titlebar = String(theme.card.titleBar);
   root.dataset.windowControls = String(theme.card.windowControls);
   root.dataset.motion = theme.motion;
   root.style.colorScheme = theme.colorScheme;
+  try {
+    localStorage.setItem(STORAGE_KEY, theme.id);
+  } catch {
+    // Storage can be turned off; the panel just starts in Retro next time.
+  }
   return theme;
+}
+
+/** Used until the PC says which theme it wants, so the panel doesn't flash another one. */
+export function startWithLastTheme(): void {
+  let last: string | null = null;
+  try {
+    last = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // Same as never having opened the panel.
+  }
+  applyTheme(last ?? retro.id);
 }
 
 /** Reads a token for canvas drawing, which cannot use CSS variables directly. */

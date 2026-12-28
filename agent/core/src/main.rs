@@ -20,6 +20,7 @@ use upcycle_agent::api::{self, AppState};
 use upcycle_agent::application::actions::ActionService;
 use upcycle_agent::application::collector::run_cpu_collector;
 use upcycle_agent::application::pairing::PairingService;
+use upcycle_agent::application::theme::ThemeService;
 use upcycle_agent::bus::EventBus;
 use upcycle_agent::console::{Console, HELP};
 use upcycle_agent::ports::ConfigRepository;
@@ -58,7 +59,9 @@ async fn main() -> anyhow::Result<()> {
     let args = Args::parse();
 
     // Composition root: pick the adapters and wire them to the use cases.
-    let repo = JsonConfigRepository::new(args.config.unwrap_or_else(JsonConfigRepository::default_path));
+    let repo = Arc::new(JsonConfigRepository::new(
+        args.config.unwrap_or_else(JsonConfigRepository::default_path),
+    ));
     let config = repo.load()?;
     tracing::info!(path = %repo.path().display(), "configuration loaded");
     let identity = TlsIdentity::load_or_create(&repo.path().with_file_name("identity.pem"))?;
@@ -68,6 +71,7 @@ async fn main() -> anyhow::Result<()> {
 
     let bus = Arc::new(EventBus::new(64));
     let actions = Arc::new(ActionService::new(&config.actions, Arc::new(SystemActionRunner)));
+    let themes = Arc::new(ThemeService::new(config.theme.clone(), repo.clone(), bus.clone()));
     let cpu = SysinfoCpu::new()?;
     tokio::spawn(run_cpu_collector(Box::new(cpu), bus.clone(), Duration::from_secs(1)));
 
@@ -82,6 +86,7 @@ async fn main() -> anyhow::Result<()> {
         actions,
         bus,
         pairing: pairing.clone(),
+        themes: themes.clone(),
     };
     let ip = if args.lan {
         IpAddr::V4(Ipv4Addr::UNSPECIFIED)
@@ -93,6 +98,7 @@ async fn main() -> anyhow::Result<()> {
 
     let console = Console {
         pairing: pairing.clone(),
+        themes,
         address: Box::new(move || phone_address(args.lan, args.port)),
         port: args.port,
         fingerprint: identity.fingerprint(),
