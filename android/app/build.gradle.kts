@@ -36,7 +36,9 @@ kotlin {
     }
 }
 
-// No runtime libraries on purpose: the app stays small and fast on old hardware.
+// Almost no runtime libraries on purpose: the app stays small and fast on old hardware.
 dependencies {
+    // Reads QR codes. Plain Java, so it works without Google services.
+    implementation("com.google.zxing:core:3.6.0")
     testImplementation("junit:junit:4.13.2")
 }

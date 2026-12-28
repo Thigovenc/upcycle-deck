@@ -3,18 +3,23 @@
 //! - `GET  /api/config`            layout, theme and the public view of the actions
 //! - `POST /api/actions/{id}/run`  run an action by id
 //! - `GET  /api/stream`            WebSocket: `{"type":"subscribe","topics":[...]}`, then live events
+//! - `GET  /pair`                 a form for the code; also what the app opens to check the certificate first
+//! - `GET  /pair?code=&name=`      exchange a pairing code for this device's key, kept in a cookie
 //! - `GET  /panel/*`               the panel's files
+//!
+//! Everything under `/api` needs the key of a paired device. The panel's files hold nothing private.
 
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
-use axum::extract::{Path, State};
-use axum::http::StatusCode;
-use axum::response::{IntoResponse, Redirect, Response};
+use axum::extract::{Path, Query, Request, State};
+use axum::http::{HeaderMap, StatusCode, header};
+use axum::middleware::{self, Next};
+use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum::routing::{get, post};
-use axum::{Json, Router};
+use axum::{Extension, Json, Router};
 use futures_util::{SinkExt, StreamExt};
 use serde::Deserialize;
 use serde_json::json;
@@ -22,6 +27,7 @@ use tokio::sync::broadcast::error::RecvError;
 use tower_http::services::ServeDir;
 
 use crate::application::actions::{ActionService, RunActionError};
+use crate::application::pairing::{PairError, PairingService};
 use crate::bus::EventBus;
 use crate::domain::config::AgentConfig;
 
@@ -30,19 +36,104 @@ pub struct AppState {
     pub config: Arc<AgentConfig>,
     pub actions: Arc<ActionService>,
     pub bus: Arc<EventBus>,
+    pub pairing: Arc<PairingService>,
 }
+
+/// The app sets the same cookie from the key it keeps.
+const KEY_COOKIE: &str = "upcycle_key";
+
+/// The paired device a request comes from.
+#[derive(Clone)]
+struct DeviceId(String);
 
 pub fn router(state: AppState, panel_dir: Option<PathBuf>) -> Router {
     let mut app = Router::new()
-        .route("/", get(|| async { Redirect::temporary("/panel/") }))
         .route("/api/config", get(get_config))
         .route("/api/actions/{id}/run", post(run_action))
         .route("/api/stream", get(stream))
+        .route_layer(middleware::from_fn_with_state(state.clone(), require_paired_device))
+        .route("/", get(|| async { Redirect::temporary("/panel/") }))
+        .route("/pair", get(pair))
         .with_state(state);
     if let Some(dir) = panel_dir {
         app = app.nest_service("/panel", ServeDir::new(dir).append_index_html_on_directories(true));
     }
     app
+}
+
+async fn require_paired_device(State(state): State<AppState>, mut request: Request, next: Next) -> Response {
+    let headers = request.headers();
+    if !same_origin(headers) {
+        return (
+            StatusCode::FORBIDDEN,
+            Json(json!({ "error": "Not allowed from another site" })),
+        )
+            .into_response();
+    }
+    let Some(id) = key_cookie(headers).and_then(|key| state.pairing.authorize(key)) else {
+        return (
+            StatusCode::UNAUTHORIZED,
+            Json(json!({ "error": "This device is not paired" })),
+        )
+            .into_response();
+    };
+    request.extensions_mut().insert(DeviceId(id));
+    next.run(request).await
+}
+
+/// Browsers send `Origin` with WebSockets and POSTs. Cookies ignore ports, so without this check
+/// a page served by another program on the same computer could press the buttons.
+fn same_origin(headers: &HeaderMap) -> bool {
+    let Some(origin) = headers.get(header::ORIGIN) else {
+        return true;
+    };
+    let host = headers.get(header::HOST).and_then(|h| h.to_str().ok());
+    let origin = origin.to_str().ok().and_then(|o| o.split_once("://")).map(|(_, h)| h);
+    origin.is_some() && origin == host
+}
+
+fn key_cookie(headers: &HeaderMap) -> Option<&str> {
+    headers
+        .get_all(header::COOKIE)
+        .iter()
+        .filter_map(|value| value.to_str().ok())
+        .flat_map(|value| value.split(';'))
+        .filter_map(|cookie| cookie.trim().split_once('='))
+        .find(|(name, _)| *name == KEY_COOKIE)
+        .map(|(_, key)| key)
+}
+
+#[derive(Deserialize)]
+struct PairRequest {
+    code: Option<String>,
+    #[serde(default = "browser")]
+    name: String,
+}
+
+fn browser() -> String {
+    "Browser".into()
+}
+
+const PAIR_FORM: &str = r#"<!doctype html><meta name="viewport" content="width=device-width"><title>Upcycle Deck</title>
+<form><label>Pairing code <input name="code" autocomplete="off" autofocus></label> <button>Pair</button></form>"#;
+
+async fn pair(State(state): State<AppState>, Query(request): Query<PairRequest>) -> Response {
+    let Some(code) = request.code else {
+        return Html(PAIR_FORM).into_response();
+    };
+    match state.pairing.pair(&code, &request.name) {
+        Ok(key) => {
+            tracing::info!("paired a new device");
+            // 400 days is the longest browsers keep a cookie.
+            let cookie = format!("{KEY_COOKIE}={key}; Path=/; Max-Age=34560000; Secure; HttpOnly; SameSite=Strict");
+            ([(header::SET_COOKIE, cookie)], Redirect::to("/panel/")).into_response()
+        }
+        Err(err @ PairError::Refused) => (StatusCode::FORBIDDEN, err.to_string()).into_response(),
+        Err(PairError::Failed(cause)) => {
+            tracing::error!(cause = format!("{cause:#}"), "pairing failed");
+            (StatusCode::INTERNAL_SERVER_ERROR, "The PC could not save the pairing.").into_response()
+        }
+    }
 }
 
 async fn get_config(State(state): State<AppState>) -> Json<serde_json::Value> {
@@ -77,11 +168,15 @@ enum ClientMessage {
     Subscribe { topics: Vec<String> },
 }
 
-async fn stream(ws: WebSocketUpgrade, State(state): State<AppState>) -> Response {
-    ws.on_upgrade(move |socket| forward_events(socket, state.bus))
+async fn stream(
+    ws: WebSocketUpgrade,
+    State(state): State<AppState>,
+    Extension(DeviceId(device)): Extension<DeviceId>,
+) -> Response {
+    ws.on_upgrade(move |socket| forward_events(socket, state.bus, state.pairing, device))
 }
 
-async fn forward_events(socket: WebSocket, bus: Arc<EventBus>) {
+async fn forward_events(socket: WebSocket, bus: Arc<EventBus>, pairing: Arc<PairingService>, device: String) {
     let (mut sender, mut receiver) = socket.split();
     let mut events = bus.subscribe();
     let mut topics: HashSet<String> = HashSet::new();
@@ -96,6 +191,8 @@ async fn forward_events(socket: WebSocket, bus: Arc<EventBus>) {
                 Some(Ok(_)) => {}
             },
             event = events.recv() => match event {
+                // Forgotten on the PC while connected.
+                Ok(_) if !pairing.is_paired(&device) => break,
                 Ok(event) if topics.contains(event.topic()) => {
                     let Ok(text) = serde_json::to_string(&event) else { continue };
                     if sender.send(Message::Text(text.into())).await.is_err() {
@@ -124,6 +221,7 @@ mod tests {
     use super::*;
     use crate::adapters::tls_identity::TlsIdentity;
     use crate::application::actions::tests::RecordingRunner;
+    use crate::application::pairing::tests::service as pairing_service;
     use crate::bus::Event;
     use crate::domain::stats::CpuSnapshot;
 
@@ -136,16 +234,102 @@ mod tests {
                 config: Arc::new(config),
                 actions,
                 bus: Arc::new(EventBus::new(16)),
+                pairing: Arc::new(pairing_service()),
             },
             runner,
         )
     }
 
+    /// Pairs a device and returns its cookie.
+    fn paired(state: &AppState) -> String {
+        let code = state.pairing.new_code().unwrap();
+        format!("{KEY_COOKIE}={}", state.pairing.pair(&code, "Test").unwrap())
+    }
+
+    fn ws_request(url: String, cookie: &str) -> tungstenite::handshake::client::Request {
+        use tungstenite::client::IntoClientRequest;
+        let mut request = url.into_client_request().unwrap();
+        request.headers_mut().insert("cookie", cookie.parse().unwrap());
+        request
+    }
+
+    #[tokio::test]
+    async fn refuses_everything_from_devices_that_are_not_paired() {
+        let (state, runner) = state();
+        paired(&state);
+        let app = router(state, None);
+        for request in [
+            Request::get("/api/config"),
+            Request::post("/api/actions/files/run"),
+            Request::get("/api/stream"),
+            Request::get("/api/config").header("cookie", "upcycle_key=wrong"),
+        ] {
+            let res = app.clone().oneshot(request.body(Body::empty()).unwrap()).await.unwrap();
+            assert_eq!(res.status(), StatusCode::UNAUTHORIZED);
+        }
+        assert!(runner.ran.lock().unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn pairs_with_a_code_and_then_answers() {
+        let (state, _) = state();
+        let code = state.pairing.new_code().unwrap();
+        let app = router(state.clone(), None);
+        let pair = |code: &str| {
+            let request = Request::get(format!("/pair?code={code}&name=Moto%20G"));
+            app.clone().oneshot(request.body(Body::empty()).unwrap())
+        };
+        let form = Request::get("/pair").body(Body::empty()).unwrap();
+        let form = app.clone().oneshot(form).await.unwrap();
+        assert_eq!(form.status(), StatusCode::OK);
+        assert!(!form.headers().contains_key(header::SET_COOKIE));
+        assert_eq!(pair("WRONG").await.unwrap().status(), StatusCode::FORBIDDEN);
+        let res = pair(&code).await.unwrap();
+        assert_eq!(res.status(), StatusCode::SEE_OTHER);
+        let cookie = res.headers()[header::SET_COOKIE].to_str().unwrap().to_string();
+        for flag in ["Secure", "HttpOnly", "SameSite=Strict"] {
+            assert!(cookie.contains(flag));
+        }
+        assert_eq!(state.pairing.devices()[0].name, "Moto G");
+
+        let request =
+            Request::get("/api/config").header("cookie", format!("a=b; {}", cookie.split(';').next().unwrap()));
+        let res = app.clone().oneshot(request.body(Body::empty()).unwrap()).await.unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+        assert_eq!(pair(&code).await.unwrap().status(), StatusCode::FORBIDDEN);
+    }
+
+    #[tokio::test]
+    async fn refuses_other_sites_even_with_the_cookie() {
+        let (state, runner) = state();
+        let cookie = paired(&state);
+        let app = router(state, None);
+        for (origin, expected) in [
+            ("https://127.0.0.1:9999", StatusCode::FORBIDDEN),
+            ("null", StatusCode::FORBIDDEN),
+            ("https://127.0.0.1:8765", StatusCode::NO_CONTENT),
+        ] {
+            let request = Request::post("/api/actions/files/run")
+                .header("cookie", &cookie)
+                .header("host", "127.0.0.1:8765")
+                .header("origin", origin);
+            let res = app.clone().oneshot(request.body(Body::empty()).unwrap()).await.unwrap();
+            assert_eq!(res.status(), expected, "{origin}");
+        }
+        assert_eq!(runner.ran.lock().unwrap().len(), 1);
+    }
+
     #[tokio::test]
     async fn config_hides_commands() {
         let (state, _) = state();
+        let cookie = paired(&state);
         let res = router(state, None)
-            .oneshot(Request::get("/api/config").body(Body::empty()).unwrap())
+            .oneshot(
+                Request::get("/api/config")
+                    .header("cookie", cookie)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
             .await
             .unwrap();
         assert_eq!(res.status(), StatusCode::OK);
@@ -158,15 +342,26 @@ mod tests {
     #[tokio::test]
     async fn runs_known_actions_and_refuses_unknown_ones() {
         let (state, runner) = state();
+        let cookie = paired(&state);
         let app = router(state, None);
         let ok = app
             .clone()
-            .oneshot(Request::post("/api/actions/files/run").body(Body::empty()).unwrap())
+            .oneshot(
+                Request::post("/api/actions/files/run")
+                    .header("cookie", &cookie)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
             .await
             .unwrap();
         assert_eq!(ok.status(), StatusCode::NO_CONTENT);
         let missing = app
-            .oneshot(Request::post("/api/actions/nope/run").body(Body::empty()).unwrap())
+            .oneshot(
+                Request::post("/api/actions/nope/run")
+                    .header("cookie", &cookie)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
             .await
             .unwrap();
         assert_eq!(missing.status(), StatusCode::NOT_FOUND);
@@ -177,11 +372,13 @@ mod tests {
     async fn streams_only_subscribed_topics() {
         let (state, _) = state();
         let bus = state.bus.clone();
+        let pairing = state.pairing.clone();
+        let cookie = paired(&state);
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let addr = listener.local_addr().unwrap();
         tokio::spawn(async move { axum::serve(listener, router(state, None)).await.unwrap() });
 
-        let (mut ws, _) = tokio_tungstenite::connect_async(format!("ws://{addr}/api/stream"))
+        let (mut ws, _) = tokio_tungstenite::connect_async(ws_request(format!("ws://{addr}/api/stream"), &cookie))
             .await
             .unwrap();
         ws.send(tungstenite::Message::Text(
@@ -205,6 +402,16 @@ mod tests {
         let v: serde_json::Value = serde_json::from_str(msg.to_text().unwrap()).unwrap();
         assert_eq!(v["type"], "stats.cpu");
         assert_eq!(v["usage"], 42.0);
+
+        // Forgetting the device cuts the open connection.
+        pairing.forget(&pairing.devices()[0].id).unwrap();
+        bus.publish(Event::Cpu(CpuSnapshot {
+            name: "Test CPU".into(),
+            usage: 43.0,
+            cores: vec![],
+        }));
+        let next = tokio::time::timeout(Duration::from_secs(2), ws.next()).await.unwrap();
+        assert!(!matches!(next, Some(Ok(tungstenite::Message::Text(_)))));
     }
 
     #[tokio::test]
@@ -217,7 +424,9 @@ mod tests {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
         let config = RustlsConfig::from_config(Arc::new(identity.server_config().unwrap()));
-        let app = router(state().0, None);
+        let (state, _) = state();
+        let cookie = paired(&state);
+        let app = router(state, None);
         let server = axum_server::from_tcp_rustls(listener, config).unwrap();
         tokio::spawn(async move { server.serve(app.into_make_service()).await.unwrap() });
 
@@ -238,7 +447,7 @@ mod tests {
 
         assert!(connect(&other).await.is_err());
         let tls = connect(&identity).await.unwrap();
-        let (_, res) = tokio_tungstenite::client_async("wss://localhost/api/stream", tls)
+        let (_, res) = tokio_tungstenite::client_async(ws_request("wss://localhost/api/stream".into(), &cookie), tls)
             .await
             .unwrap();
         assert_eq!(res.status().as_u16(), 101);
