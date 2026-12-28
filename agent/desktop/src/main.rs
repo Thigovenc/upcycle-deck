@@ -1,35 +1,20 @@
-//! The agent with the visual editor's window.
+//! The agent with its window: the visual editor, pairing and the tray icon.
 //!
-//! The editor talks to the agent through Tauri commands, inside this process. Nothing here is on the
+//! The window talks to the agent through Tauri commands, inside this process. Nothing here is on the
 //! network: a configuration says which programs the buttons start, so phones must not reach it.
 
-use std::sync::Arc;
+mod commands;
+mod tray;
 
 use clap::Parser;
-use tauri::State;
+use tauri::{App, AppHandle, Emitter, Manager, WebviewWindowBuilder, WindowEvent};
 use tokio::sync::oneshot;
 use tracing_subscriber::EnvFilter;
 
 use upcycle_agent::app::{Args, run};
-use upcycle_agent::application::config::ConfigService;
-use upcycle_agent::domain::config::{AgentConfig, THEMES};
 
-type Configs = Arc<ConfigService>;
-
-#[tauri::command]
-fn load_config(configs: State<Configs>) -> Result<AgentConfig, String> {
-    configs.saved().map_err(|err| format!("{err:#}"))
-}
-
-#[tauri::command]
-fn save_config(configs: State<Configs>, config: AgentConfig) -> Result<(), String> {
-    configs.replace(config).map_err(|err| format!("{err:#}"))
-}
-
-#[tauri::command]
-fn themes() -> Vec<&'static str> {
-    THEMES.to_vec()
-}
+/// The only window, as named in `tauri.conf.json`.
+const WINDOW: &str = "main";
 
 fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
@@ -37,19 +22,73 @@ fn main() -> anyhow::Result<()> {
         .init();
     let args = Args::parse();
 
-    let runtime = tokio::runtime::Runtime::new()?;
-    let (ready, configs) = oneshot::channel();
-    let agent = runtime.spawn(run(args, move |configs| {
-        let _ = ready.send(configs);
-    }));
-    let Ok(configs) = runtime.block_on(configs) else {
-        // It stopped before being ready, for example because another agent is using the port.
-        return runtime.block_on(agent)?;
-    };
-
     tauri::Builder::default()
-        .manage::<Configs>(configs)
-        .invoke_handler(tauri::generate_handler![load_config, save_config, themes])
+        // Must come first: a second start only shows the window of the first and ends here.
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| show_window(app)))
+        .setup(move |app| {
+            start_agent(app, args);
+            tray::create(app)?;
+            // Created only now, because its page asks for the services right away.
+            let window = &app.config().app.windows[0];
+            WebviewWindowBuilder::from_config(app.handle(), window)?.build()?;
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            // The phone needs the agent, so closing only hides the window. The page does it,
+            // after explaining it the first time.
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.emit("closing", ());
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::load_config,
+            commands::save_config,
+            commands::themes,
+            commands::invite,
+            commands::cancel_invitation,
+            commands::devices,
+            commands::forget_device,
+            commands::mark_unsaved,
+            commands::hide_window,
+            commands::quit,
+        ])
         .run(tauri::generate_context!())?;
     Ok(())
+}
+
+/// Waits until the agent is listening. The program ends when the agent does.
+fn start_agent(app: &App, args: Args) {
+    let (ready, services) = oneshot::channel();
+    let agent = tauri::async_runtime::spawn(run(
+        args,
+        Some(Box::new(move |services| {
+            let _ = ready.send(services);
+        })),
+    ));
+    let handle = app.handle().clone();
+    let end = async move {
+        let result = agent.await.map_err(anyhow::Error::from).flatten();
+        if let Err(err) = &result {
+            eprintln!("The agent stopped: {err:#}");
+        }
+        i32::from(result.is_err())
+    };
+    match tauri::async_runtime::block_on(services) {
+        Ok(services) => {
+            app.manage(services);
+            app.manage(commands::Unsaved::default());
+            tauri::async_runtime::spawn(async move { handle.exit(end.await) });
+        }
+        // It could not start, for example because another program is using the port.
+        Err(_) => std::process::exit(tauri::async_runtime::block_on(end)),
+    }
+}
+
+fn show_window(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window(WINDOW) {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
 }

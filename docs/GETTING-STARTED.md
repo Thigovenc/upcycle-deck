@@ -23,14 +23,14 @@ From `agent/desktop`:
 cargo run --release -- --lan --panel-dir ../../panel/dist
 ```
 
-This opens the visual editor. The terminal stays open too: it is where you pair phones. Closing the editor stops the agent.
+This opens Upcycle Deck's window. Closing it only hides it: the agent keeps running next to the clock, so your phone stays connected. Click the icon there to open the window again. To stop the agent, right-click the icon and choose **Quit**, or press Ctrl+C in the terminal.
 
-> On Linux, Tauri needs [a few system packages](https://tauri.app/start/prerequisites/#linux). To run without a window, use the same command from `agent/core`.
+> On Linux, Tauri needs [a few system packages](https://tauri.app/start/prerequisites/#linux). To run without a window, use the same command from `agent/core` and see [Without a window](#without-a-window).
 
-While no device is paired the terminal shows a QR code. Press **Enter** in it whenever you want a new one. Each code works once, for 5 minutes.
+On the first start the window shows a QR code. Later, click **Phones** and then **Pair a phone** for a new one. Each code works once, for 5 minutes.
 
 - **Windows:** when the firewall asks, allow access on **private networks** only.
-- To see the panel in a browser on the PC, open the link shown below the QR code. It pairs that browser. The browser warns about the certificate because the agent signs its own; on this address it is safe to continue.
+- To see the panel in a browser on the PC, press **Enter** in the terminal and open the link it shows. It pairs that browser. The browser warns about the certificate because the agent signs its own; on this address it is safe to continue.
 
 ## 3. Pair the phone
 
@@ -38,7 +38,7 @@ While no device is paired the terminal shows a QR code. Press **Enter** in it wh
 2. Open **Upcycle Deck**, tap **Scan the QR code** and point the camera at the agent's window.
 3. The panel opens full screen and stays on. Next time it opens by itself, even if the PC got another address on the network.
 
-**No camera?** Type the address and the pairing code shown below the QR code and tap **Connect**. The app then shows the PC's identity: continue only if it is the same as the one in the agent's window.
+**No camera?** Type the address and the pairing code shown under **No camera? Type it** and tap **Connect**. The app then shows the PC's identity: continue only if it is the same as the one in the agent's window.
 
 Press **Back** to return to the pairing screen. If your phone uses gestures instead of a Back button, swipe up from the bottom first: until then, swipes from the sides change pages.
 
@@ -46,7 +46,7 @@ Press **Back** to return to the pairing screen. If your phone uses gestures inst
 
 ### Remove a device
 
-In the agent's window, type `devices` to list the paired devices and `forget 1` to remove the first one. It loses access right away.
+In the window, click **Phones** and then **Remove** next to the device. It loses access right away.
 
 > Android 7 or newer. On old phones, update **Android System WebView** from the Play Store if the panel looks broken.
 
@@ -64,13 +64,17 @@ A paired phone uses the cable when it opens with one plugged in, and goes back t
 
 In the editor's window you add, move and resize widgets on a phone that shows the real panel, create pages, and choose what each button opens. **Save** (Ctrl+S) shows it on every open panel right away.
 
-Everything below can also be done without the editor.
+## Without a window
 
-## Change the theme
+In the terminal, type:
 
-In the agent's window, type `theme` to list the themes and `theme modern` to use one. Every open panel changes right away, and the choice is saved.
+- **Enter** to show a QR code.
+- `devices` to list the paired devices, and `forget 1` to remove the first one.
+- `theme` to list the themes, and `theme modern` to use one.
 
-## Change the buttons
+The rest is in the configuration file.
+
+### Change the buttons
 
 On first start the agent writes its configuration to:
 

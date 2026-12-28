@@ -21,6 +21,7 @@ use crate::api::{self, AppState};
 use crate::application::actions::ActionService;
 use crate::application::collector::run_cpu_collector;
 use crate::application::config::ConfigService;
+use crate::application::invitation::Inviter;
 use crate::application::pairing::PairingService;
 use crate::bus::EventBus;
 use crate::console::{Console, HELP};
@@ -51,8 +52,15 @@ pub struct Args {
     panel_dir: Option<PathBuf>,
 }
 
-/// Starts the agent and serves phones until Ctrl+C. `ready` gets the configuration once everything is loaded.
-pub async fn run(args: Args, ready: impl FnOnce(Arc<ConfigService>)) -> anyhow::Result<()> {
+/// What a window around the agent works with.
+pub struct Services {
+    pub configs: Arc<ConfigService>,
+    pub inviter: Arc<Inviter>,
+}
+
+/// Starts the agent and serves phones until Ctrl+C. With a `window`, it gets the services as soon as
+/// the agent is listening, and pairing starts there instead of in the terminal.
+pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -> anyhow::Result<()> {
     // Composition root: pick the adapters and wire them to the use cases.
     let repo = Arc::new(JsonConfigRepository::new(
         args.config.unwrap_or_else(JsonConfigRepository::default_path),
@@ -89,12 +97,16 @@ pub async fn run(args: Args, ready: impl FnOnce(Arc<ConfigService>)) -> anyhow::
     let addr = SocketAddr::new(ip, args.port);
     let listener = TcpListener::bind(addr).with_context(|| format!("could not listen on {addr}"))?;
 
-    let console = Console {
+    let inviter = Arc::new(Inviter {
         pairing: pairing.clone(),
-        configs: configs.clone(),
         address: Box::new(move || phone_address(args.lan, args.port)),
+        lan: args.lan,
         port: args.port,
         fingerprint: identity.fingerprint(),
+    });
+    let console = Console {
+        inviter: inviter.clone(),
+        configs: configs.clone(),
     };
     // Kept until the end of main: dropping it withdraws the announcement.
     let _announcement = args.lan.then(|| {
@@ -115,12 +127,14 @@ pub async fn run(args: Args, ready: impl FnOnce(Arc<ConfigService>)) -> anyhow::
         }
     }
     match pairing.devices().len() {
-        0 => println!("{}\n", console.answer("")?),
+        0 if window.is_none() => println!("{}\n", console.answer("")?),
         n => println!("  Paired devices: {n}\n{HELP}\n"),
     }
     std::thread::spawn(move || console.run(std::io::stdin().lock()));
 
-    ready(configs);
+    if let Some(window) = window {
+        window(Services { configs, inviter });
+    }
 
     let handle = Handle::new();
     tokio::spawn({

@@ -9,7 +9,10 @@ tauri-build = "2"
 [dependencies]
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
-tauri = "2"
+qrcode = { version = "0.14", default-features = false }
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 upcycle-agent = { path = "../core" }

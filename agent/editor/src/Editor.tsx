@@ -1,10 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getWidget, listWidgets } from "../../../panel/src/core/registry";
 import { type Config, freeSpot, type Page, problem, type WidgetPlacement } from "./config";
 import { Inspector } from "./Inspector";
 import { Phone } from "./Phone";
+import { type Device, Phones } from "./Phones";
+
+const TOLD_KEY = "upcycle.told-about-tray";
 
 type Notice = { text: string; error?: boolean } | null;
 
@@ -15,11 +18,13 @@ export function Editor() {
   const [pageIndex, setPageIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [portrait, setPortrait] = useState(false);
+  const [phones, setPhones] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
 
   const dirty = config !== null && JSON.stringify(config) !== saved;
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
+  useEffect(() => void invoke("mark_unsaved", { value: dirty }), [dirty]);
 
   const load = useCallback(async () => {
     try {
@@ -37,15 +42,27 @@ export function Editor() {
   useEffect(() => {
     void load();
     void invoke<string[]>("themes").then(setThemes);
+    // Nothing to see without a phone, so start there.
+    void invoke<Device[]>("devices").then((list) => list.length === 0 && setPhones(true));
     // The file or the theme may have changed outside while the window was behind.
     const onFocus = () => void (dirtyRef.current || load());
     window.addEventListener("focus", onFocus);
-    const closing = getCurrentWindow().onCloseRequested((event) => {
-      if (dirtyRef.current && !window.confirm("Close without saving your changes?")) event.preventDefault();
-    });
+    const events = [
+      listen("pair", () => setPhones(true)),
+      listen("closing", () => {
+        if (!localStorage.getItem(TOLD_KEY)) {
+          window.alert("Upcycle Deck keeps running next to the clock, so your phone stays connected. To stop it, right-click its icon there and choose Quit.");
+          localStorage.setItem(TOLD_KEY, "yes");
+        }
+        void invoke("hide_window");
+      }),
+      listen("quitting", () => {
+        if (!dirtyRef.current || window.confirm("Quit without saving your changes?")) void invoke("quit");
+      }),
+    ];
     return () => {
       window.removeEventListener("focus", onFocus);
-      void closing.then((stop) => stop());
+      for (const event of events) void event.then((stop) => stop());
     };
   }, [load]);
 
@@ -127,6 +144,7 @@ export function Editor() {
 
   return (
     <div className="editor">
+      {phones && <Phones onClose={() => setPhones(false)} />}
       <header className="top">
         <h1>Upcycle Deck</h1>
         <label className="top__theme">
@@ -139,6 +157,7 @@ export function Editor() {
             ))}
           </select>
         </label>
+        <button onClick={() => setPhones(true)}>Phones</button>
         <p className={notice?.error ? "notice notice--error" : "notice"} role="status">
           {notice?.text ?? (dirty ? "You have changes to save." : "")}
         </p>
