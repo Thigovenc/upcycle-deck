@@ -1,0 +1,42 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "io.github.thigovenc.upcycledeck"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "io.github.thigovenc.upcycledeck"
+        // Android 7.0: old phones are the whole point.
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
+// No runtime libraries on purpose: the app stays small and fast on old hardware.
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@upcycle-deck/panel",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/archivo-black": "^6.0.0",
+    "@fontsource/inter": "^6.0.1",
+    "@fontsource/space-mono": "^6.0.1"
+  }
+}

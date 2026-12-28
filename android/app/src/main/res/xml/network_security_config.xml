@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phase 1 preview: the agent is reached over plain HTTP on the local network.
+     Phase 2 replaces this with TLS and a pinned certificate. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -13,7 +13,7 @@ Turn that Android sitting in a drawer into a desk panel and a shortcut deck for 
 
 ---
 
-> 🚧 **Planning stage.** The project is being specified. There is nothing to install yet. Follow the [roadmap](#roadmap).
+> 🚧 **Early preview.** Phase 1 works end to end: a live CPU widget and deck buttons from your PC to your phone. There is no pairing or encryption yet. To try it, see [Getting started](docs/GETTING-STARTED.md).
 
 ## Why "upcycle"?
 
@@ -42,7 +42,7 @@ You build the pages however you like in a **visual editor on your PC**, with a l
 
 The look is **retro on purpose**: cream windows with colored title bars, thick outlines and hard shadows, like an old desktop OS. An old phone, dressed like an old computer.
 
-And it's **themeable**: widgets only use design tokens, so switching themes changes the whole panel without touching a single widget. Five themes are built in: **Retro**, **Modern**, **Terminal**, **Minimal** and **E-ink** (high contrast, no animations, great for very old screens). Want your own? See the [theme guide](panel/themes/README.md).
+And it's **themeable**: widgets only use design tokens, so switching themes changes the whole panel without touching a single widget. The MVP ships five themes: **Retro**, **Modern**, **Terminal**, **Minimal** and **E-ink** (high contrast, no animations, great for very old screens). Want your own? See the [theme guide](panel/src/themes/README.md).
 
 ## How it works
 
@@ -86,7 +86,7 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
 
 ## Roadmap
 
-- [ ] **Phase 1 · Proof of concept:** a live CPU widget and a button that opens an app on the PC
+- [x] **Phase 1 · Proof of concept:** a live CPU widget and buttons that open apps and sites on the PC
 - [ ] **Phase 2 · Secure connection:** QR pairing, TLS, automatic network discovery and USB
 - [ ] **Phase 3 · Panel and editor:** grid, pages, theme system (Retro + Modern), visual editor with live preview
 - [ ] **Phase 4 · MVP widgets:** system, media, AI, productivity and deck

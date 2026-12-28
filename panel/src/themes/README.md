@@ -34,7 +34,7 @@ themes/
   "colorScheme": "dark",
   "card": { "titleBar": true, "windowControls": false },
   "motion": "full",
-  "fonts": ["DejaVu Sans Mono"]
+  "fonts": ["Space Mono"]
 }
 ```
 
@@ -52,9 +52,10 @@ Every theme must set all of these in `tokens.css`, inside `:root[data-theme="<id
 | Base colors | `--color-bg`, `--color-surface`, `--color-surface-alt`, `--color-border`, `--color-text`, `--color-text-muted` |
 | Status colors | `--color-good`, `--color-warning`, `--color-critical` |
 | Data accents | `--color-cpu`, `--color-gpu`, `--color-memory`, `--color-network`, `--color-media`, `--color-ai`, `--color-focus`, `--color-calendar` |
+| Deck tiles | `--color-deck-1` … `--color-deck-6`, `--color-icon` |
 | Type | `--font-display`, `--font-body`, `--font-data` |
-| Shape | `--radius-card`, `--border-width`, `--shadow-card`, `--gap` |
-| Charts | `--chart-line-width`, `--chart-fill-opacity`, `--chart-grid` |
+| Shape | `--radius-card`, `--border-width`, `--shadow-card`, `--shadow-small`, `--shadow-pressed`, `--press-transform`, `--titlebar-height`, `--gap` |
+| Charts | `--chart-line-width`, `--chart-fill-opacity`, `--chart-grid`, and `--chart-stroke` on `.card` (line color; widgets set `--accent`) |
 | Motion | `--motion-duration` |
 
 Example (Retro):
@@ -68,7 +69,7 @@ Example (Retro):
   --color-text-muted: #6e5a4a;
   --color-cpu: #2a9d8f;
   --font-display: "Archivo Black", sans-serif;
-  --font-data: "DejaVu Sans Mono", monospace;
+  --font-data: "Space Mono", monospace;
   --radius-card: 10px;
   --border-width: 2.5px;
   --shadow-card: 4px 4px 0 var(--color-border);
@@ -88,4 +89,4 @@ Example (Retro):
 
 The build checks that every token is set and that no widget uses a hard-coded color, so a theme can't break a widget and a widget can't break a theme.
 
-🚧 No code yet: the theme system is built in Phase 3, the extra themes in Phase 5.
+Status: **Retro** is in (`retro/tokens.css`, the reference for every token). The theme picker and the other four themes arrive in Phases 3 and 5.
