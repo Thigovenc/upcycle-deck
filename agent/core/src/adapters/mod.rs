@@ -2,6 +2,7 @@
 
 pub mod json_config;
 pub mod json_devices;
+pub mod mdns;
 pub mod sysinfo_cpu;
 pub mod system_runner;
 pub mod tls_identity;

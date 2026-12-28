@@ -27,4 +27,7 @@
     <string name="scan_denied">Without permission to use the camera, go back and type the code instead.</string>
     <string name="scan_no_camera">The camera isn\'t available. Go back and type the code instead.</string>
     <string name="scan_cancel">Go back</string>
+    <string name="search_title">Looking for your PC…</string>
+    <string name="search_hint">The panel opens by itself when the PC answers. Check that the agent is running and that the phone is on the same network.</string>
+    <string name="search_pair">Pair again</string>
 </resources>

@@ -11,6 +11,7 @@ use tracing_subscriber::EnvFilter;
 
 use upcycle_agent::adapters::json_config::JsonConfigRepository;
 use upcycle_agent::adapters::json_devices::JsonDeviceRepository;
+use upcycle_agent::adapters::mdns::Announcement;
 use upcycle_agent::adapters::sysinfo_cpu::SysinfoCpu;
 use upcycle_agent::adapters::system_runner::SystemActionRunner;
 use upcycle_agent::adapters::tls_identity::TlsIdentity;
@@ -87,10 +88,15 @@ async fn main() -> anyhow::Result<()> {
 
     let console = Console {
         pairing: pairing.clone(),
-        address: phone_address(args.lan, args.port),
+        address: Box::new(move || phone_address(args.lan, args.port)),
         port: args.port,
         fingerprint: identity.fingerprint(),
     };
+    // Kept until the end of main: dropping it withdraws the announcement.
+    let _announcement = args.lan.then(|| {
+        Announcement::start(&identity.fingerprint(), args.port)
+            .inspect_err(|err| tracing::warn!("phones won't find this computer if its address changes: {err:#}"))
+    });
     println!("\n  Upcycle Deck agent is running.");
     if !args.lan {
         println!(

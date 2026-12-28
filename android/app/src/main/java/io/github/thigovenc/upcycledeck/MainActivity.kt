@@ -17,6 +17,7 @@ import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -33,25 +34,33 @@ import android.widget.TextView
  * The QR code on the PC carries the address, a one-time code and the fingerprint of the agent's
  * certificate. Without a camera the first two are typed and the person compares the fingerprint.
  * The code is exchanged for a key, kept here and sent only to the PC with that certificate.
+ * Once paired, [AgentFinder] finds the PC even if its address changed.
  */
 class MainActivity : Activity() {
 
     private val prefs by lazy { getSharedPreferences("upcycle", Context.MODE_PRIVATE) }
     private var webView: WebView? = null
+    private var shown: Target? = null
     private var trustDialog: AlertDialog? = null
+    private var finder: AgentFinder? = null
+
+    /** The search screen is open. The finder itself only runs while the app is in front. */
+    private var searching = false
+    private var resumed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // A desk panel stays on while the app is open.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        val address = prefs.getString(KEY_ADDRESS, null)?.let(AgentAddress::normalize)
-        val fingerprint = prefs.getString(KEY_FINGERPRINT, null)
-        if (address != null && fingerprint != null && prefs.contains(KEY_KEY)) {
-            showPanel(Target(address, fingerprint))
-        } else {
-            showSetup(address, null)
-        }
+        val paired = pairedAgent()
+        if (paired != null) showSearch() else showSetup(prefs.getString(KEY_ADDRESS, null), null)
+    }
+
+    private fun pairedAgent(): Target? {
+        val address = prefs.getString(KEY_ADDRESS, null)?.let(AgentAddress::normalize) ?: return null
+        val fingerprint = prefs.getString(KEY_FINGERPRINT, null) ?: return null
+        return if (prefs.contains(KEY_KEY)) Target(address, fingerprint) else null
     }
 
     /** The agent to show. [fingerprint] is null until the person confirms it; [code] is set when pairing. */
@@ -63,7 +72,7 @@ class MainActivity : Activity() {
     // ------------------------------------------------------------------ setup screen
 
     private fun showSetup(prefill: String?, message: String?) {
-        destroyWebView()
+        leaveScreen()
         setContentView(R.layout.activity_setup)
         showSystemBars() // needs the content view: before it, Android 11+ has no insets controller
 
@@ -109,20 +118,59 @@ class MainActivity : Activity() {
         showPanel(Target(link.base, link.fingerprint, link.code))
     }
 
+    // ------------------------------------------------------------------ search screen
+
+    /** Opens the panel as soon as the paired PC answers, now or hours from now. */
+    private fun showSearch() {
+        leaveScreen()
+        setContentView(R.layout.activity_search)
+        hideSystemBars()
+        // The PC usually answers at once; don't flash this screen for that.
+        findViewById<View>(R.id.search).run {
+            alpha = 0f
+            animate().alpha(1f).setStartDelay(600).start()
+        }
+        findViewById<Button>(R.id.search_pair).setOnClickListener {
+            showSetup(prefs.getString(KEY_ADDRESS, null), null)
+        }
+        searching = true
+        if (resumed) startFinder()
+    }
+
+    private fun startFinder() {
+        val agent = pairedAgent() ?: return
+        finder = AgentFinder(
+            this,
+            agent.base,
+            agent.fingerprint!!,
+            onFound = { base -> showPanel(Target(base, agent.fingerprint)) },
+            onOther = { findViewById<TextView>(R.id.search_hint)?.setText(R.string.setup_other_pc) },
+        ).also { it.start() }
+    }
+
+    private fun stopFinder() {
+        finder?.stop()
+        finder = null
+    }
+
     // ------------------------------------------------------------------ panel
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun showPanel(target: Target) {
         val base = target.base
-        destroyWebView()
+        leaveScreen()
         val view = WebView(this).apply {
             setBackgroundColor(getColor(R.color.retro_bg))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
+            addJavascriptInterface(PanelHost(target), "UpcycleApp")
             webViewClient = object : WebViewClient() {
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                    if (view === webView && request.isForMainFrame) {
+                    if (view !== webView || !request.isForMainFrame) return
+                    if (target.code == null) {
+                        showSearch()
+                    } else {
                         showSetup(base, getString(R.string.setup_unreachable, base.removePrefix("https://")))
                     }
                 }
@@ -143,7 +191,7 @@ class MainActivity : Activity() {
                         verify(target, view)
                     } else if (url.startsWith("$base/panel/")) {
                         view.visibility = View.VISIBLE
-                        if (target.code != null) remember(target)
+                        remember(target)
                     }
                 }
 
@@ -156,7 +204,7 @@ class MainActivity : Activity() {
                         target.fingerprint == null -> askToTrust(target, fingerprint, handler::proceed, handler::cancel)
                         else -> {
                             handler.cancel()
-                            showSetup(base, getString(R.string.setup_other_pc))
+                            refuseOtherPc(target)
                         }
                     }
                 }
@@ -167,6 +215,7 @@ class MainActivity : Activity() {
             }
         }
         webView = view
+        shown = target
         setContentView(view)
         hideSystemBars()
         // The first page holds and receives no secret: its certificate is checked before any is sent.
@@ -187,7 +236,19 @@ class MainActivity : Activity() {
                 openPanel(target, view)
             }
             target.fingerprint == null -> askToTrust(target, fingerprint, { verify(target, view) }, {})
-            else -> showSetup(target.base, getString(R.string.setup_other_pc))
+            else -> refuseOtherPc(target)
+        }
+    }
+
+    private fun refuseOtherPc(target: Target) {
+        if (target.code == null) showSearch() else showSetup(target.base, getString(R.string.setup_other_pc))
+    }
+
+    /** What the panel can call, as `window.UpcycleApp`. */
+    private inner class PanelHost(private val target: Target) {
+        @JavascriptInterface
+        fun connectionLost() = runOnUiThread {
+            if (webView != null && shown === target && target.verified) showSearch()
         }
     }
 
@@ -202,7 +263,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** The agent accepted the code: keep the key it answered with, so the next start needs nothing. */
+    /** The panel opened: keep the address that worked and the key, so the next start needs nothing. */
     private fun remember(target: Target) {
         val key = CookieManager.getInstance().getCookie(target.base).orEmpty().split("; ")
             .firstOrNull { it.startsWith("$KEY_COOKIE=") }?.substringAfter('=') ?: return
@@ -239,7 +300,10 @@ class MainActivity : Activity() {
             SslCertificate.saveState(certificate)?.getByteArray("x509-certificate")
         }
 
-    private fun destroyWebView() {
+    private fun leaveScreen() {
+        searching = false
+        stopFinder()
+        shown = null
         trustDialog?.dismiss()
         trustDialog = null
         webView?.let {
@@ -284,15 +348,15 @@ class MainActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && webView != null) hideSystemBars()
+        if (hasFocus && (webView != null || searching)) hideSystemBars()
     }
 
     // ------------------------------------------------------------------ lifecycle
 
-    /** Back from the panel goes to the address screen; back from there closes the app. */
+    /** Back from the panel or the search goes to the pairing screen; back from there closes the app. */
     @Deprecated("Still the simplest hook for a plain Activity on API 24+")
     override fun onBackPressed() {
-        if (webView != null) {
+        if (webView != null || searching) {
             showSetup(prefs.getString(KEY_ADDRESS, null), null)
         } else {
             @Suppress("DEPRECATION")
@@ -302,16 +366,20 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        resumed = true
+        if (searching && finder == null) startFinder()
         webView?.onResume()
     }
 
     override fun onPause() {
+        resumed = false
+        stopFinder()
         webView?.onPause()
         super.onPause()
     }
 
     override fun onDestroy() {
-        destroyWebView()
+        leaveScreen()
         super.onDestroy()
     }
 
