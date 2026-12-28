@@ -10,13 +10,16 @@ use clap::Parser;
 use tracing_subscriber::EnvFilter;
 
 use upcycle_agent::adapters::json_config::JsonConfigRepository;
+use upcycle_agent::adapters::json_devices::JsonDeviceRepository;
 use upcycle_agent::adapters::sysinfo_cpu::SysinfoCpu;
 use upcycle_agent::adapters::system_runner::SystemActionRunner;
 use upcycle_agent::adapters::tls_identity::TlsIdentity;
 use upcycle_agent::api::{self, AppState};
 use upcycle_agent::application::actions::ActionService;
 use upcycle_agent::application::collector::run_cpu_collector;
+use upcycle_agent::application::pairing::PairingService;
 use upcycle_agent::bus::EventBus;
+use upcycle_agent::console::{Console, HELP};
 use upcycle_agent::ports::ConfigRepository;
 
 /// Upcycle Deck agent: serves the panel and live data to your old phone.
@@ -53,6 +56,8 @@ async fn main() -> anyhow::Result<()> {
     let config = repo.load()?;
     tracing::info!(path = %repo.path().display(), "configuration loaded");
     let identity = TlsIdentity::load_or_create(&repo.path().with_file_name("identity.pem"))?;
+    let devices = JsonDeviceRepository::new(repo.path().with_file_name("devices.json"));
+    let pairing = Arc::new(PairingService::new(Arc::new(devices))?);
     let tls = RustlsConfig::from_config(Arc::new(identity.server_config()?));
 
     let bus = Arc::new(EventBus::new(64));
@@ -70,6 +75,7 @@ async fn main() -> anyhow::Result<()> {
         config: Arc::new(config),
         actions,
         bus,
+        pairing: pairing.clone(),
     };
     let ip = if args.lan {
         IpAddr::V4(Ipv4Addr::UNSPECIFIED)
@@ -79,32 +85,25 @@ async fn main() -> anyhow::Result<()> {
     let addr = SocketAddr::new(ip, args.port);
     let listener = TcpListener::bind(addr).with_context(|| format!("could not listen on {addr}"))?;
 
-    println!();
-    println!("  Upcycle Deck agent is running.");
-    println!("  On this computer:  https://127.0.0.1:{}/panel/", args.port);
-    if args.lan {
-        match lan_ip() {
-            Some(lan) => println!("  On the phone:      https://{lan}:{}", args.port),
-            None => println!("  On the phone:      https://<this computer's IP>:{}", args.port),
-        }
-    } else {
+    let console = Console {
+        pairing: pairing.clone(),
+        address: phone_address(args.lan, args.port),
+        port: args.port,
+        fingerprint: identity.fingerprint(),
+    };
+    println!("\n  Upcycle Deck agent is running.");
+    if !args.lan {
         println!(
-            "  Phone over USB:    adb reverse tcp:{0} tcp:{0}, then https://127.0.0.1:{0}",
+            "  Phone over USB:    run `adb reverse tcp:{0} tcp:{0}` first",
             args.port
         );
         println!("  Phone over Wi-Fi:  restart with --lan");
     }
-    println!();
-    println!("  On the first connection the phone shows a code. It must be exactly this one:");
-    for line in identity.fingerprint().lines() {
-        println!("    {line}");
+    match pairing.devices().len() {
+        0 => println!("{}\n", console.answer("")?),
+        n => println!("  Paired devices: {n}\n{HELP}\n"),
     }
-    if args.lan {
-        println!();
-        println!("  Preview: the connection is encrypted, but any device on this network can still connect");
-        println!("  and press the buttons. Use --lan only on a network you trust.");
-    }
-    println!();
+    std::thread::spawn(move || console.run(std::io::stdin().lock()));
 
     let handle = Handle::new();
     tokio::spawn({
@@ -132,6 +131,14 @@ fn find_panel_dir() -> Option<PathBuf> {
         candidates.push(exe_dir.join("panel"));
     }
     candidates.into_iter().find(|p| p.join("index.html").is_file())
+}
+
+fn phone_address(lan: bool, port: u16) -> String {
+    match lan_ip() {
+        Some(ip) if lan => format!("{ip}:{port}"),
+        None if lan => format!("<this computer's IP>:{port}"),
+        _ => format!("127.0.0.1:{port}"),
+    }
 }
 
 /// The address other devices on the network use to reach this computer. No packet is sent.

@@ -4,6 +4,7 @@ use thiserror::Error;
 
 use crate::domain::action::Action;
 use crate::domain::config::AgentConfig;
+use crate::domain::device::PairedDevice;
 use crate::domain::stats::CpuSnapshot;
 
 /// Reads the CPU. Takes `&mut self` because most sources compare with the previous reading.
@@ -19,6 +20,12 @@ pub trait ActionRunner: Send + Sync {
 /// Loads the agent's configuration.
 pub trait ConfigRepository: Send + Sync {
     fn load(&self) -> anyhow::Result<AgentConfig>;
+}
+
+/// Remembers the paired devices.
+pub trait DeviceRepository: Send + Sync {
+    fn load(&self) -> anyhow::Result<Vec<PairedDevice>>;
+    fn save(&self, devices: &[PairedDevice]) -> anyhow::Result<()>;
 }
 
 #[derive(Debug, Error, PartialEq)]

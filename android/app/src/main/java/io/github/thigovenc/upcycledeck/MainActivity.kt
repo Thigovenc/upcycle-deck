@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.net.http.SslCertificate
 import android.net.http.SslError
 import android.os.Build
@@ -14,9 +16,11 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.webkit.CookieManager
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -24,11 +28,11 @@ import android.widget.EditText
 import android.widget.TextView
 
 /**
- * Asks for the agent's address once, then shows the panel full screen over TLS.
+ * Pairs with the agent once, then shows its panel full screen over TLS.
  *
- * The agent signs its own certificate, so the first connection asks the person to compare its
- * fingerprint with the one on the PC. From then on only that certificate is accepted.
- * Pairing by QR code will replace the typed address and the comparison.
+ * The QR code on the PC carries the address, a one-time code and the fingerprint of the agent's
+ * certificate. Without a camera the first two are typed and the person compares the fingerprint.
+ * The code is exchanged for a key, kept here and sent only to the PC with that certificate.
  */
 class MainActivity : Activity() {
 
@@ -41,8 +45,19 @@ class MainActivity : Activity() {
         // A desk panel stays on while the app is open.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        val saved = prefs.getString(KEY_ADDRESS, null)?.let(AgentAddress::normalize)
-        if (saved != null) showPanel(saved) else showSetup(null, null)
+        val address = prefs.getString(KEY_ADDRESS, null)?.let(AgentAddress::normalize)
+        val fingerprint = prefs.getString(KEY_FINGERPRINT, null)
+        if (address != null && fingerprint != null && prefs.contains(KEY_KEY)) {
+            showPanel(Target(address, fingerprint))
+        } else {
+            showSetup(address, null)
+        }
+    }
+
+    /** The agent to show. [fingerprint] is null until the person confirms it; [code] is set when pairing. */
+    private class Target(val base: String, var fingerprint: String?, val code: String? = null) {
+        /** The open page came with the right certificate, so the code or the key may be sent. */
+        var verified = false
     }
 
     // ------------------------------------------------------------------ setup screen
@@ -53,6 +68,7 @@ class MainActivity : Activity() {
         showSystemBars() // needs the content view: before it, Android 11+ has no insets controller
 
         val address = findViewById<EditText>(R.id.address)
+        val code = findViewById<EditText>(R.id.code)
         val error = findViewById<TextView>(R.id.error)
         val connect = findViewById<Button>(R.id.connect)
 
@@ -64,16 +80,19 @@ class MainActivity : Activity() {
 
         val submit = {
             val base = AgentAddress.normalize(address.text.toString())
-            if (base == null) {
-                error.text = getString(R.string.setup_invalid)
+            val typed = code.text.toString().filter(Char::isLetterOrDigit)
+            if (base == null || typed.isEmpty()) {
+                error.setText(if (base == null) R.string.setup_invalid else R.string.setup_no_code)
                 error.visibility = View.VISIBLE
             } else {
-                prefs.edit().putString(KEY_ADDRESS, base).apply()
-                showPanel(base)
+                showPanel(Target(base, null, typed))
             }
         }
+        findViewById<Button>(R.id.scan).setOnClickListener {
+            startActivityForResult(Intent(this, ScanActivity::class.java), 0)
+        }
         connect.setOnClickListener { submit() }
-        address.setOnEditorActionListener { _, actionId, event ->
+        code.setOnEditorActionListener { _, actionId, event ->
             val enter = event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
             if (actionId == EditorInfo.IME_ACTION_GO || enter) {
                 submit()
@@ -84,10 +103,17 @@ class MainActivity : Activity() {
         }
     }
 
+    @Deprecated("Still the simplest hook for a plain Activity on API 24+")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        val link = data?.getStringExtra(ScanActivity.EXTRA_TEXT)?.let(PairingLink::parse) ?: return
+        showPanel(Target(link.base, link.fingerprint, link.code))
+    }
+
     // ------------------------------------------------------------------ panel
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun showPanel(base: String) {
+    private fun showPanel(target: Target) {
+        val base = target.base
         destroyWebView()
         val view = WebView(this).apply {
             setBackgroundColor(getColor(R.color.retro_bg))
@@ -101,13 +127,37 @@ class MainActivity : Activity() {
                     }
                 }
 
+                override fun onReceivedHttpError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    response: WebResourceResponse,
+                ) {
+                    if (view === webView && request.isForMainFrame && target.verified && target.code != null) {
+                        showSetup(base, getString(R.string.setup_refused))
+                    }
+                }
+
+                override fun onPageFinished(view: WebView, url: String) {
+                    if (view !== webView) return
+                    if (!target.verified) {
+                        verify(target, view)
+                    } else if (url.startsWith("$base/panel/")) {
+                        view.visibility = View.VISIBLE
+                        if (target.code != null) remember(target)
+                    }
+                }
+
                 // The network security config trusts no authority, so every certificate ends up here.
                 override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
                     val fingerprint = encoded(error.certificate)?.let(Fingerprint::of)
                     when {
                         view !== webView || fingerprint == null || trustDialog != null -> handler.cancel()
-                        fingerprint == prefs.getString(KEY_FINGERPRINT, null) -> handler.proceed()
-                        else -> askToTrust(base, fingerprint, handler)
+                        fingerprint == target.fingerprint -> handler.proceed()
+                        target.fingerprint == null -> askToTrust(target, fingerprint, handler::proceed, handler::cancel)
+                        else -> {
+                            handler.cancel()
+                            showSetup(base, getString(R.string.setup_other_pc))
+                        }
                     }
                 }
 
@@ -119,26 +169,64 @@ class MainActivity : Activity() {
         webView = view
         setContentView(view)
         hideSystemBars()
-        // Check the certificate again on every start instead of reusing an earlier answer.
-        view.clearSslPreferences()
-        view.loadUrl("$base/panel/")
+        // The first page holds and receives no secret: its certificate is checked before any is sent.
+        view.visibility = View.INVISIBLE
+        CookieManager.getInstance().removeAllCookies { if (view === webView) view.loadUrl("$base/pair") }
     }
 
-    private fun askToTrust(base: String, fingerprint: String, handler: SslErrorHandler) {
-        val changed = prefs.contains(KEY_FINGERPRINT)
+    /**
+     * The WebView does not report a certificate again on a connection it reuses from an earlier attempt,
+     * so being asked in onReceivedSslError is not enough: look at the certificate the page came with.
+     */
+    private fun verify(target: Target, view: WebView) {
+        val fingerprint = view.certificate?.let(::encoded)?.let(Fingerprint::of)
+        when {
+            fingerprint == null -> showSetup(target.base, getString(R.string.setup_untrusted))
+            fingerprint == target.fingerprint -> {
+                target.verified = true
+                openPanel(target, view)
+            }
+            target.fingerprint == null -> askToTrust(target, fingerprint, { verify(target, view) }, {})
+            else -> showSetup(target.base, getString(R.string.setup_other_pc))
+        }
+    }
+
+    private fun openPanel(target: Target, view: WebView) {
+        val base = target.base
+        if (target.code != null) {
+            view.loadUrl("$base/pair?code=${target.code}&name=${Uri.encode(Build.MODEL)}")
+        } else {
+            val key = prefs.getString(KEY_KEY, null)
+            CookieManager.getInstance().setCookie(base, "$KEY_COOKIE=$key; Path=/; Secure; HttpOnly; SameSite=Strict")
+            view.loadUrl("$base/panel/")
+        }
+    }
+
+    /** The agent accepted the code: keep the key it answered with, so the next start needs nothing. */
+    private fun remember(target: Target) {
+        val key = CookieManager.getInstance().getCookie(target.base).orEmpty().split("; ")
+            .firstOrNull { it.startsWith("$KEY_COOKIE=") }?.substringAfter('=') ?: return
+        prefs.edit()
+            .putString(KEY_ADDRESS, target.base)
+            .putString(KEY_FINGERPRINT, target.fingerprint)
+            .putString(KEY_KEY, key)
+            .apply()
+    }
+
+    private fun askToTrust(target: Target, fingerprint: String, accept: () -> Unit, refuse: () -> Unit) {
         trustDialog = AlertDialog.Builder(this)
-            .setTitle(if (changed) R.string.trust_changed_title else R.string.trust_title)
-            .setMessage(getString(if (changed) R.string.trust_changed_message else R.string.trust_message, fingerprint))
+            .setTitle(R.string.trust_title)
+            .setMessage(getString(R.string.trust_message, fingerprint))
             .setCancelable(false)
             .setPositiveButton(R.string.trust_accept) { _, _ ->
                 trustDialog = null
-                prefs.edit().putString(KEY_FINGERPRINT, fingerprint).apply()
-                handler.proceed()
+                target.fingerprint = fingerprint
+                accept()
             }
             .setNegativeButton(R.string.trust_refuse) { _, _ ->
                 trustDialog = null
-                handler.cancel()
-                showSetup(base, getString(R.string.setup_untrusted))
+                refuse()
+                showSetup(target.base, getString(R.string.setup_untrusted))
             }
             .show()
     }
@@ -156,6 +244,7 @@ class MainActivity : Activity() {
         trustDialog = null
         webView?.let {
             it.stopLoading()
+            it.clearSslPreferences()
             it.destroy()
         }
         webView = null
@@ -229,5 +318,9 @@ class MainActivity : Activity() {
     private companion object {
         const val KEY_ADDRESS = "agent_address"
         const val KEY_FINGERPRINT = "agent_fingerprint"
+        const val KEY_KEY = "agent_key"
+
+        /** The agent's name for the cookie that carries the key. */
+        const val KEY_COOKIE = "upcycle_key"
     }
 }

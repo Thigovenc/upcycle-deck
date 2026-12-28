@@ -2,15 +2,31 @@
 
 Messages exchanged between the PC agent and the phone.
 
-Everything goes over TLS on one port; plain HTTP is not answered. The agent signs its own certificate, and the phone accepts only the one whose SHA-256 fingerprint the person confirmed.
+Everything goes over TLS on one port; plain HTTP is not answered. The agent signs its own certificate, and the phone accepts only the one whose SHA-256 fingerprint came in the QR code or was confirmed by the person.
+
+## Pairing
+
+The agent shows a QR code with everything the phone needs:
+
+```
+upcycledeck://pair?address=192.168.0.10:8765&code=ABCD2345&cert=<SHA-256 of the certificate, 64 hex digits>
+```
+
+1. The phone opens `GET /pair`, which holds no secret, and checks the certificate it came with.
+2. It opens `GET /pair?code=…&name=…`. The code works once, for 5 minutes, and is dropped after 5 wrong attempts.
+3. The agent answers with the device's own key in the cookie `upcycle_key` (`Secure`, `HttpOnly`, `SameSite=Strict`) and redirects to the panel. The PC stores only the key's SHA-256.
+
+Everything under `/api/` needs that cookie. Without a valid one the answer is `401`; a request coming from another site gets `403`. When a device is removed, its open WebSocket is closed too.
 
 ## REST (HTTPS)
 
 | Method and path | What it does |
 | --- | --- |
+| `GET /pair` | A form for the pairing code. |
+| `GET /pair?code=…&name=…` | Pairs the device: `303` to `/panel/` with the key, or `403` if the code is wrong, used or expired. |
 | `GET /api/config` | Theme, layout and the public view of each action (`id`, `label`, `icon`, `kind`). Commands never leave the PC. |
 | `POST /api/actions/{id}/run` | Runs an action. `204` on success, `404` for an unknown id, `500` with `{ "error": "…" }` if it could not start. |
-| `GET /panel/*` | The panel's files. |
+| `GET /panel/*` | The panel's files. Public: they hold no data. |
 
 ## WebSocket `GET /api/stream` (WSS)
 
