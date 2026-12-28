@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type Config, fits, freeSpot, fullUrl, newActionId, type Page, problem, withoutAction } from "./config";
 
 const grid = { columns: 4, rows: 2 };
+const pomodoro = { focus: 25, short_break: 5, long_break: 15 };
 const page: Page = {
   name: "Main",
   widgets: [
@@ -46,6 +47,7 @@ it("makes ids that are readable and unique", () => {
 it("empties the buttons of a deleted action", () => {
   const config: Config = {
     theme: "retro",
+    pomodoro,
     layout: { grid, pages: [page] },
     actions: [{ id: "files", label: "Files", type: "app", command: "explorer.exe" }],
   };
@@ -56,7 +58,8 @@ it("empties the buttons of a deleted action", () => {
 });
 
 it("says which shortcut is not finished", () => {
-  const config: Config = { theme: "retro", layout: { grid, pages: [page] }, actions: [] };
+  const config: Config = { theme: "retro", layout: { grid, pages: [page] }, actions: [], pomodoro };
+  expect(problem({ ...config, pomodoro: { ...pomodoro, focus: 0 } })).toContain("from 1 to 180");
   expect(problem(config)).toBeNull();
   expect(problem({ ...config, actions: [{ id: "a", label: "Calc", type: "app", command: " " }] })).toContain('"Calc" needs a program');
   expect(problem({ ...config, actions: [{ id: "a", label: "Site", type: "url", url: "file:///x" }] })).toContain("web address");

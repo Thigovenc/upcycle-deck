@@ -92,12 +92,11 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
 
 - [x] **Phase 1 · Proof of concept:** a live CPU widget and buttons that open apps and sites on the PC
 - [x] **Phase 2 · Secure connection:** QR pairing, TLS, automatic network discovery and USB
-- [ ] **Phase 3 · Panel and editor** (in progress)
-  - [x] Grid and pages you swipe between
-  - [x] Theme system: Retro and Modern, changed without restarting
-  - [x] Visual editor with live preview
-  - [x] Tray icon, and pairing from the window
-- [ ] **Phase 4 · MVP widgets:** system, media, AI, focus, today, wellness and deck
+- [x] **Phase 3 · Panel and editor:** pages you swipe between, Retro and Modern themes, visual editor with live preview, tray icon and pairing from the window
+- [ ] **Phase 4 · MVP widgets** (in progress)
+  - [x] Focus: Pomodoro
+  - [ ] Wellness: water and breaks
+  - [ ] System, media, AI, today and deck
 - [ ] **Phase 5 · Release:** Terminal, Minimal and E-ink themes, theme guide, templates, installers and APK in GitHub Releases
 
 After the MVP: iOS, macOS, a theme editor, weather and integrations (OBS, Discord, Home Assistant).

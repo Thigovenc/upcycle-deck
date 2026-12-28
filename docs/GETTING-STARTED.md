@@ -64,6 +64,14 @@ A paired phone uses the cable when it opens with one plugged in, and goes back t
 
 In the editor's window you add, move and resize widgets on a phone that shows the real panel, create pages, and choose what each button opens. **Save** (Ctrl+S) shows it on every open panel right away.
 
+### Pomodoro
+
+A new configuration comes with a **Focus** page. If yours is older, click **Add page** and then **Pomodoro**.
+
+Tap **Start** on the phone. When a focus session ends, the phone plays a sound and the break starts by itself; the next session waits for your tap. After four sessions comes a long break. Select the widget in the editor to change the minutes.
+
+The timer runs on the PC, so it goes on if the phone disconnects. Quitting the agent clears it.
+
 ## Without a window
 
 In the terminal, type:

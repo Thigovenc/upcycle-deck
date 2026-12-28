@@ -122,6 +122,10 @@ body {
   --accent: var(--color-cpu);
 }
 
+.card[data-accent="pomodoro"] {
+  --accent: var(--color-focus);
+}
+
 .card--frameless {
   background: none;
   border: none;

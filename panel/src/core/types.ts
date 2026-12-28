@@ -58,5 +58,19 @@ export interface LayoutChange {
   revision: string;
 }
 
+/** Sent on subscribing and whenever the timer starts, stops or changes phase. It counts down here in between. */
+export interface PomodoroState {
+  type: "pomodoro";
+  phase: "focus" | "short_break" | "long_break";
+  running: boolean;
+  left_ms: number;
+  total_ms: number;
+  /** Focus sessions finished since the last long break, out of `sessions`. */
+  done: number;
+  sessions: number;
+  /** The time of the previous phase has just run out. */
+  finished: boolean;
+}
+
 /** Every message the agent can push over the stream. */
-export type StreamEvent = CpuStats | ThemeChange | LayoutChange;
+export type StreamEvent = CpuStats | ThemeChange | LayoutChange | PomodoroState;

@@ -8,11 +8,19 @@ export type Action = { id: string; label: string; icon?: string } & (
   | { type: "url"; url: string }
 );
 
+/** Minutes. Mirrors `PomodoroSettings` in the agent's `domain/pomodoro.rs`. */
+export interface Pomodoro {
+  focus: number;
+  short_break: number;
+  long_break: number;
+}
+
 /** Mirrors `AgentConfig` in the agent's `domain/config.rs`. */
 export interface Config {
   theme: string;
   layout: Layout;
   actions: Action[];
+  pomodoro: Pomodoro;
 }
 
 export interface Size {
@@ -85,6 +93,9 @@ export function problem(config: Config): string | null {
     const name = action.label.trim() || "with no name";
     if (action.type === "app" && action.command.trim() === "") return `The shortcut "${name}" needs a program to open.`;
     if (action.type === "url" && !/^https?:\/\/./i.test(action.url)) return `The shortcut "${name}" needs a web address.`;
+  }
+  if (Object.values(config.pomodoro).some((minutes) => !Number.isInteger(minutes) || minutes < 1 || minutes > 180)) {
+    return "Each part of the Pomodoro takes from 1 to 180 minutes.";
   }
   return null;
 }

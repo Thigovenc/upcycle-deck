@@ -5,13 +5,14 @@ import { renderPages } from "../../../panel/src/core/pages";
 import { applyTheme } from "../../../panel/src/core/theme";
 import type { PublicAction, StreamEvent } from "../../../panel/src/core/types";
 import { registerBuiltInWidgets } from "../../../panel/src/widgets";
-import type { Grid, Page } from "./config";
+import type { Grid, Page, Pomodoro } from "./config";
 
 export interface PreviewRequest {
   theme: string;
   grid: Grid;
   page: Page;
   actions: PublicAction[];
+  pomodoro: Pomodoro;
 }
 
 registerBuiltInWidgets();
@@ -21,7 +22,7 @@ let clear = () => {};
 
 window.addEventListener("message", (message: MessageEvent<PreviewRequest>) => {
   if (message.origin !== window.location.origin) return;
-  const { theme, grid, page, actions } = message.data;
+  const { theme, grid, page, actions, pomodoro } = message.data;
   applyTheme(theme);
   clear();
   const byId = new Map(actions.map((action) => [action.id, action]));
@@ -29,7 +30,7 @@ window.addEventListener("message", (message: MessageEvent<PreviewRequest>) => {
     options,
     actions: byId,
     api: {} as AgentApi, // buttons can't be pressed here: the editor covers the frame
-    connection: sampleConnection,
+    connection: sampleConnection(pomodoro),
     toast: () => {},
   }));
   const gap = getComputedStyle(document.documentElement).getPropertyValue("--gap");
@@ -37,8 +38,12 @@ window.addEventListener("message", (message: MessageEvent<PreviewRequest>) => {
 });
 
 /** Made-up readings, so a chart looks like a chart. */
-const sampleConnection = {
+const sampleConnection = (pomodoro: Pomodoro) => ({
   on(topic: string, handler: (event: StreamEvent) => void): () => void {
+    if (topic === "pomodoro") {
+      const total_ms = pomodoro.focus * 60_000;
+      handler({ type: topic, phase: "focus", running: false, left_ms: total_ms, total_ms, done: 1, sessions: 4, finished: false });
+    }
     if (topic !== "stats.cpu") return () => {};
     let tick = 0;
     const next = () => {
@@ -50,6 +55,6 @@ const sampleConnection = {
     const timer = setInterval(next, 1000);
     return () => clearInterval(timer);
   },
-} as unknown as Connection;
+}) as unknown as Connection;
 
 window.parent.postMessage({ ready: true }, window.location.origin);
