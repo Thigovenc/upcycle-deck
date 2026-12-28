@@ -1,0 +1,30 @@
+# Rust
+target/
+**/*.rs.bk
+
+# Node / front-end
+node_modules/
+dist/
+.vite/
+*.log
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# IDEs e sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Segredos locais
+.env
+.env.*
