@@ -4,6 +4,7 @@ The agent that runs on the PC (Windows and Linux), written in Rust.
 
 - Collects system data and publishes it on an in-process event bus (Phase 1: CPU).
 - Runs the actions behind the deck buttons (open a program, open a website).
+- Pairs devices with a one-time QR code and refuses any other.
 - Stores the configuration and serves the panel and the API (REST + WebSocket) to the phone.
 
 ## Layout
@@ -11,12 +12,13 @@ The agent that runs on the PC (Windows and Linux), written in Rust.
 ```
 core/                 The agent itself (library + `upcycle-agent` binary)
   src/
-    domain/           Action, Layout, AgentConfig, CpuSnapshot: rules, no I/O
-    ports.rs          Traits the application depends on (CpuSource, ActionRunner, ConfigRepository)
-    application/      Use cases: run an action, collect readings
-    adapters/         sysinfo CPU, system action runner, JSON config file, TLS certificate
+    domain/           Action, Layout, AgentConfig, CpuSnapshot, PairedDevice: rules, no I/O
+    ports.rs          Traits the application depends on (CpuSource, ActionRunner, ConfigRepository, DeviceRepository)
+    application/      Use cases: run an action, collect readings, pair devices
+    adapters/         sysinfo CPU, system action runner, JSON config and device files, TLS certificate
     bus.rs            Event topics (stats.cpu, …)
-    api.rs            Inbound adapter: REST, WebSocket, /panel/
+    api.rs            Inbound adapter: REST, WebSocket, /pair, /panel/
+    console.rs        Inbound adapter: QR code and commands in the terminal
     main.rs           Composition root: picks the adapters and wires everything
 ```
 
@@ -32,6 +34,18 @@ cargo test
 
 Options: `--port` (default 8765), `--lan` (listen on the local network), `--config <file>`, `--panel-dir <dir>`.
 
+## Paired devices
+
+Commands in the agent's window:
+
+| Command | What it does |
+| --- | --- |
+| Enter | Shows a new QR code. It works once, for 5 minutes. |
+| `devices` | Lists the paired devices. |
+| `forget 1` | Removes the first one and cuts its connection. |
+
+They are kept in `devices.json` next to the configuration file, with only a hash of each device's key.
+
 ## Certificate
 
-The agent only speaks HTTPS. On first start it signs its own certificate and keeps it, with the private key, in `identity.pem` next to the configuration file. Keep that file private. Deleting it creates a new certificate, and every phone will ask to confirm the new code.
+The agent only speaks HTTPS. On first start it signs its own certificate and keeps it, with the private key, in `identity.pem` next to the configuration file. Keep that file private. Deleting it creates a new certificate, and every phone will have to be paired again.

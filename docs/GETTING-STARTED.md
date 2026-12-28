@@ -1,8 +1,8 @@
-# Getting started (Phase 1 preview)
+# Getting started (preview)
 
-Phase 1 proves the whole path works: a live CPU widget and four buttons, from the agent on your PC to the panel on your phone.
+What works today: a live CPU widget and four buttons, from the agent on your PC to the panel on your phone.
 
-> ⚠️ **Preview only.** The connection is encrypted, but there is no pairing yet: any device on the network can connect and press the buttons. Only use Wi‑Fi mode on a network you trust, such as your home network.
+> The connection is encrypted, and only devices you paired can see your data or press the buttons.
 
 ## 1. Build it
 
@@ -22,19 +22,24 @@ From `agent/core`:
 cargo run --release -- --lan --panel-dir ../../panel/dist
 ```
 
-It prints the address the phone should use, for example `https://192.168.0.10:8765`, and a code that identifies this PC.
+While no device is paired it shows a QR code. Press **Enter** in this window whenever you want a new one. Each code works once, for 5 minutes.
 
 - **Windows:** when the firewall asks, allow access on **private networks** only.
-- Open `https://127.0.0.1:8765/panel/` on the PC to see the panel in a browser. The browser warns about the certificate because the agent signs its own; on this address it is safe to continue.
+- To see the panel in a browser on the PC, open the link shown below the QR code. It pairs that browser. The browser warns about the certificate because the agent signs its own; on this address it is safe to continue.
 
-## 3. Open the panel on the phone
+## 3. Pair the phone
 
 1. Install the app: run it from Android Studio with the phone plugged in, or copy `app-debug.apk` to the phone and install it.
-2. Open **Upcycle Deck** and type the address the agent printed.
-3. Tap **Connect**. The first time, the app shows a code: compare it with the one on the PC and continue only if they are the same.
-4. The panel opens full screen and stays on.
+2. Open **Upcycle Deck**, tap **Scan the QR code** and point the camera at the agent's window.
+3. The panel opens full screen and stays on. Next time it opens by itself.
 
-Press **Back** to change the address.
+**No camera?** Type the address and the pairing code shown below the QR code and tap **Connect**. The app then shows the PC's identity: continue only if it is the same as the one in the agent's window.
+
+Press **Back** to return to the pairing screen.
+
+### Remove a device
+
+In the agent's window, type `devices` to list the paired devices and `forget 1` to remove the first one. It loses access right away.
 
 > Android 7 or newer. On old phones, update **Android System WebView** from the Play Store if the panel looks broken.
 
@@ -42,7 +47,7 @@ Press **Back** to change the address.
 
 1. Turn on **USB debugging** on the phone (Developer options) and plug it in.
 2. On the PC, start the agent **without** `--lan` and run `adb reverse tcp:8765 tcp:8765`.
-3. In the app, connect to `127.0.0.1:8765`.
+3. Pair as above. The QR code already carries the right address, `127.0.0.1:8765`.
 
 ## Change the buttons
 
@@ -51,7 +56,7 @@ On first start the agent writes its configuration to:
 - Windows: `%APPDATA%\upcycle-deck\config.json`
 - Linux: `~/.config/upcycle-deck/config.json`
 
-Edit the `actions` list and restart the agent. Two kinds exist in Phase 1:
+Edit the `actions` list and restart the agent. Two kinds exist today:
 
 ```json
 { "id": "files", "label": "Files", "icon": "folder", "type": "app", "command": "explorer.exe" },
