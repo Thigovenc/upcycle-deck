@@ -42,7 +42,7 @@ You build the pages however you like in a **visual editor on your PC**, with a l
 
 The look is **retro on purpose**: cream windows with colored title bars, thick outlines and hard shadows, like an old desktop OS. An old phone, dressed like an old computer.
 
-And it's **themeable**: widgets only use design tokens, so switching between the built-in **Retro** and **Modern** themes (or adding your own) changes the whole panel without touching a single widget.
+And it's **themeable**: widgets only use design tokens, so switching themes changes the whole panel without touching a single widget. Five themes are built in: **Retro**, **Modern**, **Terminal**, **Minimal** and **E-ink** (high contrast, no animations, great for very old screens). Want your own? See the [theme guide](panel/themes/README.md).
 
 ## How it works
 
@@ -90,9 +90,9 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
 - [ ] **Phase 2 · Secure connection:** QR pairing, TLS, automatic network discovery and USB
 - [ ] **Phase 3 · Panel and editor:** grid, pages, theme system (Retro + Modern), visual editor with live preview
 - [ ] **Phase 4 · MVP widgets:** system, media, AI, productivity and deck
-- [ ] **Phase 5 · Release:** templates, installers and APK in GitHub Releases
+- [ ] **Phase 5 · Release:** Terminal, Minimal and E-ink themes, theme guide, templates, installers and APK in GitHub Releases
 
-After the MVP: iOS, macOS, more themes (Terminal, Minimal, E-ink, community themes), weather and integrations (OBS, Discord, Home Assistant).
+After the MVP: iOS, macOS, a theme editor, weather and integrations (OBS, Discord, Home Assistant).
 
 ## Inspiration and credits
 
