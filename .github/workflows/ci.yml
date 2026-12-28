@@ -1,76 +1,52 @@
+# Runs the tests of every part of the project on each push to main and each pull request.
+# Only official GitHub actions (actions/*); everything else is a plain command.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   panel:
-    name: Panel (test + build)
+    name: Panel
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: panel
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
-          cache-dependency-path: panel/pnpm-lock.yaml
+      - run: npm install -g pnpm@10
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
-      - run: pnpm build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: panel
-          path: panel/dist
+      - run: pnpm build # also type-checks
 
   agent:
     name: Agent (${{ matrix.os }})
-    needs: panel
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: agent/core
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: agent/core
-      - name: Format, lint and test
-        working-directory: agent/core
-        shell: bash
-        run: |
-          cargo fmt --check
-          cargo clippy --all-targets -- -D warnings
-          cargo test
-      - name: Build
-        working-directory: agent/core
-        run: cargo build --release
-      - uses: actions/download-artifact@v4
-        with:
-          name: panel
-          path: bundle/panel
-      - name: Bundle the agent with the panel
-        shell: bash
-        run: cp agent/core/target/release/upcycle-agent${{ runner.os == 'Windows' && '.exe' || '' }} bundle/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: upcycle-deck-agent-${{ runner.os == 'Windows' && 'windows' || 'linux' }}
-          path: bundle
+      # Rust comes preinstalled on GitHub's runners.
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
 
   android:
-    name: Android app
+    name: Android
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -81,9 +57,5 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      # The Android SDK comes preinstalled on GitHub's Ubuntu runners.
       - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: upcycle-deck-android
-          path: android/app/build/outputs/apk/debug/app-debug.apk

@@ -4,25 +4,22 @@ Phase 1 proves the whole path works: a live CPU widget and four buttons, from th
 
 > ⚠️ **Preview only.** There is no pairing or encryption yet (that's Phase 2). Only use Wi‑Fi mode on a network you trust, such as your home network.
 
-## 1. Get the files
+## 1. Build it
 
-Every push builds everything on GitHub Actions. Open the latest successful run in the [Actions tab](https://github.com/Thigovenc/upcycle-deck/actions) and download, under **Artifacts**:
+You need Rust (stable) and Node 22 with pnpm 10. For the phone app, Android Studio.
 
-- `upcycle-deck-agent-windows` or `upcycle-deck-agent-linux`: the agent with the panel next to it
-- `upcycle-deck-android`: the app (`app-debug.apk`)
-
-Or build them yourself: see [Build from source](#build-from-source).
+```bash
+cd panel && pnpm install && pnpm build
+cd ../agent/core && cargo build --release
+cd ../../android && ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
+```
 
 ## 2. Start the agent on the PC
 
-Unzip the agent and run it from that folder:
+From `agent/core`:
 
 ```bash
-# Windows
-upcycle-agent.exe --lan
-
-# Linux
-./upcycle-agent --lan
+cargo run --release -- --lan --panel-dir ../../panel/dist
 ```
 
 It prints the address the phone should use, for example `http://192.168.0.10:8765`.
@@ -32,7 +29,7 @@ It prints the address the phone should use, for example `http://192.168.0.10:876
 
 ## 3. Open the panel on the phone
 
-1. Copy `app-debug.apk` to the phone and install it (allow installing from this source when Android asks).
+1. Install the app: run it from Android Studio with the phone plugged in, or copy `app-debug.apk` to the phone and install it.
 2. Open **Upcycle Deck** and type the address the agent printed.
 3. Tap **Connect**. The panel opens full screen and stays on.
 
@@ -62,19 +59,6 @@ Edit the `actions` list and restart the agent. Two kinds exist in Phase 1:
 
 Icons: `folder`, `chart`, `calculator`, `globe`, `terminal`, `play`. The phone only ever sends an action's `id`; the command itself never leaves the PC. The visual editor replaces this file editing in Phase 3.
 
-## Build from source
+## Tests
 
-Requirements: Rust (stable), Node 22 with pnpm 10, and for the app JDK 17 with the Android SDK (or Android Studio).
-
-```bash
-# Panel
-cd panel && pnpm install && pnpm build
-
-# Agent (serves panel/dist automatically when started from the repo)
-cd agent/core && cargo run -- --lan --panel-dir ../../panel/dist
-
-# Android app
-cd android && ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
-```
-
-Tests: `cargo test` in `agent/core`, `pnpm test` in `panel`, `./gradlew testDebugUnitTest` in `android`.
+`cargo test` in `agent/core`, `pnpm test` in `panel`, `./gradlew testDebugUnitTest` in `android`. CI runs all of them on every push and pull request.
