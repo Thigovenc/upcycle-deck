@@ -2,7 +2,10 @@ package io.github.thigovenc.upcycledeck
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
+import android.net.http.SslCertificate
+import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
@@ -11,6 +14,7 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -20,20 +24,24 @@ import android.widget.EditText
 import android.widget.TextView
 
 /**
- * Phase 1 shell: asks for the agent's address once, then shows the panel full screen.
- * Pairing by QR code and TLS replace the typed address in Phase 2.
+ * Asks for the agent's address once, then shows the panel full screen over TLS.
+ *
+ * The agent signs its own certificate, so the first connection asks the person to compare its
+ * fingerprint with the one on the PC. From then on only that certificate is accepted.
+ * Pairing by QR code will replace the typed address and the comparison.
  */
 class MainActivity : Activity() {
 
     private val prefs by lazy { getSharedPreferences("upcycle", Context.MODE_PRIVATE) }
     private var webView: WebView? = null
+    private var trustDialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // A desk panel stays on while the app is open.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        val saved = prefs.getString(KEY_ADDRESS, null)
+        val saved = prefs.getString(KEY_ADDRESS, null)?.let(AgentAddress::normalize)
         if (saved != null) showPanel(saved) else showSetup(null, null)
     }
 
@@ -41,14 +49,14 @@ class MainActivity : Activity() {
 
     private fun showSetup(prefill: String?, message: String?) {
         destroyWebView()
-        showSystemBars()
         setContentView(R.layout.activity_setup)
+        showSystemBars() // needs the content view: before it, Android 11+ has no insets controller
 
         val address = findViewById<EditText>(R.id.address)
         val error = findViewById<TextView>(R.id.error)
         val connect = findViewById<Button>(R.id.connect)
 
-        prefill?.let { address.setText(it.removePrefix("http://")) }
+        prefill?.let { address.setText(it.removePrefix("https://")) }
         if (message != null) {
             error.text = message
             error.visibility = View.VISIBLE
@@ -88,23 +96,64 @@ class MainActivity : Activity() {
             settings.mediaPlaybackRequiresUserGesture = false
             webViewClient = object : WebViewClient() {
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                    if (request.isForMainFrame) {
-                        showSetup(base, getString(R.string.setup_unreachable, base.removePrefix("http://")))
+                    if (view === webView && request.isForMainFrame) {
+                        showSetup(base, getString(R.string.setup_unreachable, base.removePrefix("https://")))
+                    }
+                }
+
+                // The network security config trusts no authority, so every certificate ends up here.
+                override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+                    val fingerprint = encoded(error.certificate)?.let(Fingerprint::of)
+                    when {
+                        view !== webView || fingerprint == null || trustDialog != null -> handler.cancel()
+                        fingerprint == prefs.getString(KEY_FINGERPRINT, null) -> handler.proceed()
+                        else -> askToTrust(base, fingerprint, handler)
                     }
                 }
 
                 // Keep the panel inside the app; anything else opens nowhere.
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-                    !request.url.toString().startsWith(base)
+                    !request.url.toString().startsWith("$base/")
             }
         }
         webView = view
         setContentView(view)
         hideSystemBars()
+        // Check the certificate again on every start instead of reusing an earlier answer.
+        view.clearSslPreferences()
         view.loadUrl("$base/panel/")
     }
 
+    private fun askToTrust(base: String, fingerprint: String, handler: SslErrorHandler) {
+        val changed = prefs.contains(KEY_FINGERPRINT)
+        trustDialog = AlertDialog.Builder(this)
+            .setTitle(if (changed) R.string.trust_changed_title else R.string.trust_title)
+            .setMessage(getString(if (changed) R.string.trust_changed_message else R.string.trust_message, fingerprint))
+            .setCancelable(false)
+            .setPositiveButton(R.string.trust_accept) { _, _ ->
+                trustDialog = null
+                prefs.edit().putString(KEY_FINGERPRINT, fingerprint).apply()
+                handler.proceed()
+            }
+            .setNegativeButton(R.string.trust_refuse) { _, _ ->
+                trustDialog = null
+                handler.cancel()
+                showSetup(base, getString(R.string.setup_untrusted))
+            }
+            .show()
+    }
+
+    /** The certificate's DER bytes. Before Android 10 they are only reachable through the saved state. */
+    private fun encoded(certificate: SslCertificate): ByteArray? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            certificate.x509Certificate?.encoded
+        } else {
+            SslCertificate.saveState(certificate)?.getByteArray("x509-certificate")
+        }
+
     private fun destroyWebView() {
+        trustDialog?.dismiss()
+        trustDialog = null
         webView?.let {
             it.stopLoading()
             it.destroy()
@@ -179,5 +228,6 @@ class MainActivity : Activity() {
 
     private companion object {
         const val KEY_ADDRESS = "agent_address"
+        const val KEY_FINGERPRINT = "agent_fingerprint"
     }
 }

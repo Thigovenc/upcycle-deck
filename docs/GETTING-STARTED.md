@@ -2,7 +2,7 @@
 
 Phase 1 proves the whole path works: a live CPU widget and four buttons, from the agent on your PC to the panel on your phone.
 
-> ⚠️ **Preview only.** There is no pairing or encryption yet (that's Phase 2). Only use Wi‑Fi mode on a network you trust, such as your home network.
+> ⚠️ **Preview only.** The connection is encrypted, but there is no pairing yet: any device on the network can connect and press the buttons. Only use Wi‑Fi mode on a network you trust, such as your home network.
 
 ## 1. Build it
 
@@ -22,16 +22,17 @@ From `agent/core`:
 cargo run --release -- --lan --panel-dir ../../panel/dist
 ```
 
-It prints the address the phone should use, for example `http://192.168.0.10:8765`.
+It prints the address the phone should use, for example `https://192.168.0.10:8765`, and a code that identifies this PC.
 
 - **Windows:** when the firewall asks, allow access on **private networks** only.
-- Open `http://127.0.0.1:8765/panel/` on the PC to see the panel in a browser.
+- Open `https://127.0.0.1:8765/panel/` on the PC to see the panel in a browser. The browser warns about the certificate because the agent signs its own; on this address it is safe to continue.
 
 ## 3. Open the panel on the phone
 
 1. Install the app: run it from Android Studio with the phone plugged in, or copy `app-debug.apk` to the phone and install it.
 2. Open **Upcycle Deck** and type the address the agent printed.
-3. Tap **Connect**. The panel opens full screen and stays on.
+3. Tap **Connect**. The first time, the app shows a code: compare it with the one on the PC and continue only if they are the same.
+4. The panel opens full screen and stays on.
 
 Press **Back** to change the address.
 
@@ -61,4 +62,4 @@ Icons: `folder`, `chart`, `calculator`, `globe`, `terminal`, `play`. The phone o
 
 ## Tests
 
-`cargo test` in `agent/core`, `pnpm test` in `panel`, `./gradlew testDebugUnitTest` in `android`. CI runs all of them on every push and pull request.
+`cargo test` in `agent/core`, `pnpm test` in `panel`, `./gradlew testDebugUnitTest` in `android`. CI runs all of them on every push to `main` and every pull request.

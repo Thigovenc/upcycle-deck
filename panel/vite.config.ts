@@ -10,7 +10,8 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/api": { target: "http://127.0.0.1:8765", ws: true },
+      // The agent signs its own certificate; this only skips the check for the local dev proxy.
+      "/api": { target: "https://127.0.0.1:8765", ws: true, secure: false },
     },
   },
   test: {
