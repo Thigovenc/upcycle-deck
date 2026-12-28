@@ -18,8 +18,8 @@ import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
 
 /**
- * Looks for the paired agent until it answers: at its last address and at the ones it announces on the
- * network (mDNS). An address only counts when the agent there has the paired certificate.
+ * Looks for the paired agent until it answers: on the USB cable, at its last address and at the ones it
+ * announces on the network (mDNS). An address only counts when the agent there has the paired certificate.
  *
  * Both callbacks run on the main thread. [onOther] reports an address that answered with another certificate.
  */
@@ -56,14 +56,15 @@ class AgentFinder(
     }
 
     private fun look() {
-        for (base in setOfNotNull(announced, lastBase)) {
+        for (base in setOfNotNull(AgentAddress.USB, announced, lastBase)) {
             if (stopped) return
             when (check(base)) {
                 Answer.PAIRED -> {
                     main.post { if (!stopped) onFound(base) }
                     return
                 }
-                Answer.OTHER -> main.post { if (!stopped) onOther() }
+                // Without a cable, another app on this phone may be using that port.
+                Answer.OTHER -> if (base != AgentAddress.USB) main.post { if (!stopped) onOther() }
                 Answer.NONE -> Unit
             }
         }

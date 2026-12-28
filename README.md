@@ -87,7 +87,7 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
 ## Roadmap
 
 - [x] **Phase 1 · Proof of concept:** a live CPU widget and buttons that open apps and sites on the PC
-- [ ] **Phase 2 · Secure connection:** QR pairing, TLS, automatic network discovery and USB
+- [x] **Phase 2 · Secure connection:** QR pairing, TLS, automatic network discovery and USB
 - [ ] **Phase 3 · Panel and editor:** grid, pages, theme system (Retro + Modern), visual editor with live preview
 - [ ] **Phase 4 · MVP widgets:** system, media, AI, productivity and deck
 - [ ] **Phase 5 · Release:** Terminal, Minimal and E-ink themes, theme guide, templates, installers and APK in GitHub Releases

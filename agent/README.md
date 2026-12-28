@@ -5,6 +5,7 @@ The agent that runs on the PC (Windows and Linux), written in Rust.
 - Collects system data and publishes it on an in-process event bus (Phase 1: CPU).
 - Runs the actions behind the deck buttons (open a program, open a website).
 - Pairs devices with a one-time QR code and refuses any other.
+- Connects phones plugged in with USB debugging on.
 - Announces its address on the local network, so paired phones find it again.
 - Stores the configuration and serves the panel and the API (REST + WebSocket) to the phone.
 
@@ -16,7 +17,7 @@ core/                 The agent itself (library + `upcycle-agent` binary)
     domain/           Action, Layout, AgentConfig, CpuSnapshot, PairedDevice: rules, no I/O
     ports.rs          Traits the application depends on (CpuSource, ActionRunner, ConfigRepository, DeviceRepository)
     application/      Use cases: run an action, collect readings, pair devices
-    adapters/         sysinfo CPU, system action runner, JSON config and device files, TLS certificate, mDNS announcement
+    adapters/         sysinfo CPU, system action runner, JSON config and device files, TLS certificate, mDNS announcement, USB cable (adb)
     bus.rs            Event topics (stats.cpu, …)
     api.rs            Inbound adapter: REST, WebSocket, /pair, /panel/
     console.rs        Inbound adapter: QR code and commands in the terminal
@@ -33,7 +34,11 @@ cargo run -- --lan --panel-dir ../../panel/dist   # build the panel first: cd pa
 cargo test
 ```
 
-Options: `--port` (default 8765), `--lan` (listen on the local network), `--config <file>`, `--panel-dir <dir>`.
+Options: `--port` (default 8765), `--lan` (listen on the local network), `--no-usb` (leave the USB cable alone), `--config <file>`, `--panel-dir <dir>`.
+
+## USB
+
+The agent follows the phones that `adb` sees and runs `adb reverse tcp:8765 tcp:<port>` on each one, so `127.0.0.1:8765` on the phone leads to the agent. It does this for every phone with USB debugging accepted, and starts the `adb` server if it isn't running. The cable gives no access by itself: the phone still has to be paired.
 
 ## Paired devices
 
