@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.net.Uri
 import android.net.http.SslCertificate
 import android.net.http.SslError
@@ -218,6 +219,7 @@ class MainActivity : Activity() {
         shown = target
         setContentView(view)
         hideSystemBars()
+        keepEdgeSwipes(view)
         // The first page holds and receives no secret: its certificate is checked before any is sent.
         view.visibility = View.INVISIBLE
         CookieManager.getInstance().removeAllCookies { if (view === webView) view.loadUrl("$base/pair") }
@@ -336,6 +338,17 @@ class MainActivity : Activity() {
                     or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                     or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                 )
+        }
+    }
+
+    /**
+     * A swipe between pages often starts at the edge, where Android 10+ would take it as Back.
+     * Back still works there after swiping up from the bottom, which shows the system bars.
+     */
+    private fun keepEdgeSwipes(view: View) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        view.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            v.systemGestureExclusionRects = listOf(Rect(0, 0, v.width, v.height))
         }
     }
 

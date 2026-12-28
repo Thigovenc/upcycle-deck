@@ -4,7 +4,7 @@ The web panel, written in TypeScript with Vite. The same code runs in the Androi
 
 ```
 src/
-  core/               Connection (WebSocket), API client, widget registry, grid renderer, charts, icons
+  core/               Connection (WebSocket), API client, widget registry, grid renderer, pages, charts, icons
   widgets/<name>/     One widget per folder: index.ts (definition) and style.css
   themes/
     base.css          Layout and card frame, built only from tokens
