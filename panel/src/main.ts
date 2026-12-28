@@ -6,7 +6,7 @@ import "@fontsource/inter/600.css";
 import "./themes/base.css";
 import "./themes/retro/tokens.css";
 
-import { AgentApi } from "./core/api";
+import { AgentApi, NotPairedError } from "./core/api";
 import { Connection } from "./core/connection";
 import { renderPage } from "./core/render";
 import { applyTheme } from "./core/theme";
@@ -19,14 +19,18 @@ const app = document.getElementById("app")!;
 const status = document.getElementById("status")!;
 const api = new AgentApi();
 
-function showFatal(message: string): void {
+function showFatal(error: unknown): void {
+  status.hidden = true;
+  app.className = ""; // leave the widget grid
   app.innerHTML = `
     <div class="fatal">
-      <h1>Can't reach your PC</h1>
+      <h1></h1>
       <p></p>
       <button type="button">Try again</button>
     </div>`;
-  app.querySelector("p")!.textContent = message;
+  const paired = !(error instanceof NotPairedError);
+  app.querySelector("h1")!.textContent = paired ? "Can't reach your PC" : "This device isn't paired";
+  app.querySelector("p")!.textContent = error instanceof Error ? error.message : String(error);
   app.querySelector("button")!.addEventListener("click", () => void boot());
 }
 
@@ -36,7 +40,7 @@ async function boot(): Promise<void> {
   try {
     config = await api.config();
   } catch (err) {
-    showFatal(err instanceof Error ? err.message : String(err));
+    showFatal(err);
     return;
   }
   applyTheme(config.theme);
@@ -54,7 +58,16 @@ async function boot(): Promise<void> {
         status.hidden = false;
       }, 1500);
     }
+    if (state === "closed") void stopIfForgotten();
   });
+  // A refused WebSocket looks like a network problem, so ask the API which one it is.
+  const stopIfForgotten = async () => {
+    const err = await api.config().then(() => null, (e: unknown) => e);
+    if (!(err instanceof NotPairedError)) return;
+    connection.stop();
+    clearTimeout(statusTimer);
+    showFatal(err);
+  };
   connection.start();
 
   const actions = new Map(config.actions.map((a) => [a.id, a]));
