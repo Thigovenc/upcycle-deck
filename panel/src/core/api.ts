@@ -7,6 +7,8 @@ export class NotPairedError extends Error {
   }
 }
 
+export type MediaCommand = "toggle" | "next" | "previous";
+
 export type PomodoroCommand = "start" | "pause" | "skip" | "reset";
 
 /** Talks to the agent that served this page. */
@@ -38,6 +40,24 @@ export class AgentApi {
 
   endProgram(name: string): Promise<void> {
     return this.send("POST", `/api/processes/${encodeURIComponent(name)}/end`);
+  }
+
+  media(command: MediaCommand): Promise<void> {
+    return this.send("POST", `/api/media/${command}`);
+  }
+
+  /** `id` changes with the picture, so the browser asks for the new one. */
+  coverUrl(id: string): string {
+    return `${this.base}/api/media/cover?${id}`;
+  }
+
+  /** From 0 to 100. */
+  setVolume(level: number): Promise<void> {
+    return this.send("PUT", `/api/volume/${level}`);
+  }
+
+  mute(muted: boolean): Promise<void> {
+    return this.send(muted ? "PUT" : "DELETE", "/api/volume/mute");
   }
 
   private async send(method: string, path: string): Promise<void> {

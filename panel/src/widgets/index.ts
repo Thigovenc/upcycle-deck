@@ -3,6 +3,7 @@ import { breaksWidget } from "./breaks";
 import { buttonWidget } from "./button";
 import { cpuWidget } from "./cpu";
 import { disksWidget } from "./disks";
+import { mediaWidget } from "./media";
 import { memoryWidget } from "./memory";
 import { networkWidget } from "./network";
 import { pomodoroWidget } from "./pomodoro";
@@ -16,6 +17,7 @@ export function registerBuiltInWidgets(): void {
   registerWidget(disksWidget);
   registerWidget(networkWidget);
   registerWidget(processesWidget);
+  registerWidget(mediaWidget);
   registerWidget(buttonWidget);
   registerWidget(pomodoroWidget);
   registerWidget(waterWidget);

@@ -135,6 +135,10 @@ body {
   --accent: var(--color-network);
 }
 
+.card[data-accent="media"] {
+  --accent: var(--color-media);
+}
+
 .card[data-accent="pomodoro"] {
   --accent: var(--color-focus);
 }

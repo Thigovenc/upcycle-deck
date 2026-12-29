@@ -68,7 +68,7 @@ impl AgentConfig {
     }
 
     /// The configuration written on first start: a CPU widget and four buttons, and pages with
-    /// system readings, the programs that use the most, the Pomodoro, and water and breaks.
+    /// system readings, the programs that use the most, what is playing, the Pomodoro, and water and breaks.
     pub fn default_for_this_os() -> Self {
         let actions = default_actions();
         let mut widgets = vec![WidgetPlacement {
@@ -140,6 +140,17 @@ impl AgentConfig {
                         name: "Processes".into(),
                         widgets: vec![WidgetPlacement {
                             widget: "processes".into(),
+                            x: 0,
+                            y: 0,
+                            w: 4,
+                            h: 2,
+                            options: json!({}),
+                        }],
+                    },
+                    Page {
+                        name: "Media".into(),
+                        widgets: vec![WidgetPlacement {
+                            widget: "media".into(),
                             x: 0,
                             y: 0,
                             w: 4,

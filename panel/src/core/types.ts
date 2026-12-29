@@ -118,6 +118,22 @@ export interface BreaksState {
   finished: boolean;
 }
 
+/** Sent on subscribing and whenever something in it changes. */
+export interface MediaState {
+  type: "media";
+  /** `null` when no player is open. `cover` changes with the picture. */
+  track: {
+    title: string;
+    artist: string;
+    playing: boolean;
+    can_next: boolean;
+    can_previous: boolean;
+    cover: string | null;
+  } | null;
+  /** `null` when there is nothing to play sound on. `level` goes from 0 to 100. */
+  volume: { level: number; muted: boolean } | null;
+}
+
 /** Every message the agent can push over the stream. */
 export type StreamEvent =
   | CpuStats
@@ -129,4 +145,5 @@ export type StreamEvent =
   | LayoutChange
   | PomodoroState
   | WaterState
-  | BreaksState;
+  | BreaksState
+  | MediaState;

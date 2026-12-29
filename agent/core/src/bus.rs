@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 use serde::Serialize;
 use tokio::sync::broadcast;
 
+use crate::domain::media::MediaState;
 use crate::domain::pomodoro::PomodoroView;
 use crate::domain::processes::TopPrograms;
 use crate::domain::stats::{CpuSnapshot, DisksSnapshot, MemorySnapshot, NetworkSnapshot};
@@ -23,6 +24,8 @@ pub enum Event {
     Network(NetworkSnapshot),
     #[serde(rename = "stats.processes")]
     Processes(TopPrograms),
+    #[serde(rename = "media")]
+    Media(MediaState),
     #[serde(rename = "theme")]
     Theme { id: String },
     /// The pages or the buttons changed; panels ask for them again.
@@ -54,6 +57,7 @@ impl Event {
             Event::Disks(_) => "stats.disks",
             Event::Network(_) => "stats.network",
             Event::Processes(_) => "stats.processes",
+            Event::Media(_) => "media",
             Event::Theme { .. } => "theme",
             Event::Layout { .. } => "layout",
             Event::Pomodoro { .. } => "pomodoro",

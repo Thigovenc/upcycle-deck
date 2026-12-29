@@ -5,6 +5,7 @@ use thiserror::Error;
 use crate::domain::action::Action;
 use crate::domain::config::AgentConfig;
 use crate::domain::device::PairedDevice;
+use crate::domain::media::{MediaCommand, MediaState};
 use crate::domain::processes::Process;
 use crate::domain::wellness::WaterDay;
 
@@ -21,6 +22,18 @@ pub trait ProcessControl: Send {
     fn end(&mut self, pid: u32);
     fn total_memory(&self) -> u64;
     fn own_pid(&self) -> u32;
+}
+
+/// The player and the volume of this computer.
+pub trait MediaControl: Send {
+    /// Without the cover, which is asked for apart. Parts that can't be read are left empty.
+    fn read(&mut self) -> MediaState;
+    /// The file of the picture of what is playing.
+    fn cover(&mut self) -> Option<Vec<u8>>;
+    fn command(&mut self, command: MediaCommand) -> anyhow::Result<()>;
+    /// From 0 to 100.
+    fn set_volume(&mut self, level: u8) -> anyhow::Result<()>;
+    fn set_muted(&mut self, muted: bool) -> anyhow::Result<()>;
 }
 
 /// Carries out an action on this computer.

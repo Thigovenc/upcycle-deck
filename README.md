@@ -97,8 +97,9 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
   - [x] Focus: Pomodoro
   - [x] Wellness: water and breaks
   - [x] System: processor, memory, disks, network and top processes
-  - [ ] System: graphics card, temperatures, ping and volume
-  - [ ] Media, AI, today and deck
+  - [ ] System: graphics card, temperatures and ping
+  - [x] Media: what is playing, its controls and the volume
+  - [ ] AI, today and deck
 - [ ] **Phase 5 · Release:** Terminal, Minimal and E-ink themes, theme guide, templates, installers and APK in GitHub Releases
 
 After the MVP: iOS, macOS, a theme editor, weather and integrations (OBS, Discord, Home Assistant).
