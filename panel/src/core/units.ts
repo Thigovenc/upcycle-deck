@@ -10,3 +10,8 @@ export function size(bytes: number): [value: string, unit: string] {
   }
   return [unit === 0 || value >= 100 ? value.toFixed(0) : value.toFixed(1), UNITS[unit]];
 }
+
+/** Nothing when the PC doesn't know the temperature. */
+export function degrees(celsius: number | null | undefined): string | undefined {
+  return celsius == null ? undefined : `${celsius.toFixed(0)} °C`;
+}

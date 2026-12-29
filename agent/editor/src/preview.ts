@@ -70,12 +70,17 @@ const sampleConnection = (pomodoro: Pomodoro, wellness: Wellness, { can_end }: P
       const programs = [program("game", 34, 4.2), program("browser", 6.1, 2.7), program("music", 1.2, 0.6)];
       handler({ type: topic, programs: [...programs, program("system", 0.8, 0.5, false), program("chat", 0.4, 0.4)] });
     }
-    if (topic !== "stats.cpu" && topic !== "stats.memory" && topic !== "stats.network") return () => {};
+    if (!["stats.cpu", "stats.gpu", "stats.memory", "stats.network", "stats.ping"].includes(topic)) return () => {};
     let tick = 0;
     const next = () => {
       tick += 1;
       const usage = 38 + 18 * Math.sin(tick / 6) + 9 * Math.sin(tick / 2.3);
       if (topic === "stats.cpu") handler({ type: topic, name: "Sample data", usage, cores: Array<number>(8).fill(usage) });
+      if (topic === "stats.gpu") {
+        const memory = { memory_used: 3.2 * GB, memory_total: 8 * GB };
+        handler({ type: topic, gpu: { name: "Sample data", usage, ...memory, temperature: 48 + usage / 8 } });
+      }
+      if (topic === "stats.ping") handler({ type: topic, server: "1.1.1.1", ms: Math.round(12 + usage / 8) });
       if (topic === "stats.memory") handler({ type: topic, used: (12 + usage / 20) * GB, total: 32 * GB });
       if (topic === "stats.network") handler({ type: topic, down: usage * 0.0002 * GB, up: usage * 0.00001 * GB });
     };

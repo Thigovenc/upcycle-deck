@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
@@ -9,6 +9,17 @@ pub struct CpuSnapshot {
     pub name: String,
     pub usage: f32,
     pub cores: Vec<f32>,
+    /// In degrees Celsius. Windows only tells it to administrators, so there it is not known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub temperature: Option<f32>,
+}
+
+/// The sensor of the whole processor among all the ones of a computer, by the names Linux gives them.
+pub fn processor_sensor(label: &str) -> bool {
+    let label = label.to_lowercase();
+    ["package id 0", "tctl", "cpu_thermal", "cpu-thermal"]
+        .iter()
+        .any(|name| label.contains(name))
 }
 
 impl CpuSnapshot {
@@ -65,6 +76,44 @@ impl DisksSnapshot {
         });
         Self { disks }
     }
+}
+
+/// `None` on a computer whose graphics card can't be read.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct GpuSnapshot {
+    pub gpu: Option<Gpu>,
+}
+
+/// A graphics card, with its memory in bytes.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Gpu {
+    pub name: String,
+    /// In percent, from 0 to 100.
+    pub usage: f32,
+    pub memory_used: u64,
+    pub memory_total: u64,
+    /// In degrees Celsius.
+    pub temperature: Option<f32>,
+}
+
+/// How busy a card is, from the share each program takes of each of its engines (3D, video, copies).
+/// As in the Task Manager, the busiest engine tells it. The names are the ones of Windows' counters:
+/// `pid_4242_luid_0x0_0x125c1_phys_0_eng_3_engtype_3d`.
+pub fn busiest_engine(shares: &[(String, f64)]) -> f32 {
+    let mut engines: HashMap<&str, f64> = HashMap::new();
+    for (name, share) in shares {
+        let engine = name.find("_phys_").map_or(name.as_str(), |at| &name[at..]);
+        *engines.entry(engine).or_default() += share;
+    }
+    tidy_percent(engines.into_values().fold(0.0, f64::max) as f32)
+}
+
+/// How long a server on the internet took to answer.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct PingSnapshot {
+    pub server: String,
+    /// In milliseconds, or `None` without an answer.
+    pub ms: Option<u32>,
 }
 
 /// Network traffic, in bytes per second.
@@ -130,11 +179,31 @@ mod tests {
     }
 
     #[test]
+    fn the_busiest_engine_tells_the_usage() {
+        let share = |pid: u32, engine: &str, value: f64| (format!("pid_{pid}_luid_0x0_0x1_phys_0_{engine}"), value);
+        let shares = [
+            share(1, "eng_0_engtype_3d", 20.0),
+            share(2, "eng_0_engtype_3d", 15.04),
+            share(1, "eng_4_engtype_videodecode", 30.0),
+        ];
+        assert_eq!(busiest_engine(&shares), 35.0);
+        assert_eq!(busiest_engine(&[share(1, "eng_0_engtype_3d", 130.0)]), 100.0);
+        assert_eq!(busiest_engine(&[]), 0.0);
+    }
+
+    #[test]
+    fn finds_the_sensor_of_the_processor() {
+        assert!(processor_sensor("coretemp Package id 0") && processor_sensor("k10temp Tctl"));
+        assert!(!processor_sensor("coretemp Core 0") && !processor_sensor("nvme Composite"));
+    }
+
+    #[test]
     fn normalizes_values() {
         let s = CpuSnapshot {
             name: "CPU".into(),
             usage: 41.2678,
             cores: vec![-3.0, 104.0, 12.34],
+            temperature: None,
         }
         .normalized();
         assert_eq!(s.usage, 41.3);

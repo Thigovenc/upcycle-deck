@@ -1,5 +1,6 @@
 import { createReading } from "../../core/reading";
 import type { WidgetDefinition } from "../../core/registry";
+import { degrees } from "../../core/units";
 
 export const cpuWidget: WidgetDefinition = {
   id: "cpu",
@@ -13,7 +14,7 @@ export const cpuWidget: WidgetDefinition = {
     const off = ctx.connection.on("stats.cpu", (event) => {
       if (event.type !== "stats.cpu") return;
       const cores = event.cores.length;
-      reading.show(event.usage.toFixed(0), "%", event.name, cores > 0 ? `${cores} cores` : undefined);
+      reading.show(event.usage.toFixed(0), "%", event.name, degrees(event.temperature) ?? (cores > 0 ? `${cores} cores` : undefined));
       reading.push(event.usage, 100);
     });
     return {

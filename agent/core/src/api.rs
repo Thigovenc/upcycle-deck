@@ -697,6 +697,7 @@ mod tests {
             name: "Test CPU".into(),
             usage: 42.0,
             cores: vec![],
+            temperature: None,
         }));
 
         let msg = tokio::time::timeout(Duration::from_secs(2), ws.next())
@@ -714,6 +715,7 @@ mod tests {
             name: "Test CPU".into(),
             usage: 43.0,
             cores: vec![],
+            temperature: None,
         }));
         let next = tokio::time::timeout(Duration::from_secs(2), ws.next()).await.unwrap();
         assert!(!matches!(next, Some(Ok(tungstenite::Message::Text(_)))));

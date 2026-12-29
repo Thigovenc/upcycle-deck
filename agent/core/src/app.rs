@@ -11,19 +11,21 @@ use axum_server::tls_rustls::RustlsConfig;
 use clap::Parser;
 
 use crate::adapters::adb::{self, PHONE_PORT};
+use crate::adapters::gpu::SystemGpu;
 use crate::adapters::json_config::JsonConfigRepository;
 use crate::adapters::json_devices::JsonDeviceRepository;
 use crate::adapters::json_tasks::JsonTaskRepository;
 use crate::adapters::json_water::JsonWaterRepository;
 use crate::adapters::mdns::Announcement;
 use crate::adapters::media::SystemMedia;
+use crate::adapters::ping::SystemPing;
 use crate::adapters::sysinfo_processes::SysinfoProcesses;
 use crate::adapters::sysinfo_stats::{SysinfoCpu, SysinfoDisks, SysinfoMemory, SysinfoNetwork};
 use crate::adapters::system_runner::SystemActionRunner;
 use crate::adapters::tls_identity::TlsIdentity;
 use crate::api::{self, AppState};
 use crate::application::actions::ActionService;
-use crate::application::collector::run_collector;
+use crate::application::collector::{run_collector, run_widget_collector};
 use crate::application::config::ConfigService;
 use crate::application::invitation::Inviter;
 use crate::application::media::MediaService;
@@ -95,6 +97,23 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
     ));
     // Disks fill slowly, but a panel that has just opened should not wait long for them.
     tokio::spawn(run_collector(SysinfoDisks, Event::Disks, bus.clone(), 3 * second));
+
+    tokio::spawn(run_widget_collector(
+        SystemGpu::default(),
+        "gpu",
+        Event::Gpu,
+        configs.clone(),
+        bus.clone(),
+        second,
+    ));
+    tokio::spawn(run_widget_collector(
+        SystemPing,
+        "ping",
+        Event::Ping,
+        configs.clone(),
+        bus.clone(),
+        second,
+    ));
 
     let processes = Arc::new(ProcessService::new(
         Box::new(SysinfoProcesses::new()?),

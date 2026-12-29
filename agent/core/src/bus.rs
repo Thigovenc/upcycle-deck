@@ -8,7 +8,7 @@ use tokio::sync::broadcast;
 use crate::domain::media::MediaState;
 use crate::domain::pomodoro::PomodoroView;
 use crate::domain::processes::TopPrograms;
-use crate::domain::stats::{CpuSnapshot, DisksSnapshot, MemorySnapshot, NetworkSnapshot};
+use crate::domain::stats::{CpuSnapshot, DisksSnapshot, GpuSnapshot, MemorySnapshot, NetworkSnapshot, PingSnapshot};
 use crate::domain::tasks::Task;
 use crate::domain::wellness::{BreakView, Period};
 
@@ -23,6 +23,10 @@ pub enum Event {
     Disks(DisksSnapshot),
     #[serde(rename = "stats.network")]
     Network(NetworkSnapshot),
+    #[serde(rename = "stats.gpu")]
+    Gpu(GpuSnapshot),
+    #[serde(rename = "stats.ping")]
+    Ping(PingSnapshot),
     #[serde(rename = "stats.processes")]
     Processes(TopPrograms),
     #[serde(rename = "media")]
@@ -59,6 +63,8 @@ impl Event {
             Event::Memory(_) => "stats.memory",
             Event::Disks(_) => "stats.disks",
             Event::Network(_) => "stats.network",
+            Event::Gpu(_) => "stats.gpu",
+            Event::Ping(_) => "stats.ping",
             Event::Processes(_) => "stats.processes",
             Event::Media(_) => "media",
             Event::Tasks { .. } => "tasks",
@@ -106,6 +112,7 @@ mod tests {
             name: "CPU".into(),
             usage: 12.5,
             cores: vec![10.0],
+            temperature: None,
         });
         let v: serde_json::Value = serde_json::to_value(&e).unwrap();
         assert_eq!(v["type"], "stats.cpu");
@@ -123,6 +130,7 @@ mod tests {
             name: "CPU".into(),
             usage: 1.0,
             cores: vec![],
+            temperature: None,
         }));
         assert_eq!(rx.recv().await.unwrap().topic(), "stats.cpu");
     }

@@ -97,7 +97,8 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
   - [x] Focus: Pomodoro
   - [x] Wellness: water and breaks
   - [x] System: processor, memory, disks, network and top processes
-  - [ ] System: graphics card, temperatures and ping
+  - [x] System: graphics card with its temperature, and ping
+  - [ ] System: temperature of the processor on Windows, which needs administrator rights
   - [x] Media: what is playing, its controls and the volume
   - [x] Today: to-do list and calendar
   - [ ] Today: events from an online calendar
