@@ -15,7 +15,7 @@ Turn that Android sitting in a drawer into a desk panel and a shortcut deck for 
 
 > ✅ **It works.** Version 0.1.1 runs on Windows with a real Android phone, over Wi‑Fi or a USB cable. The connection is encrypted and only devices you paired can use it. It wasn't tried on Linux yet.
 >
-> **Want to use it?** Follow the [tutorial](#tutorial). The download isn't published yet, so for now you build it yourself.
+> **Want to use it?** [Download it](https://github.com/Thigovenc/upcycle-deck/releases/latest) and follow the [tutorial](#tutorial).
 
 ## See it
 
@@ -71,26 +71,11 @@ Choose one in the editor and the whole panel changes at once.
 
 ## Tutorial
 
-You need a Windows PC and a phone or tablet with Android 7 or newer, on the same Wi‑Fi. To build it: [Git](https://git-scm.com), [Rust](https://rustup.rs) (accept the Visual Studio tools it asks for), [Node 22](https://nodejs.org) with pnpm 10 (`npm install -g pnpm@10`) and [Android Studio](https://developer.android.com/studio).
+You need a Windows PC and a phone or tablet with Android 7 or newer, on the same Wi‑Fi.
 
-### 1. Build it
+### 1. Download it
 
-In PowerShell:
-
-```powershell
-git clone https://github.com/Thigovenc/upcycle-deck.git
-cd upcycle-deck
-pnpm --dir panel install
-pnpm --dir panel build
-pnpm --dir agent/editor install
-pnpm --dir agent/editor build
-cd agent/desktop
-npx @tauri-apps/cli@2 build
-```
-
-The installer is in `agent/desktop/target/release/bundle/nsis`. The first build takes several minutes.
-
-For the phone, open the `android` folder in Android Studio and choose **Build**, then the option that builds an APK. It is in `android/app/build/outputs/apk/debug/app-debug.apk`.
+From the [latest version](https://github.com/Thigovenc/upcycle-deck/releases/latest), download the installer (`.exe`) on the PC and the app (`.apk`) on the phone.
 
 ### 2. Install it on the PC
 
@@ -100,7 +85,7 @@ For the phone, open the `android` folder in Android Studio and choose **Build**,
 
 ### 3. Connect the phone
 
-1. Copy the APK to the phone, tap it and allow the installation.
+1. On the phone, tap the downloaded APK and allow the installation.
 2. On the PC, click **Phones** and then **Pair a phone**. A QR code appears.
 3. On the phone, open **Upcycle Deck**, tap **Scan the QR code** and point the camera at it.
 
@@ -115,7 +100,7 @@ The panel opens full screen, and next time it connects by itself.
 - **Change the theme** at the top, and click **Save**. The phone changes right away.
 - **Close the window** whenever you like: it keeps running next to the clock. To stop it, right-click its icon and choose **Quit**.
 
-The [user guide](docs/USER-GUIDE.md) has the rest: every widget, connecting a calendar, the USB cable and what to do when something goes wrong. To run it without installing, see [Getting started](docs/GETTING-STARTED.md).
+The [user guide](docs/USER-GUIDE.md) has the rest: every widget, connecting a calendar, the USB cable and what to do when something goes wrong. To build it yourself, see [Getting started](docs/GETTING-STARTED.md).
 
 ## How it works
 
@@ -172,12 +157,12 @@ tools/      Helper scripts (signing the APK, and the pictures of this page)
   - [x] Today: events from an online calendar
   - [x] Deck: keyboard shortcuts
   - [x] AI: open Claude Code sessions
-- [ ] **Phase 5 · Release:** only the download is missing
+- [x] **Phase 5 · Release**
   - [x] Terminal, Minimal and E-ink themes, and the theme guide
   - [x] Page templates
   - [x] Windows installer and APK, tried on a real phone
   - [x] User guide
-  - [ ] First version in GitHub Releases
+  - [x] First version in GitHub Releases
 
 Later: AI quota usage and Codex, the processor's temperature on Windows (it needs administrator rights), a page with the clock and the phone's battery, iOS, macOS, a theme editor, weather and integrations (OBS, Discord, Home Assistant).
 

@@ -2,7 +2,7 @@
 
 How to install Upcycle Deck, connect your phone and build your panel. Nothing here needs programming.
 
-> There is nothing to download yet: the first version isn't published. Until then, [Getting started](GETTING-STARTED.md) shows how to build the installer and the app yourself.
+> Download the installer and the app from the [latest version](https://github.com/Thigovenc/upcycle-deck/releases/latest).
 
 - [Install it on the PC](#1-install-it-on-the-pc)
 - [Install the app on the phone](#2-install-the-app-on-the-phone)
@@ -25,7 +25,7 @@ The window opens with a QR code for your phone.
 
 ## 2. Install the app on the phone
 
-1. Copy the `.apk` file to the phone, for example over the USB cable, and tap it in the phone's file manager.
+1. Download the `.apk` file on the phone, or copy it there over the USB cable, and tap it.
 2. Android asks for permission to install apps from there. Allow it; you can take it back afterwards.
 3. On an old phone, update **Android System WebView** in the Play Store too. The panel is drawn by it.
 
