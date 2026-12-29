@@ -1,0 +1,9 @@
+/* The title is text on a dark bar, as in a terminal's window. */
+:root[data-theme="terminal"] .card__bar {
+  color: var(--accent);
+  background: var(--color-surface-alt);
+}
+
+:root[data-theme="terminal"] .card__title::before {
+  content: "> ";
+}

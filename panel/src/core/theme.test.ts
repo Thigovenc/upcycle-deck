@@ -35,12 +35,22 @@ describe.each(ids)("theme %s", (id) => {
     expect(applyTheme(id).id).toBe(id);
   });
 
+  it("keeps icons visible on every color behind them", () => {
+    const behind = [...theme.keys()].filter((name) => name.startsWith("--color-deck-"));
+    for (const color of [...behind, "--color-focus", "--color-media", "--color-wellness", "--color-good", "--color-critical"]) {
+      expect(contrast(theme.get("--color-icon")!, theme.get(color)!), color).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it("keeps text readable", () => {
+    // Without a title bar, the name of a widget is written in its accent.
+    const accents = ["cpu", "gpu", "memory", "disks", "network", "media", "ai", "focus", "calendar", "wellness"].map((name) => `--color-${name}`);
     for (const [text, background] of [
       ["--color-text", "--color-bg"],
       ["--color-text", "--color-surface"],
       ["--color-text-muted", "--color-surface"],
       ["--color-icon", "--color-warning"],
+      ...(applyTheme(id).card.titleBar ? [] : accents.map((accent) => [accent, "--color-surface"])),
     ]) {
       expect(contrast(theme.get(text)!, theme.get(background)!), `${text} on ${background}`).toBeGreaterThanOrEqual(4.5);
     }

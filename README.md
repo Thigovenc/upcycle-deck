@@ -105,7 +105,10 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
   - [x] Deck: keyboard shortcuts
   - [x] AI: open Claude Code sessions
   - [ ] AI: quota usage and reset times, and Codex
-- [ ] **Phase 5 · Release:** Terminal, Minimal and E-ink themes, theme guide, templates, installers and APK in GitHub Releases
+- [ ] **Phase 5 · Release** (in progress)
+  - [x] Terminal, Minimal and E-ink themes, and the theme guide
+  - [ ] Page templates
+  - [ ] Installers and APK in GitHub Releases
 
 After the MVP: iOS, macOS, a theme editor, weather and integrations (OBS, Discord, Home Assistant).
 

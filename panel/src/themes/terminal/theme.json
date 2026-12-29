@@ -1,0 +1,9 @@
+{
+  "id": "terminal",
+  "name": "Terminal",
+  "author": "Thigovenc",
+  "colorScheme": "dark",
+  "card": { "titleBar": true, "windowControls": false },
+  "motion": "full",
+  "fonts": ["Space Mono"]
+}

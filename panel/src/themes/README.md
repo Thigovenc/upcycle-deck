@@ -6,9 +6,9 @@ Upcycle Deck ships with five themes. Each theme is a folder in this directory, a
 | --- | --- | --- |
 | **Retro** (default) | Cream windows with colored title bars, thick outlines, hard shadows | The project's identity |
 | **Modern** | Dark, rounded cards, vivid accents, soft glow on charts | A sleek desk setup |
-| **Terminal** | Green on black, monospace everywhere, optional CRT scanlines | Developers and nostalgia |
+| **Terminal** | Green on black, monospace everywhere, thin outlines | Developers and nostalgia |
 | **Minimal** | Light and clean, almost no borders, big numbers | Reading at a glance |
-| **E-ink** | Black and white, high contrast, no animations, slow refresh | Very old phones, worn screens, low power |
+| **E-ink** | Black and white, high contrast, no animations, charts redraw every 10 seconds | Very old phones, worn screens, low power |
 
 ## How a theme works
 
@@ -20,8 +20,6 @@ themes/
     theme.json    Name, author, card frame options, motion level, fonts
     tokens.css    Values for every token listed below
     chrome.css    Optional: extra styling for the card frame and effects
-    fonts/        Optional: font files the theme needs (with their licenses)
-    preview.png   Screenshot of the System page, shown in the editor's theme picker
 ```
 
 ### theme.json
@@ -39,8 +37,9 @@ themes/
 ```
 
 - `colorScheme`: `light` or `dark`.
-- `card.titleBar`: show the widget name in a title bar (Retro, Terminal) or as a small label inside the card (Modern, Minimal).
+- `card.titleBar`: show the widget name in a title bar (Retro, Terminal, E-ink) or as a small label inside the card (Modern, Minimal).
 - `card.windowControls`: draw the decorative minimize, maximize and close buttons.
+- `fonts`: only for reference. The panel has Archivo Black, Space Mono and Inter; another font goes in `src/fonts.ts`.
 - `motion`: `full`, `reduced` (no transitions, charts still move) or `none` (E-ink: no animations, charts redraw at most every 10 s).
 
 ### Tokens
@@ -84,10 +83,9 @@ Example (Retro):
 2. Edit `theme.json` and give every token a value in `tokens.css`.
 3. Check all pages in the editor's live preview, in **landscape and portrait**.
 4. Make sure text contrast is at least 4.5:1 against its background.
-5. Import its `tokens.css` in `main.ts`, add its `theme.json` to `core/theme.ts` and its id to `THEMES` in the agent (`agent/core/src/domain/config.rs`).
-6. Add a `preview.png` of the System page.
-7. Open a pull request.
+5. Import its `tokens.css`, and `chrome.css` if it has one, in `styles.ts`, add its `theme.json` to `core/theme.ts` and its id to `THEMES` in the agent (`agent/core/src/domain/config.rs`).
+6. Open a pull request, with a screenshot of a page.
 
 The panel's tests check that every token is set, that text is readable and that no widget uses a hard-coded color, so a theme can't break a widget and a widget can't break a theme.
 
-Status: **Retro** (`retro/tokens.css`, the reference for every token) and **Modern** are in. Choose one in the visual editor, or type `theme modern` in the agent's window. The other three themes arrive in Phase 5.
+`retro/tokens.css` is the reference for every token. Choose a theme in the visual editor, or type `theme modern` in the agent's window; the ids are `retro`, `modern`, `terminal`, `minimal` and `eink`.

@@ -1,0 +1,64 @@
+/* E-ink: black and white, for very old, worn or low-power screens. Nothing depends on color. */
+:root[data-theme="eink"] {
+  /* base colors */
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-alt: #d6d6d6;
+  --color-border: #000000;
+  --color-text: #000000;
+  --color-text-muted: #3d3d3d;
+
+  /* status */
+  --color-good: #000000;
+  --color-warning: #000000;
+  --color-critical: #000000;
+
+  /* data accents */
+  --color-cpu: #000000;
+  --color-gpu: #000000;
+  --color-memory: #000000;
+  --color-disks: #000000;
+  --color-network: #000000;
+  --color-media: #000000;
+  --color-ai: #000000;
+  --color-focus: #000000;
+  --color-calendar: #000000;
+  --color-wellness: #000000;
+
+  /* deck tiles */
+  --color-deck-1: #000000;
+  --color-deck-2: #000000;
+  --color-deck-3: #000000;
+  --color-deck-4: #000000;
+  --color-deck-5: #000000;
+  --color-deck-6: #000000;
+  --color-icon: #ffffff;
+
+  /* type */
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-data: "Inter", system-ui, sans-serif;
+
+  /* shape */
+  --radius-card: 4px;
+  --border-width: 2px;
+  --shadow-card: none;
+  --shadow-small: none;
+  --shadow-pressed: none;
+  --press-transform: none;
+  --titlebar-height: 28px;
+  --gap: 12px;
+
+  /* charts */
+  --chart-line-width: 2.5;
+  --chart-fill-opacity: 0.15;
+  --chart-grid: rgba(0, 0, 0, 0.45);
+  --chart-glow: 0;
+
+  /* motion */
+  --motion-duration: 0ms;
+}
+
+:root[data-theme="eink"] .card {
+  --chart-stroke: var(--color-text);
+}

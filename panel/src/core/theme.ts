@@ -1,5 +1,8 @@
+import eink from "../themes/eink/theme.json";
+import minimal from "../themes/minimal/theme.json";
 import modern from "../themes/modern/theme.json";
 import retro from "../themes/retro/theme.json";
+import terminal from "../themes/terminal/theme.json";
 
 /** What a theme decides about the card frame. Read from each theme's theme.json. */
 export interface ThemeInfo {
@@ -10,7 +13,7 @@ export interface ThemeInfo {
   motion: "full" | "reduced" | "none";
 }
 
-const themes = new Map([retro, modern].map((theme) => [theme.id, theme as ThemeInfo]));
+const themes = new Map([retro, modern, terminal, minimal, eink].map((theme) => [theme.id, theme as ThemeInfo]));
 const STORAGE_KEY = "upcycle.theme";
 
 export function applyTheme(id: string): ThemeInfo {

@@ -1,0 +1,12 @@
+/* White on black, as the accents are black here. */
+:root[data-theme="eink"] .card__bar {
+  color: var(--color-surface);
+}
+
+/* Without color or movement, a pressed button turns black. */
+:root[data-theme="eink"] .push:active,
+:root[data-theme="eink"] .deck-button:active,
+:root[data-theme="eink"] .deck-button.is-busy {
+  color: var(--color-surface);
+  background: var(--color-text);
+}

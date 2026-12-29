@@ -2,6 +2,7 @@ import { drawAreaChart } from "./chart";
 import { History } from "./history";
 
 const CAPACITY = 120; // two minutes at one reading per second
+const STILL_REDRAW_MS = 10_000; // for themes without motion, as an e-ink screen flashes on every change
 
 /** A large number with a chart of the last two minutes, as the system widgets show it. */
 export interface Reading {
@@ -29,9 +30,11 @@ export function createReading(body: HTMLElement): Reading {
   const canvas = body.querySelector("canvas")!;
   const history = new History(CAPACITY);
   let scale = 100;
+  let drawn = { at: -Infinity, theme: "" };
 
   const peak = () => Math.max(0, ...history.toArray());
   const redraw = () => {
+    drawn = { at: performance.now(), theme: document.documentElement.dataset.theme ?? "" };
     const top = Math.max(scale, peak());
     drawAreaChart(canvas, history.toArray().map((v) => (v / top) * 100), CAPACITY);
   };
@@ -49,7 +52,8 @@ export function createReading(body: HTMLElement): Reading {
     push(newValue, top) {
       history.push(newValue);
       scale = top;
-      redraw();
+      const { motion, theme } = document.documentElement.dataset;
+      if (motion !== "none" || theme !== drawn.theme || performance.now() - drawn.at >= STILL_REDRAW_MS) redraw();
     },
     peak,
     destroy: () => resize.disconnect(),

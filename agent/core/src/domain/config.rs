@@ -27,7 +27,7 @@ pub struct AgentConfig {
 }
 
 /// The themes the panel has, one folder each in `panel/src/themes`.
-pub const THEMES: [&str; 2] = ["retro", "modern"];
+pub const THEMES: [&str; 5] = ["retro", "modern", "terminal", "minimal", "eink"];
 
 fn default_theme() -> String {
     THEMES[0].into()

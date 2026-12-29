@@ -1,0 +1,5 @@
+/* The surface alone separates a card from the page. */
+:root[data-theme="minimal"] .card,
+:root[data-theme="minimal"] .deck-button {
+  border-color: transparent;
+}

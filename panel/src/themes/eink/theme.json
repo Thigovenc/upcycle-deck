@@ -1,0 +1,9 @@
+{
+  "id": "eink",
+  "name": "E-ink",
+  "author": "Thigovenc",
+  "colorScheme": "light",
+  "card": { "titleBar": true, "windowControls": false },
+  "motion": "none",
+  "fonts": ["Inter"]
+}

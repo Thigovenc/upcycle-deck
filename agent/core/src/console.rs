@@ -128,9 +128,15 @@ mod tests {
     #[test]
     fn lists_and_changes_the_theme() {
         let console = console();
-        assert_eq!(console.answer("theme").unwrap(), "  * retro\n    modern");
+        assert_eq!(
+            console.answer("theme").unwrap(),
+            "  * retro\n    modern\n    terminal\n    minimal\n    eink"
+        );
         assert!(console.answer("theme modern").unwrap().contains("modern"));
-        assert_eq!(console.answer("theme").unwrap(), "    retro\n  * modern");
+        assert_eq!(
+            console.answer("theme").unwrap(),
+            "    retro\n  * modern\n    terminal\n    minimal\n    eink"
+        );
         assert!(console.answer("theme neon").is_err());
     }
 
