@@ -13,9 +13,9 @@ Turn that Android sitting in a drawer into a desk panel and a shortcut deck for 
 
 ---
 
-> 🚧 **Early preview.** Phases 1 and 2 are done: a live CPU widget and deck buttons from your PC to your phone, over Wi‑Fi or a USB cable. The connection is encrypted and only devices you paired by QR code can use it. Phase 3 is under way.
+> 🚧 **Early preview.** The panel, the visual editor, the widgets and the five themes below already work, over Wi‑Fi or a USB cable. The connection is encrypted and only devices you paired can use it. So far it was tried on Windows and on the Android emulator; tests on real phones and on Linux come next.
 >
-> **Want to try it?** There is no installer yet: [Getting started](docs/GETTING-STARTED.md) shows how to build it, start it and pair your phone.
+> **Want to try it?** There is nothing to download yet: [Getting started](docs/GETTING-STARTED.md) shows how to build it, start it and pair your phone.
 
 ## Why "upcycle"?
 
@@ -33,20 +33,19 @@ Less e-waste, more use out of what you already own.
 
 | Page | What it shows |
 | --- | --- |
-| 🖥️ **System** | CPU, GPU, temperatures, RAM, VRAM, disks, network, ping, top processes and volume |
-| 🎵 **Media** | What's playing (Spotify, YouTube Music or any player), with cover art and controls |
+| 🖥️ **System** | Processor, graphics card with its memory and temperature, RAM, disks, network, ping and the programs that use the most |
+| 🎵 **Media** | What's playing (Spotify, YouTube Music or any player), with cover art, controls and the PC's volume |
 | 🤖 **AI** | Your open Claude Code sessions and which ones need you; later, quota usage and reset times |
 | ⏱️ **Focus** | The Pomodoro timer, on a page of its own |
-| 📅 **Today** | To-do list, written on the PC and marked off on the phone, next to the month |
+| 📅 **Today** | To-do list, written on the PC and marked off on the phone, next to a calendar with your events from Google Calendar or any iCal address |
 | 💧 **Wellness** | Your daily water goal, marked off in the morning, afternoon and evening, and reminders to get up from the chair |
-| 🎛️ **Deck** | Buttons that open apps and websites, send keyboard shortcuts and control media |
-| 🕐 **Desk** | Clock, date and the phone's own battery |
+| 🎛️ **Deck** | Buttons that open apps and websites and send keyboard shortcuts |
 
-You build the pages however you like in a **visual editor on your PC**, with a live preview, and swipe between them on the phone. It works in **landscape and portrait**.
+You build the pages however you like in a **visual editor on your PC**, with a live preview, starting from an empty page or from a ready one, and swipe between them on the phone. It works in **landscape and portrait**.
 
 The look is **retro on purpose**: cream windows with colored title bars, thick outlines and hard shadows, like an old desktop OS. An old phone, dressed like an old computer.
 
-And it's **themeable**: widgets only use design tokens, so switching themes changes the whole panel without touching a single widget. The MVP ships five themes: **Retro**, **Modern**, **Terminal**, **Minimal** and **E-ink** (high contrast, no animations, great for very old screens). Want your own? See the [theme guide](panel/src/themes/README.md).
+And it's **themeable**: widgets only use design tokens, so switching themes changes the whole panel without touching a single widget. There are five: **Retro**, **Modern**, **Terminal**, **Minimal** and **E-ink** (high contrast, no animations, great for very old screens). Want your own? See the [theme guide](panel/src/themes/README.md).
 
 ## How it works
 
@@ -63,7 +62,7 @@ flowchart LR
     P -- "button tap" --> A
 ```
 
-1. Install the **agent** on your PC. It lives in the system tray, collects data and runs actions.
+1. Start the **agent** on your PC. It lives in the system tray, collects data and runs actions.
 2. Install the **app** on your old phone and **scan the QR code** shown on the PC. No account, no login.
 3. The phone connects over the **same Wi‑Fi network** or a **USB cable**, always encrypted.
 4. Everything is configured on the PC. The phone only shows the panel and sends taps.
@@ -93,7 +92,7 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
 - [x] **Phase 1 · Proof of concept:** a live CPU widget and buttons that open apps and sites on the PC
 - [x] **Phase 2 · Secure connection:** QR pairing, TLS, automatic network discovery and USB
 - [x] **Phase 3 · Panel and editor:** pages you swipe between, Retro and Modern themes, visual editor with live preview, tray icon and pairing from the window
-- [ ] **Phase 4 · MVP widgets** (in progress)
+- [ ] **Phase 4 · MVP widgets** (two items left)
   - [x] Focus: Pomodoro
   - [x] Wellness: water and breaks
   - [x] System: processor, memory, disks, network and top processes
@@ -108,9 +107,11 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
 - [ ] **Phase 5 · Release** (in progress)
   - [x] Terminal, Minimal and E-ink themes, and the theme guide
   - [x] Page templates
-  - [ ] Installers and APK in GitHub Releases
+  - [ ] Windows installer and APK, tested on a real phone
+  - [ ] User guide
+  - [ ] First version in GitHub Releases
 
-After the MVP: iOS, macOS, a theme editor, weather and integrations (OBS, Discord, Home Assistant).
+After the MVP: a page with the clock and the phone's battery, iOS, macOS, a theme editor, weather and integrations (OBS, Discord, Home Assistant).
 
 ## Inspiration and credits
 
