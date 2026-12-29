@@ -83,7 +83,10 @@ h2 { margin: 0; font-size: 15px; font-weight: 600; }
 .inspector p { margin: 0; color: var(--muted); }
 .pages-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .pages-list button { width: 100%; text-align: left; overflow: hidden; text-overflow: ellipsis; }
-.palette { display: grid; gap: 6px; }
+.palette, .templates { display: grid; gap: 6px; }
+.templates { padding-left: 10px; border-left: 4px solid var(--yellow); }
+.templates button { text-align: left; }
+.templates small { display: block; color: var(--muted); }
 
 .stage { display: flex; flex-direction: column; min-width: 0; padding: 14px 16px; }
 .stage__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

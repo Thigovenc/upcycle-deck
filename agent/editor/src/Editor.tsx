@@ -6,6 +6,7 @@ import { type Config, freeSpot, type Page, problem, type WidgetPlacement } from 
 import { Inspector } from "./Inspector";
 import { Phone } from "./Phone";
 import { type Device, Phones } from "./Phones";
+import { pageFrom, TEMPLATES } from "./templates";
 
 const TOLD_KEY = "upcycle.told-about-tray";
 
@@ -19,6 +20,7 @@ export function Editor() {
   const [selected, setSelected] = useState<number | null>(null);
   const [portrait, setPortrait] = useState(false);
   const [phones, setPhones] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
 
   const dirty = config !== null && JSON.stringify(config) !== saved;
@@ -113,6 +115,7 @@ export function Editor() {
   const open = (index: number) => {
     setPageIndex(index);
     setSelected(null);
+    setChoosing(false);
   };
 
   const addWidget = (id: string) => {
@@ -126,8 +129,8 @@ export function Editor() {
     setSelected(page.widgets.length);
     setPortrait(false);
   };
-  const addPage = () => {
-    setPages([...pages, { name: `Page ${pages.length + 1}`, widgets: [] }]);
+  const addPage = (next: Page) => {
+    setPages([...pages, next]);
     open(pages.length);
   };
   const removePage = () => {
@@ -177,7 +180,23 @@ export function Editor() {
             </li>
           ))}
         </ol>
-        <button onClick={addPage}>Add page</button>
+        <button aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
+          Add page
+        </button>
+        {choosing && (
+          <div className="templates">
+            <button onClick={() => addPage({ name: `Page ${pages.length + 1}`, widgets: [] })}>
+              Empty
+              <small>Choose every widget</small>
+            </button>
+            {TEMPLATES.map((template) => (
+              <button key={template.name} onClick={() => addPage(pageFrom(template, grid, pages))}>
+                {template.name}
+                <small>{template.about}</small>
+              </button>
+            ))}
+          </div>
+        )}
 
         <h2>Add a widget</h2>
         <div className="palette">

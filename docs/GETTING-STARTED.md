@@ -64,6 +64,8 @@ A paired phone uses the cable when it opens with one plugged in, and goes back t
 
 In the editor's window you add, move and resize widgets on a phone that shows the real panel, create pages, and choose what each button does. **Save** (Ctrl+S) shows it on every open panel right away.
 
+**Add page** starts from an empty page or from a ready one: **Shortcuts**, **Study**, **Work**, **Coding**, **Gaming**, **System** or **Wellness**. It is a normal page after that, so change what you like. Its buttons come without a shortcut: click each one to choose what it does.
+
 ### Buttons
 
 Add a **Button**, click **New shortcut** and choose what it does: open a program, open a website or press **Keys**, such as Ctrl+Shift+M to mute yourself in a call.
@@ -121,7 +123,7 @@ The PC reads the calendar every 15 minutes, while a phone is connected and a pag
 
 ### Pomodoro
 
-A new configuration comes with a **Focus** page. If yours is older, click **Add page** and then **Pomodoro**.
+A new configuration comes with a **Focus** page. If yours is older, click **Add page**, **Empty** and then **Pomodoro**.
 
 Tap **Start** on the phone. When a focus session ends, the phone plays a sound and the break starts by itself; the next session waits for your tap. After four sessions comes a long break. Select the widget in the editor to change the minutes.
 
