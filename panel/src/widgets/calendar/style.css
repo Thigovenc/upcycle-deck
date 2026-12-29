@@ -62,3 +62,101 @@
   border: max(1px, calc(var(--border-width) * 0.75)) solid var(--color-border);
   border-radius: calc(var(--radius-card) * 0.6);
 }
+
+.calendar[hidden],
+.calendar__next[hidden] {
+  display: none;
+}
+
+.calendar__days button,
+.calendar__next,
+.calendar__back {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A day with events: a dot at the corner of the number, as rows can be too low to have it below. */
+.calendar__days--numbers button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.calendar__days--numbers button::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 0.65em);
+  left: calc(50% + 0.75em);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.calendar__next,
+.calendar__back {
+  flex: none;
+  min-height: 40px;
+  padding: 0;
+  font-size: clamp(13px, 3.6vmin, 17px);
+  text-align: left;
+  color: var(--color-text);
+}
+
+.calendar__next {
+  margin-top: 4px;
+  border-top: max(1px, calc(var(--border-width) * 0.5)) solid var(--color-surface-alt);
+}
+
+.calendar__next:disabled {
+  color: var(--color-text-muted);
+}
+
+.calendar__back {
+  min-height: 44px;
+  font-weight: 700;
+  font-size: clamp(15px, 4.5vmin, 22px);
+}
+
+.calendar__event {
+  display: flex;
+  gap: 12px;
+}
+
+.calendar__event > :first-child {
+  flex: none;
+  font-weight: 700;
+}
+
+.calendar__event > :last-child {
+  min-width: 0;
+}
+
+.calendar__next .calendar__event > :last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar__events {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.calendar__events .calendar__event {
+  padding: 12px 0;
+  font-size: clamp(14px, 4vmin, 18px);
+  overflow-wrap: anywhere;
+  border-top: max(1px, calc(var(--border-width) * 0.5)) solid var(--color-surface-alt);
+}
+
+.calendar__events .calendar__event > :first-child {
+  min-width: 64px;
+}

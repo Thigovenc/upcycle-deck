@@ -11,8 +11,10 @@ use axum_server::tls_rustls::RustlsConfig;
 use clap::Parser;
 
 use crate::adapters::adb::{self, PHONE_PORT};
+use crate::adapters::calendar::OnlineCalendar;
 use crate::adapters::claude_sessions::ClaudeSessions;
 use crate::adapters::gpu::SystemGpu;
+use crate::adapters::json_calendar::JsonCalendarRepository;
 use crate::adapters::json_config::JsonConfigRepository;
 use crate::adapters::json_devices::JsonDeviceRepository;
 use crate::adapters::json_tasks::JsonTaskRepository;
@@ -26,6 +28,7 @@ use crate::adapters::system_runner::SystemActionRunner;
 use crate::adapters::tls_identity::TlsIdentity;
 use crate::api::{self, AppState};
 use crate::application::actions::ActionService;
+use crate::application::calendar::CalendarService;
 use crate::application::collector::{run_collector, run_widget_collector};
 use crate::application::config::ConfigService;
 use crate::application::invitation::Inviter;
@@ -69,6 +72,7 @@ pub struct Services {
     pub configs: Arc<ConfigService>,
     pub inviter: Arc<Inviter>,
     pub tasks: Arc<TaskService>,
+    pub calendar: Arc<CalendarService>,
 }
 
 /// Starts the agent and serves phones until Ctrl+C. With a `window`, it gets the services as soon as
@@ -142,6 +146,15 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
     let tasks = JsonTaskRepository::new(repo.path().with_file_name("tasks.json"));
     let tasks = Arc::new(TaskService::load(Arc::new(tasks), bus.clone())?);
 
+    let calendar = Arc::new(CalendarService::load(
+        Box::new(OnlineCalendar::default()),
+        Arc::new(JsonCalendarRepository::new(repo.path().with_file_name("calendar.json"))),
+        Box::new(|| chrono::Local::now().date_naive()),
+        configs.clone(),
+        bus.clone(),
+    )?);
+    tokio::spawn(calendar.clone().run());
+
     let pomodoro = Arc::new(PomodoroService::new(configs.clone(), bus.clone()));
     tokio::spawn({
         let pomodoro = pomodoro.clone();
@@ -174,6 +187,7 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
         processes,
         media,
         tasks: tasks.clone(),
+        calendar: calendar.clone(),
     };
     let ip = if args.lan {
         IpAddr::V4(Ipv4Addr::UNSPECIFIED)
@@ -223,6 +237,7 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
             configs,
             inviter,
             tasks,
+            calendar,
         });
     }
 

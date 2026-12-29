@@ -5,6 +5,7 @@ import { renderPages } from "../../../panel/src/core/pages";
 import { applyTheme } from "../../../panel/src/core/theme";
 import type { PublicAction, StreamEvent } from "../../../panel/src/core/types";
 import { registerBuiltInWidgets } from "../../../panel/src/widgets";
+import { dayKey } from "../../../panel/src/widgets/calendar/events";
 import type { Grid, Page, Pomodoro, Processes, Wellness } from "./config";
 
 export interface PreviewRequest {
@@ -68,6 +69,14 @@ const sampleConnection = (pomodoro: Pomodoro, wellness: Wellness, { can_end }: P
         { name: "Update the docs", state: "idle" as const, seconds: 5000 },
       ];
       handler({ type: topic, sessions });
+    }
+    if (topic === "calendar") {
+      const on = (days: number, time: string | null, title: string) => {
+        const date = new Date();
+        date.setDate(date.getDate() + days);
+        return { day: dayKey(date), time, title };
+      };
+      handler({ type: topic, events: [on(1, "14:30", "Dentist"), on(3, null, "Holiday"), on(6, "09:00", "Class")] });
     }
     if (topic === "stats.disks") {
       const disk = (name: string, used: number, total: number) => ({ name, used: used * GB, total: total * GB });

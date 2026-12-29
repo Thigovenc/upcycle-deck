@@ -35,6 +35,7 @@ use tokio::sync::broadcast::error::RecvError;
 use tower_http::services::ServeDir;
 
 use crate::application::actions::{ActionService, RunActionError};
+use crate::application::calendar::CalendarService;
 use crate::application::config::{ConfigService, layout_event, revision, theme_event};
 use crate::application::media::MediaService;
 use crate::application::pairing::{PairError, PairingService};
@@ -59,6 +60,7 @@ pub struct AppState {
     pub processes: Arc<ProcessService>,
     pub media: Arc<MediaService>,
     pub tasks: Arc<TaskService>,
+    pub calendar: Arc<CalendarService>,
 }
 
 /// The app sets the same cookie from the key it keeps.
@@ -341,6 +343,7 @@ async fn forward_events(socket: WebSocket, state: AppState, device: String) {
                             state.wellness.break_event(),
                             state.media.event(),
                             state.tasks.event(),
+                            state.calendar.event(),
                         ];
                         for event in now {
                             if !topics.contains(event.topic()) || before.contains(event.topic()) {
@@ -388,6 +391,7 @@ mod tests {
     use super::*;
     use crate::adapters::tls_identity::TlsIdentity;
     use crate::application::actions::tests::RecordingRunner;
+    use crate::application::calendar::tests::service as calendar_service;
     use crate::application::config::tests::service as config_service;
     use crate::application::media::tests::service as media_service;
     use crate::application::pairing::tests::service as pairing_service;
@@ -412,6 +416,7 @@ mod tests {
                 processes: Arc::new(process_service(bus.clone(), false)),
                 media: Arc::new(media_service(bus.clone())),
                 tasks: Arc::new(task_service(bus.clone())),
+                calendar: Arc::new(calendar_service(Default::default(), bus.clone())),
                 bus,
                 pairing: Arc::new(pairing_service()),
             },

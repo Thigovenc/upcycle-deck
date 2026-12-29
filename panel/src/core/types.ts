@@ -161,6 +161,21 @@ export interface TasksState {
   tasks: Task[];
 }
 
+/** On one day; an event of three days comes three times. `time` is `null` when it takes the whole day. */
+export interface CalendarEvent {
+  /** "2026-12-31" */
+  day: string;
+  /** "14:30" */
+  time: string | null;
+  title: string;
+}
+
+/** In order. `events` is `null` when no calendar is connected. */
+export interface CalendarState {
+  type: "calendar";
+  events: CalendarEvent[] | null;
+}
+
 export interface AiSession {
   name: string;
   state: "waiting" | "busy" | "idle";
@@ -190,4 +205,5 @@ export type StreamEvent =
   | BreaksState
   | MediaState
   | TasksState
-  | AiSessions;
+  | AiSessions
+  | CalendarState;
