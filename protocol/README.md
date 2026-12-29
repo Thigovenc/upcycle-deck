@@ -38,6 +38,10 @@ Over a USB cable the agent is always at `127.0.0.1:8765` on the phone, whatever 
 | `PUT /api/water/{period}` | Marks the water of the `morning`, `afternoon` or `evening` as drunk; `DELETE` takes the mark back. `204`, or `400` for another period. |
 | `POST /api/breaks/restart` | The person got up, so the time sitting counts from the beginning. `204`. |
 | `POST /api/processes/{name}/end` | Ends every process of a program, then `204`. `403` while the person has not allowed it on the PC, or if the PC needs the program; `404` if it is not running; `500` if the system refused. |
+| `POST /api/media/{command}` | `toggle` (play or pause), `next` or `previous`, then `204`; `500` if the player did not do it. |
+| `GET /api/media/cover` | The picture of what is playing, or `404`. |
+| `PUT /api/volume/{level}` | Sets the volume of the PC, from `0` to `100`. `204`. |
+| `PUT /api/volume/mute` | Silences the PC; `DELETE` brings the sound back. `204`. |
 | `GET /panel/*` | The panel's files. Public: they hold no data. |
 
 There is no way to change the configuration over the network, on purpose: it says which programs the buttons start. Only the editor and the terminal on the PC can.
@@ -75,8 +79,11 @@ The phone says which topics it wants; the agent then sends only those.
 
 // agent → phone, right after subscribing to "breaks", when it is time to get up and when the person did
 { "type": "breaks", "left_ms": 2160000, "total_ms": 3600000, "finished": false }
+
+// agent → phone, right after subscribing to "media" and whenever something in it changes
+{ "type": "media", "track": { "title": "Song", "artist": "Band", "playing": true, "can_next": true, "can_previous": false, "cover": "9c1e0b7a52d4f836" }, "volume": { "level": 40, "muted": false } }
 ```
 
-CPU values are percentages from 0 to 100 with one decimal. Memory and disks are in bytes, and the network in bytes per second. Each program adds up all its processes, and is ranked by its share of the processor or of the memory, whichever is larger. The agent keeps the Pomodoro and the phone only counts down between messages. `phase` is `focus`, `short_break` or `long_break`; `done` counts the focus sessions since the last long break; `finished` is true only when the previous phase has just run out, so panels call for attention. `breaks` works the same way: `left_ms` stays at 0 until the person gets up. Future topics: `stats.gpu`, `media`, `ai.usage`, `calendar`, `tasks`.
+CPU values are percentages from 0 to 100 with one decimal. Memory and disks are in bytes, and the network in bytes per second. Each program adds up all its processes, and is ranked by its share of the processor or of the memory, whichever is larger. The agent keeps the Pomodoro and the phone only counts down between messages. `phase` is `focus`, `short_break` or `long_break`; `done` counts the focus sessions since the last long break; `finished` is true only when the previous phase has just run out, so panels call for attention. `breaks` works the same way: `left_ms` stays at 0 until the person gets up. In `media`, `track` is `null` when no player is open and `volume` is `null` when there is nothing to play sound on; `cover` changes with the picture, so panels know when to ask for it again. Future topics: `stats.gpu`, `ai.usage`, `calendar`, `tasks`.
 
 TypeScript types will be generated from the Rust structs with `ts-rs`; today they live in `panel/src/core/types.ts`.

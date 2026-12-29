@@ -26,6 +26,17 @@ tower-http = { version = "0.7.1", features = ["fs", "trace"] }
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 
+# What is playing and the volume. `sysinfo` already brings this version of the crate.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = [
+    "Foundation",
+    "Media_Control",
+    "Storage_Streams",
+    "Win32_Media_Audio_Endpoints",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+] }
+
 [dev-dependencies]
 http-body-util = "0.1.5"
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }

@@ -53,6 +53,10 @@ const sampleConnection = (pomodoro: Pomodoro, wellness: Wellness, { can_end }: P
       const total_ms = wellness.break_minutes * 60_000;
       handler({ type: topic, left_ms: total_ms * 0.6, total_ms, finished: false });
     }
+    if (topic === "media") {
+      const track = { title: "Song title", artist: "Artist", playing: true, can_next: true, can_previous: true, cover: null };
+      handler({ type: topic, track, volume: { level: 60, muted: false } });
+    }
     if (topic === "stats.disks") {
       const disk = (name: string, used: number, total: number) => ({ name, used: used * GB, total: total * GB });
       handler({ type: topic, disks: [disk("C:", 310, 476), disk("D:", 870, 931)] });

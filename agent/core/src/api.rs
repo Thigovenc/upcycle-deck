@@ -6,6 +6,9 @@
 //! - `PUT  /api/water/{period}`    mark the water of a part of the day as drunk; `DELETE` takes it back
 //! - `POST /api/breaks/restart`    the person got up from the chair
 //! - `POST /api/processes/{name}/end` end a program, if that is turned on
+//! - `POST /api/media/{command}`   play or pause, next or previous
+//! - `GET  /api/media/cover`       picture of what is playing
+//! - `PUT  /api/volume/{level}`    from 0 to 100; `PUT` and `DELETE /api/volume/mute` silence it and back
 //! - `GET  /api/stream`            WebSocket: `{"type":"subscribe","topics":[...]}`, then live events
 //! - `GET  /pair`                 a form for the code; also what the app opens to check the certificate first
 //! - `GET  /pair?code=&name=`      exchange a pairing code for this device's key, kept in a cookie
@@ -32,11 +35,13 @@ use tower_http::services::ServeDir;
 
 use crate::application::actions::{ActionService, RunActionError};
 use crate::application::config::{ConfigService, layout_event, revision, theme_event};
+use crate::application::media::MediaService;
 use crate::application::pairing::{PairError, PairingService};
 use crate::application::pomodoro::PomodoroService;
 use crate::application::processes::{EndError, ProcessService};
 use crate::application::wellness::WellnessService;
 use crate::bus::EventBus;
+use crate::domain::media::MediaCommand;
 use crate::domain::pomodoro::Command;
 use crate::domain::wellness::Period;
 
@@ -49,6 +54,7 @@ pub struct AppState {
     pub pomodoro: Arc<PomodoroService>,
     pub wellness: Arc<WellnessService>,
     pub processes: Arc<ProcessService>,
+    pub media: Arc<MediaService>,
 }
 
 /// The app sets the same cookie from the key it keeps.
@@ -66,6 +72,10 @@ pub fn router(state: AppState, panel_dir: Option<PathBuf>) -> Router {
         .route("/api/water/{period}", put(drink_water).delete(undo_water))
         .route("/api/breaks/restart", post(restart_break))
         .route("/api/processes/{name}/end", post(end_program))
+        .route("/api/media/cover", get(cover))
+        .route("/api/media/{command}", post(media))
+        .route("/api/volume/mute", put(mute).delete(unmute))
+        .route("/api/volume/{level}", put(volume))
         .route("/api/stream", get(stream))
         .route_layer(middleware::from_fn_with_state(state.clone(), require_paired_device))
         .route("/", get(|| async { Redirect::temporary("/panel/") }))
@@ -226,6 +236,52 @@ async fn end_program(State(state): State<AppState>, Path(name): Path<String>) ->
     (status, Json(json!({ "error": error.to_string() }))).into_response()
 }
 
+async fn media(State(state): State<AppState>, Path(command): Path<MediaCommand>) -> Response {
+    sound(move || state.media.command(command), "The player did not answer").await
+}
+
+async fn volume(State(state): State<AppState>, Path(level): Path<u8>) -> Response {
+    if level > 100 {
+        let error = Json(json!({ "error": "The volume goes from 0 to 100" }));
+        return (StatusCode::BAD_REQUEST, error).into_response();
+    }
+    sound(move || state.media.set_volume(level), NO_VOLUME).await
+}
+
+async fn mute(State(state): State<AppState>) -> Response {
+    sound(move || state.media.set_muted(true), NO_VOLUME).await
+}
+
+async fn unmute(State(state): State<AppState>) -> Response {
+    sound(move || state.media.set_muted(false), NO_VOLUME).await
+}
+
+const NO_VOLUME: &str = "The PC could not change the volume";
+
+/// Players can take a moment to answer, so this runs apart from the other requests.
+async fn sound(work: impl FnOnce() -> anyhow::Result<()> + Send + 'static, error: &str) -> Response {
+    let done = tokio::task::spawn_blocking(work).await;
+    match done.map_err(anyhow::Error::from).flatten() {
+        Ok(()) => StatusCode::NO_CONTENT.into_response(),
+        Err(cause) => {
+            tracing::warn!(cause = format!("{cause:#}"), "{error}");
+            (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": error }))).into_response()
+        }
+    }
+}
+
+async fn cover(State(state): State<AppState>) -> Response {
+    let Some(cover) = state.media.cover() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let headers = [
+        (header::CONTENT_TYPE, cover.kind),
+        (header::CACHE_CONTROL, "no-store"),
+        (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+    ];
+    (headers, cover.bytes.clone()).into_response()
+}
+
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
 enum ClientMessage {
@@ -258,6 +314,7 @@ async fn forward_events(socket: WebSocket, state: AppState, device: String) {
                             state.pomodoro.event(),
                             state.wellness.water_event(),
                             state.wellness.break_event(),
+                            state.media.event(),
                         ];
                         for event in now {
                             if !topics.contains(event.topic()) || before.contains(event.topic()) {
@@ -306,6 +363,7 @@ mod tests {
     use crate::adapters::tls_identity::TlsIdentity;
     use crate::application::actions::tests::RecordingRunner;
     use crate::application::config::tests::service as config_service;
+    use crate::application::media::tests::service as media_service;
     use crate::application::pairing::tests::service as pairing_service;
     use crate::application::pomodoro::tests::service as pomodoro_service;
     use crate::application::processes::tests::service as process_service;
@@ -325,6 +383,7 @@ mod tests {
                 pomodoro: Arc::new(pomodoro_service(bus.clone())),
                 wellness: Arc::new(wellness_service(bus.clone())),
                 processes: Arc::new(process_service(bus.clone(), false)),
+                media: Arc::new(media_service(bus.clone())),
                 bus,
                 pairing: Arc::new(pairing_service()),
             },
@@ -357,6 +416,10 @@ mod tests {
             Request::put("/api/water/morning"),
             Request::post("/api/breaks/restart"),
             Request::post("/api/processes/game/end"),
+            Request::post("/api/media/toggle"),
+            Request::get("/api/media/cover"),
+            Request::put("/api/volume/10"),
+            Request::put("/api/volume/mute"),
             Request::get("/api/stream"),
             Request::get("/api/config").header("cookie", "upcycle_key=wrong"),
         ] {
@@ -528,6 +591,36 @@ mod tests {
             let res = app.oneshot(request.body(Body::empty()).unwrap()).await.unwrap();
             assert_eq!(res.status(), expected, "{name}");
         }
+    }
+
+    #[tokio::test]
+    async fn controls_the_player_and_the_volume() {
+        let (state, _) = state();
+        let cookie = paired(&state);
+        let app = router(state.clone(), None);
+        let ask = |request: axum::http::request::Builder| {
+            let request = request.header("cookie", &cookie).body(Body::empty()).unwrap();
+            app.clone().oneshot(request)
+        };
+        let res = ask(Request::get("/api/media/cover")).await.unwrap();
+        assert_eq!(res.headers()[header::CONTENT_TYPE], "image/gif");
+        for (request, expected) in [
+            (Request::post("/api/media/toggle"), StatusCode::NO_CONTENT),
+            (Request::post("/api/media/previous"), StatusCode::INTERNAL_SERVER_ERROR),
+            (Request::post("/api/media/explode"), StatusCode::BAD_REQUEST),
+            (Request::put("/api/volume/101"), StatusCode::BAD_REQUEST),
+            (Request::put("/api/volume/30"), StatusCode::NO_CONTENT),
+            (Request::put("/api/volume/mute"), StatusCode::NO_CONTENT),
+        ] {
+            assert_eq!(ask(request).await.unwrap().status(), expected);
+        }
+        let shown = serde_json::to_value(state.media.event()).unwrap();
+        assert_eq!(shown["type"], "media");
+        assert_eq!(shown["volume"], json!({ "level": 30, "muted": true }));
+        let res = ask(Request::delete("/api/volume/mute")).await.unwrap();
+        assert_eq!(res.status(), StatusCode::NO_CONTENT);
+        let shown = serde_json::to_value(state.media.event()).unwrap();
+        assert_eq!(shown["volume"]["muted"], json!(false));
     }
 
     #[tokio::test]

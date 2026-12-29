@@ -15,6 +15,7 @@ use crate::adapters::json_config::JsonConfigRepository;
 use crate::adapters::json_devices::JsonDeviceRepository;
 use crate::adapters::json_water::JsonWaterRepository;
 use crate::adapters::mdns::Announcement;
+use crate::adapters::media::SystemMedia;
 use crate::adapters::sysinfo_processes::SysinfoProcesses;
 use crate::adapters::sysinfo_stats::{SysinfoCpu, SysinfoDisks, SysinfoMemory, SysinfoNetwork};
 use crate::adapters::system_runner::SystemActionRunner;
@@ -24,6 +25,7 @@ use crate::application::actions::ActionService;
 use crate::application::collector::run_collector;
 use crate::application::config::ConfigService;
 use crate::application::invitation::Inviter;
+use crate::application::media::MediaService;
 use crate::application::pairing::PairingService;
 use crate::application::pomodoro::PomodoroService;
 use crate::application::processes::ProcessService;
@@ -98,6 +100,13 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
     ));
     tokio::spawn(processes.clone().run());
 
+    let media = Arc::new(MediaService::new(
+        Box::new(SystemMedia::new()),
+        configs.clone(),
+        bus.clone(),
+    ));
+    tokio::spawn(media.clone().run());
+
     let pomodoro = Arc::new(PomodoroService::new(configs.clone(), bus.clone()));
     tokio::spawn({
         let pomodoro = pomodoro.clone();
@@ -128,6 +137,7 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
         pomodoro,
         wellness,
         processes,
+        media,
     };
     let ip = if args.lan {
         IpAddr::V4(Ipv4Addr::UNSPECIFIED)

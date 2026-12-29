@@ -5,6 +5,7 @@ The agent that runs on the PC (Windows and Linux), written in Rust.
 - Collects system data and publishes it on an in-process event bus (processor, memory, disks, network and top processes).
 - Runs the actions behind the deck buttons (open a program, open a website).
 - Ends programs from the phone, only if the person allows it on the PC. Never the ones the system needs.
+- Shows what is playing on the PC and controls it, and the volume.
 - Lives next to the clock (tray icon), so phones stay connected with the window closed.
 - Keeps the Pomodoro, the water marked today and the reminder to get up, so they go on while a phone is away.
 - Pairs devices with a one-time QR code and refuses any other.
@@ -21,10 +22,10 @@ editor/               What that window shows (React): the visual editor and pair
 core/                 The agent itself (library + `upcycle-agent` binary, for the terminal only)
   src/
     domain/           Action, Layout, AgentConfig, Pomodoro, WaterDay, BreakTimer, CpuSnapshot and the other readings, PairedDevice: rules, no I/O
-    ports.rs          Traits the application depends on (StatsSource, ProcessControl, ActionRunner, ConfigRepository, DeviceRepository, WaterRepository)
+    ports.rs          Traits the application depends on (StatsSource, ProcessControl, MediaControl, ActionRunner, ConfigRepository, DeviceRepository, WaterRepository)
     application/      Use cases: run an action, collect readings, pair devices, change the configuration, run the Pomodoro, water and breaks
-    adapters/         sysinfo readings, system action runner, JSON config, device and water files, TLS certificate, mDNS announcement, USB cable (adb)
-    bus.rs            Event topics (stats.cpu, stats.memory, stats.disks, stats.network, stats.processes, theme, layout, pomodoro, water, breaks)
+    adapters/         sysinfo readings, player and volume, system action runner, JSON config, device and water files, TLS certificate, mDNS announcement, USB cable (adb)
+    bus.rs            Event topics (stats.cpu, stats.memory, stats.disks, stats.network, stats.processes, theme, layout, pomodoro, water, breaks, media)
     api.rs            Inbound adapter: REST, WebSocket, /pair, /panel/
     console.rs        Inbound adapter: QR code and commands in the terminal
     app.rs            Composition root: picks the adapters and wires everything

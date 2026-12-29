@@ -81,6 +81,14 @@ To end programs from the phone, select the widget in the editor, turn on **Allow
 
 Windows only tells administrators how much its protected processes use, such as the antivirus, so those don't show up.
 
+### Media
+
+A new configuration comes with a **Media** page. If yours is older, add a page and then **Media**.
+
+It shows what the PC is playing, in a player or in the browser, with buttons to pause and to change songs, and the volume of the PC. With more than one player open, Windows chooses which one appears. Buttons the player doesn't offer, such as the next song in a live stream, stay off.
+
+On Linux it needs `playerctl` for the player, and `wpctl`, which comes with PipeWire, for the volume. Covers that are on the web, as Spotify's are, don't show up there.
+
 ### Pomodoro
 
 A new configuration comes with a **Focus** page. If yours is older, click **Add page** and then **Pomodoro**.

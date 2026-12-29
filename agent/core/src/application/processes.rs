@@ -47,7 +47,7 @@ impl ProcessService {
         ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         loop {
             ticker.tick().await;
-            if !self.bus.has_subscribers() || !self.is_shown() {
+            if !self.bus.has_subscribers() || !self.configs.shows("processes") {
                 continue;
             }
             let service = self.clone();
@@ -58,12 +58,6 @@ impl ProcessService {
             })
             .await;
         }
-    }
-
-    fn is_shown(&self) -> bool {
-        let config = self.configs.current();
-        let mut widgets = config.layout.pages.iter().flat_map(|page| &page.widgets);
-        widgets.any(|w| w.widget == "processes")
     }
 
     fn publish(&self) -> anyhow::Result<()> {

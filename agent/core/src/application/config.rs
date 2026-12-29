@@ -30,6 +30,13 @@ impl ConfigService {
         self.current.lock().unwrap().clone()
     }
 
+    /// Whether any page has this widget.
+    pub fn shows(&self, widget: &str) -> bool {
+        let config = self.current();
+        let mut widgets = config.layout.pages.iter().flat_map(|page| &page.widgets);
+        widgets.any(|w| w.widget == widget)
+    }
+
     /// The configuration as it is on disk, which may have been edited by hand since the agent started.
     pub fn saved(&self) -> anyhow::Result<AgentConfig> {
         self.repo.load()
