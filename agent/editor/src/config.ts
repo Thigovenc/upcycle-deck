@@ -6,7 +6,30 @@ export type { Grid, Page, WidgetPlacement };
 export type Action = { id: string; label: string; icon?: string } & (
   | { type: "app"; command: string; args?: string[] }
   | { type: "url"; url: string }
+  | { type: "keys"; keys: string }
 );
+
+export const HELD_KEYS = ["Ctrl", "Alt", "Shift", "Win"];
+
+/** The keys a shortcut can end with. Mirrors the agent's `domain/keys.rs`. */
+export const KEYS = [
+  ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+  ...Array.from({ length: 24 }, (_, i) => `F${i + 1}`),
+  ..."Enter Escape Tab Space Backspace Delete Insert Home End PageUp PageDown Up Down Left Right PrintScreen".split(" "),
+];
+
+/** Splits `Ctrl+Shift+M`. The key is empty until one is chosen. */
+export function readKeys(text: string): { held: string[]; key: string } {
+  const parts = text.split("+").map((part) => part.trim().toLowerCase());
+  return {
+    held: HELD_KEYS.filter((name) => parts.slice(0, -1).includes(name.toLowerCase())),
+    key: KEYS.find((name) => name.toLowerCase() === parts.at(-1)) ?? "",
+  };
+}
+
+export function writeKeys(held: string[], key: string): string {
+  return [...HELD_KEYS.filter((name) => held.includes(name)), key].join("+");
+}
 
 /** Minutes. Mirrors `PomodoroSettings` in the agent's `domain/pomodoro.rs`. */
 export interface Pomodoro {
@@ -106,6 +129,7 @@ export function problem(config: Config): string | null {
     const name = action.label.trim() || "with no name";
     if (action.type === "app" && action.command.trim() === "") return `The shortcut "${name}" needs a program to open.`;
     if (action.type === "url" && !/^https?:\/\/./i.test(action.url)) return `The shortcut "${name}" needs a web address.`;
+    if (action.type === "keys" && !readKeys(action.keys).key) return `The shortcut "${name}" needs a key to press.`;
   }
   const outside = (value: number, min: number, max: number) => !Number.isInteger(value) || value < min || value > max;
   if (Object.values(config.pomodoro).some((minutes) => outside(minutes, 1, 180))) {

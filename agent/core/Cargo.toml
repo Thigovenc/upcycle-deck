@@ -26,7 +26,7 @@ tower-http = { version = "0.7.1", features = ["fs", "trace"] }
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 
-# What is playing and the volume. `sysinfo` already brings this version of the crate.
+# What is playing, the volume and keyboard shortcuts. `sysinfo` already brings this version of the crate.
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62.2", features = [
     "Foundation",
@@ -35,6 +35,7 @@ windows = { version = "0.62.2", features = [
     "Win32_Media_Audio_Endpoints",
     "Win32_System_Com_StructuredStorage",
     "Win32_System_Variant",
+    "Win32_UI_Input_KeyboardAndMouse",
 ] }
 
 [dev-dependencies]

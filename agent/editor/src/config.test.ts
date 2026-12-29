@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Config, fits, freeSpot, fullUrl, newActionId, type Page, problem, withoutAction } from "./config";
+import { type Config, fits, freeSpot, fullUrl, newActionId, type Page, problem, readKeys, withoutAction, writeKeys } from "./config";
 
 const grid = { columns: 4, rows: 2 };
 const pomodoro = { focus: 25, short_break: 5, long_break: 15 };
@@ -70,6 +70,15 @@ it("says which shortcut is not finished", () => {
   expect(problem({ ...config, actions: [{ id: "a", label: "Calc", type: "app", command: " " }] })).toContain('"Calc" needs a program');
   expect(problem({ ...config, actions: [{ id: "a", label: "Site", type: "url", url: "file:///x" }] })).toContain("web address");
   expect(problem({ ...config, actions: [{ id: "a", label: "Site", type: "url", url: "https://x.com" }] })).toBeNull();
+  expect(problem({ ...config, actions: [{ id: "a", label: "Mute", type: "keys", keys: "Ctrl+" }] })).toContain("needs a key");
+  expect(problem({ ...config, actions: [{ id: "a", label: "Mute", type: "keys", keys: "Ctrl+M" }] })).toBeNull();
+});
+
+it("reads and writes keys, also before one is chosen", () => {
+  expect(readKeys("shift+ctrl+pageup")).toEqual({ held: ["Ctrl", "Shift"], key: "PageUp" });
+  expect(readKeys("")).toEqual({ held: [], key: "" });
+  expect(readKeys(writeKeys(["Win", "Ctrl"], ""))).toEqual({ held: ["Ctrl", "Win"], key: "" });
+  expect(writeKeys(["Shift", "Ctrl"], "M")).toBe("Ctrl+Shift+M");
 });
 
 it("completes web addresses", () => {

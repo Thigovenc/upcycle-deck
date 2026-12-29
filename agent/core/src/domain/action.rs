@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+use super::keys::Keys;
+
 /// Identifier of an action, the only thing the phone ever sends to run one.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
@@ -34,6 +36,8 @@ pub enum ActionKind {
     },
     /// Open a web address in the default browser.
     Url { url: String },
+    /// Press a keyboard shortcut, for example `Ctrl+Shift+M`, in the window that has the focus.
+    Keys { keys: String },
 }
 
 /// What the phone is allowed to see about an action: never the command or its arguments.
@@ -54,6 +58,8 @@ pub enum ActionError {
     EmptyCommand(String),
     #[error("action '{id}' has an invalid url '{url}': only http and https are allowed")]
     InvalidUrl { id: String, url: String },
+    #[error("action '{id}' has invalid keys '{keys}': write them as Ctrl+Shift+M")]
+    InvalidKeys { id: String, keys: String },
 }
 
 impl Action {
@@ -71,6 +77,10 @@ impl Action {
                     url: url.clone(),
                 })
             }
+            ActionKind::Keys { keys } if Keys::parse(keys).is_none() => Err(ActionError::InvalidKeys {
+                id: self.id.0.clone(),
+                keys: keys.clone(),
+            }),
             _ => Ok(()),
         }
     }
@@ -83,6 +93,7 @@ impl Action {
             kind: match self.kind {
                 ActionKind::App { .. } => "app",
                 ActionKind::Url { .. } => "url",
+                ActionKind::Keys { .. } => "keys",
             },
         }
     }
@@ -129,6 +140,18 @@ mod tests {
             },
         };
         assert!(matches!(action.validate(), Err(ActionError::InvalidUrl { .. })));
+    }
+
+    #[test]
+    fn reads_and_checks_keys() {
+        let read = |keys: &str| -> Action {
+            serde_json::from_value(serde_json::json!({ "id": "mute", "label": "Mute", "type": "keys", "keys": keys }))
+                .unwrap()
+        };
+        assert_eq!(read("Ctrl+Shift+M").validate(), Ok(()));
+        assert!(matches!(read("Ctrl+").validate(), Err(ActionError::InvalidKeys { .. })));
+        let public = serde_json::to_string(&read("Ctrl+Shift+M").public_view()).unwrap();
+        assert!(public.contains(r#""kind":"keys""#) && !public.contains("Ctrl"));
     }
 
     #[test]

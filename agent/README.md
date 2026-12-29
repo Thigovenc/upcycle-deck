@@ -3,7 +3,7 @@
 The agent that runs on the PC (Windows and Linux), written in Rust.
 
 - Collects system data and publishes it on an in-process event bus (processor, memory, disks, network and top processes).
-- Runs the actions behind the deck buttons (open a program, open a website).
+- Runs the actions behind the deck buttons (open a program, open a website, press a keyboard shortcut).
 - Ends programs from the phone, only if the person allows it on the PC. Never the ones the system needs.
 - Keeps the to-do list, which is written in its window and marked off on a phone.
 - Shows what is playing on the PC and controls it, and the volume.
@@ -22,10 +22,10 @@ desktop/              The agent with its window and tray icon (Tauri). `commands
 editor/               What that window shows (React): the visual editor and pairing. The preview is the real panel, in a frame
 core/                 The agent itself (library + `upcycle-agent` binary, for the terminal only)
   src/
-    domain/           Action, Layout, AgentConfig, Pomodoro, WaterDay, BreakTimer, CpuSnapshot and the other readings, PairedDevice: rules, no I/O
+    domain/           Action, Keys, Layout, AgentConfig, Pomodoro, WaterDay, BreakTimer, CpuSnapshot and the other readings, PairedDevice: rules, no I/O
     ports.rs          Traits the application depends on (StatsSource, ProcessControl, MediaControl, ActionRunner, ConfigRepository, DeviceRepository, WaterRepository, TaskRepository)
     application/      Use cases: run an action, collect readings, pair devices, change the configuration, run the Pomodoro, water and breaks, keep the tasks
-    adapters/         sysinfo readings, player and volume, system action runner, JSON config, device, water and task files, TLS certificate, mDNS announcement, USB cable (adb)
+    adapters/         sysinfo readings, player and volume, system action runner, keyboard, JSON config, device, water and task files, TLS certificate, mDNS announcement, USB cable (adb)
     bus.rs            Event topics (stats.cpu, stats.memory, stats.disks, stats.network, stats.processes, theme, layout, pomodoro, water, breaks, media, tasks)
     api.rs            Inbound adapter: REST, WebSocket, /pair, /panel/
     console.rs        Inbound adapter: QR code and commands in the terminal

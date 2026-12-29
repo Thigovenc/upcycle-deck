@@ -101,7 +101,8 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
   - [x] Media: what is playing, its controls and the volume
   - [x] Today: to-do list and calendar
   - [ ] Today: events from an online calendar
-  - [ ] AI and deck
+  - [x] Deck: keyboard shortcuts
+  - [ ] AI
 - [ ] **Phase 5 · Release:** Terminal, Minimal and E-ink themes, theme guide, templates, installers and APK in GitHub Releases
 
 After the MVP: iOS, macOS, a theme editor, weather and integrations (OBS, Discord, Home Assistant).

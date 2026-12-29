@@ -1,9 +1,11 @@
 use std::process::{Command, Stdio};
 
+use super::keys;
 use crate::domain::action::{Action, ActionKind};
+use crate::domain::keys::Keys;
 use crate::ports::{ActionRunner, RunError};
 
-/// Starts programs and opens addresses on this computer.
+/// Starts programs, opens addresses and presses keys on this computer.
 pub struct SystemActionRunner;
 
 impl ActionRunner for SystemActionRunner {
@@ -30,6 +32,10 @@ impl ActionRunner for SystemActionRunner {
                 target: url.clone(),
                 reason: describe(&e),
             }),
+            ActionKind::Keys { keys: text } => {
+                let keys = Keys::parse(text).ok_or_else(|| RunError::Press(format!("'{text}' is not a shortcut")))?;
+                keys::press(&keys).map_err(RunError::Press)
+            }
         }
     }
 }

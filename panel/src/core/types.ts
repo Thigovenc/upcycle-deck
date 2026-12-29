@@ -28,7 +28,7 @@ export interface PublicAction {
   id: string;
   label: string;
   icon?: string;
-  kind: "app" | "url";
+  kind: "app" | "url" | "keys";
 }
 
 export interface PanelConfig {
