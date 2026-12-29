@@ -2,6 +2,15 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Upcycle Deck",
   "identifier": "io.github.thigovenc.upcycledeck.desktop",
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Thigovenc",
+    "license": "MIT",
+    "shortDescription": "Turn an old phone into a desk panel for your PC",
+    "icon": ["icons/icon.ico", "icons/icon.png"],
+    "resources": { "../../panel/dist": "panel" }
+  },
   "build": { "frontendDist": "../editor/dist" },
   "app": {
     "windows": [{ "create": false, "title": "Upcycle Deck", "width": 1240, "height": 780, "minWidth": 960, "minHeight": 620 }],

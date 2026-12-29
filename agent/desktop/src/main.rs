@@ -3,6 +3,9 @@
 //! The window talks to the agent through Tauri commands, inside this process. Nothing here is on the
 //! network: a configuration says which programs the buttons start, so phones must not reach it.
 
+// The installed program has no terminal behind its window. `cargo run` keeps it.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod commands;
 mod tray;
 
@@ -20,7 +23,11 @@ fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
         .init();
-    let args = Args::parse();
+    let mut args = Args::parse();
+    // Opened from the Start menu there is nobody to type --lan, and most phones come over Wi-Fi.
+    if !cfg!(debug_assertions) && std::env::args_os().len() == 1 {
+        args.lan = true;
+    }
 
     tauri::Builder::default()
         // Must come first: a second start only shows the window of the first and ends here.
@@ -78,7 +85,7 @@ fn start_agent(app: &App, args: Args) {
     let end = async move {
         let result = agent.await.map_err(anyhow::Error::from).flatten();
         if let Err(err) = &result {
-            eprintln!("The agent stopped: {err:#}");
+            tell(&format!("Upcycle Deck stopped: {err:#}"));
         }
         i32::from(result.is_err())
     };
@@ -90,6 +97,17 @@ fn start_agent(app: &App, args: Args) {
         }
         // It could not start, for example because another program is using the port.
         Err(_) => std::process::exit(tauri::async_runtime::block_on(end)),
+    }
+}
+
+/// Shows an error even when there is no terminal and no window yet.
+fn tell(message: &str) {
+    eprintln!("{message}");
+    #[cfg(all(windows, not(debug_assertions)))]
+    {
+        use windows::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW};
+        use windows::core::{HSTRING, w};
+        unsafe { MessageBoxW(None, &HSTRING::from(message), w!("Upcycle Deck"), MB_OK | MB_ICONERROR) };
     }
 }
 
