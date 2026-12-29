@@ -1,0 +1,9 @@
+{
+  "id": "minimal",
+  "name": "Minimal",
+  "author": "Thigovenc",
+  "colorScheme": "light",
+  "card": { "titleBar": false, "windowControls": false },
+  "motion": "full",
+  "fonts": ["Inter"]
+}

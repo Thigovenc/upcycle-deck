@@ -1,0 +1,64 @@
+/* Terminal: green on black, with the same monospace font everywhere. */
+:root[data-theme="terminal"] {
+  /* base colors */
+  --color-bg: #050805;
+  --color-surface: #0a100b;
+  --color-surface-alt: #16241a;
+  --color-border: #2c6b40;
+  --color-text: #7dfc9c;
+  --color-text-muted: #4fb56b;
+
+  /* status */
+  --color-good: #7dfc9c;
+  --color-warning: #ffcc4d;
+  --color-critical: #ff7a6b;
+
+  /* data accents */
+  --color-cpu: #7dfc9c;
+  --color-gpu: #5fe3a1;
+  --color-memory: #a5e86b;
+  --color-disks: #c3e35a;
+  --color-network: #ffcc4d;
+  --color-media: #ffb454;
+  --color-ai: #6fe0d0;
+  --color-focus: #ffb454;
+  --color-calendar: #6fe0d0;
+  --color-wellness: #5fd7e8;
+
+  /* deck tiles */
+  --color-deck-1: #7dfc9c;
+  --color-deck-2: #ffcc4d;
+  --color-deck-3: #6fe0d0;
+  --color-deck-4: #ffb454;
+  --color-deck-5: #a5e86b;
+  --color-deck-6: #5fd7e8;
+  --color-icon: #050805;
+
+  /* type */
+  --font-display: "Space Mono", ui-monospace, monospace;
+  --font-body: "Space Mono", ui-monospace, monospace;
+  --font-data: "Space Mono", ui-monospace, monospace;
+
+  /* shape */
+  --radius-card: 0px;
+  --border-width: 1px;
+  --shadow-card: none;
+  --shadow-small: none;
+  --shadow-pressed: none;
+  --press-transform: translateY(1px);
+  --titlebar-height: 26px;
+  --gap: 10px;
+
+  /* charts */
+  --chart-line-width: 1.6;
+  --chart-fill-opacity: 0.16;
+  --chart-grid: rgba(125, 252, 156, 0.2);
+  --chart-glow: 0;
+
+  /* motion */
+  --motion-duration: 80ms;
+}
+
+:root[data-theme="terminal"] .card {
+  --chart-stroke: var(--accent);
+}
