@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>The panel on a phone</title>
+<style>
+  body { margin: 0; height: 100vh; display: grid; place-items: center; background: #ddb89b; }
+  .phone { padding: 24px 40px; border: 3px solid #2b2118; border-radius: 44px; background: #4a3b31; box-shadow: 8px 8px 0 #2b2118; }
+  iframe { display: block; width: 780px; height: 360px; border: 0; border-radius: 12px; }
+  .tap { position: fixed; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: #2b211866; border: 2px solid #fff; pointer-events: none; animation: tap 0.6s forwards; }
+  @keyframes tap { from { transform: scale(0.5); } 60% { opacity: 1; } to { transform: scale(1.1); opacity: 0; } }
+</style>
+<div class="phone"><iframe src="/panel/"></iframe></div>
+<script>
+  function tap(x, y) {
+    const el = document.body.appendChild(document.createElement("div"));
+    el.className = "tap";
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.addEventListener("animationend", () => el.remove());
+  }
+</script>
