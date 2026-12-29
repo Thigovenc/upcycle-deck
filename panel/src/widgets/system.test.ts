@@ -1,9 +1,12 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { WidgetContext, WidgetDefinition } from "../core/registry";
 import type { StreamEvent } from "../core/types";
+import { cpuWidget } from "./cpu";
 import { disksWidget } from "./disks";
+import { gpuWidget } from "./gpu";
 import { memoryWidget } from "./memory";
 import { networkWidget } from "./network";
+import { pingWidget } from "./ping";
 
 const GB = 1024 ** 3;
 let send: (event: StreamEvent) => void;
@@ -26,6 +29,37 @@ it("shows how much memory is in use", () => {
   const body = show(memoryWidget);
   send({ type: "stats.memory", used: 8 * GB, total: 32 * GB });
   expect(body.textContent!.replace(/\s+/g, " ")).toContain("25% 8.0 GB of 32.0 GB");
+});
+
+it("shows the graphics card, with or without its temperature", () => {
+  const body = show(gpuWidget);
+  const gpu = { name: "Card", usage: 41.6, memory_used: 2 * GB, memory_total: 8 * GB, temperature: 51.6 };
+  send({ type: "stats.gpu", gpu });
+  expect(body.textContent!.replace(/\s+/g, " ")).toContain("42% 52 °C 2.0 GB of 8.0 GB · Card");
+  send({ type: "stats.gpu", gpu: { ...gpu, temperature: null } });
+  expect(body.querySelector<HTMLElement>("[data-extra]")!.hidden).toBe(true);
+  send({ type: "stats.gpu", gpu: null });
+  expect(body.textContent).toContain("No graphics card");
+});
+
+it("shows the temperature of the processor when the PC knows it", () => {
+  const body = show(cpuWidget);
+  const tag = () => body.querySelector("[data-extra]")!.textContent;
+  send({ type: "stats.cpu", name: "CPU", usage: 5, cores: [5, 5] });
+  expect(tag()).toBe("2 cores");
+  send({ type: "stats.cpu", name: "CPU", usage: 5, cores: [5, 5], temperature: 61 });
+  expect(tag()).toBe("61 °C");
+});
+
+it("shows the ping, its peak and when nobody answers", () => {
+  const body = show(pingWidget);
+  const text = () => body.textContent!.replace(/\s+/g, " ");
+  send({ type: "stats.ping", server: "1.1.1.1", ms: 80 });
+  send({ type: "stats.ping", server: "1.1.1.1", ms: 0 });
+  expect(text()).toContain("<1ms");
+  expect(text()).toContain("peak 80 ms");
+  send({ type: "stats.ping", server: "1.1.1.1", ms: null });
+  expect(text()).toContain("No answer from 1.1.1.1");
 });
 
 it("lists the disks and warns about a full one", () => {

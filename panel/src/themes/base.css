@@ -123,6 +123,10 @@ body {
   --accent: var(--color-cpu);
 }
 
+.card[data-accent="gpu"] {
+  --accent: var(--color-gpu);
+}
+
 .card[data-accent="memory"] {
   --accent: var(--color-memory);
 }
@@ -131,7 +135,8 @@ body {
   --accent: var(--color-disks);
 }
 
-.card[data-accent="network"] {
+.card[data-accent="network"],
+.card[data-accent="ping"] {
   --accent: var(--color-network);
 }
 
@@ -232,6 +237,14 @@ body {
   display: flex;
   align-items: baseline;
   gap: 4px;
+  /* One line high: a tag that doesn't fit goes to the next one, out of sight, instead of being cut. */
+  flex-wrap: wrap;
+  flex: none;
+  height: calc(clamp(28px, 7vmin, 56px) + 4px);
+  /* Room for the shadow of the tag. */
+  margin-right: -4px;
+  padding-right: 4px;
+  overflow: hidden;
   white-space: nowrap;
 }
 

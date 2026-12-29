@@ -3,9 +3,9 @@
 use std::time::Instant;
 
 use anyhow::{Context, anyhow};
-use sysinfo::{Disks, Networks, System};
+use sysinfo::{Components, Disks, Networks, System};
 
-use crate::domain::stats::{CpuSnapshot, Disk, DisksSnapshot, MemorySnapshot, NetworkSnapshot};
+use crate::domain::stats::{CpuSnapshot, Disk, DisksSnapshot, MemorySnapshot, NetworkSnapshot, processor_sensor};
 use crate::ports::StatsSource;
 
 fn open_system() -> anyhow::Result<System> {
@@ -14,6 +14,7 @@ fn open_system() -> anyhow::Result<System> {
 
 pub struct SysinfoCpu {
     system: System,
+    sensors: Option<Components>,
 }
 
 impl SysinfoCpu {
@@ -21,7 +22,13 @@ impl SysinfoCpu {
         let mut system = open_system()?;
         // Usage is measured between two refreshes, so take the first one now.
         system.refresh_cpu_all();
-        Ok(Self { system })
+        // On Windows this needs administrator rights, and what it finds is not the processor.
+        let sensors = if cfg!(windows) {
+            None
+        } else {
+            Components::new_with_refreshed_list().ok()
+        };
+        Ok(Self { system, sensors })
     }
 }
 
@@ -30,6 +37,11 @@ impl StatsSource for SysinfoCpu {
 
     fn sample(&mut self) -> anyhow::Result<CpuSnapshot> {
         self.system.refresh_cpu_usage();
+        let temperature = self.sensors.as_mut().and_then(|sensors| {
+            let sensor = sensors.iter_mut().find(|sensor| processor_sensor(sensor.label()))?;
+            sensor.refresh();
+            sensor.temperature()
+        });
         let cpus = self.system.cpus();
         let name = cpus
             .first()
@@ -40,6 +52,7 @@ impl StatsSource for SysinfoCpu {
             name,
             usage: self.system.global_cpu_usage(),
             cores: cpus.iter().map(|c| c.usage()).collect(),
+            temperature,
         }
         .normalized())
     }

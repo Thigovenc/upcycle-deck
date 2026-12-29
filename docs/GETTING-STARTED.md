@@ -77,10 +77,13 @@ The keys go to the window you are using on the PC, as if you had pressed them th
 
 ### System
 
-A new configuration comes with a **System** page. If yours is older, add a page and then **Processor**, **Memory**, **Disks** and **Network**.
+A new configuration comes with a **System** page. If yours is older, add a page and then **Processor**, **Graphics card**, **Memory**, **Disks**, **Network** and **Ping**.
 
+- **Processor:** on Linux it also shows the temperature. Windows only tells it to administrators.
+- **Graphics card:** how busy it is, its memory and its temperature, as in the Task Manager. With more than one card, it shows the one with the most memory. On Linux it reads AMD cards, and NVIDIA ones through `nvidia-smi`.
 - **Disks:** shows the free space of each one. The bar turns red when a disk is 90% full.
 - **Network:** the large number is the download and the arrow is the upload, in bytes per second. Internet providers advertise bits: 100 Mbps is about 12 MB/s.
+- **Ping:** how long 1.1.1.1, a public server of Cloudflare, takes to answer. The PC asks it every second while a phone is connected and a page has this widget. To stop it, remove the widget.
 
 ### Processes
 

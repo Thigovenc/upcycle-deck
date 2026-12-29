@@ -44,6 +44,21 @@ export interface CpuStats {
   name: string;
   usage: number;
   cores: number[];
+  /** In °C. Only sent when the PC knows it, which Windows doesn't. */
+  temperature?: number;
+}
+
+/** The memory is in bytes. `gpu` is `null` when no graphics card can be read. */
+export interface GpuStats {
+  type: "stats.gpu";
+  gpu: { name: string; usage: number; memory_used: number; memory_total: number; temperature: number | null } | null;
+}
+
+/** `ms` is `null` when the server did not answer. */
+export interface PingStats {
+  type: "stats.ping";
+  server: string;
+  ms: number | null;
 }
 
 /** Bytes. */
@@ -149,6 +164,8 @@ export interface TasksState {
 /** Every message the agent can push over the stream. */
 export type StreamEvent =
   | CpuStats
+  | GpuStats
+  | PingStats
   | MemoryStats
   | DisksStats
   | NetworkStats

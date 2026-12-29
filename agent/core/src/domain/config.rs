@@ -71,14 +71,7 @@ impl AgentConfig {
     /// system readings, the programs that use the most, what is playing, tasks and calendar, the Pomodoro, and water and breaks.
     pub fn default_for_this_os() -> Self {
         let actions = default_actions();
-        let mut widgets = vec![WidgetPlacement {
-            widget: "cpu".into(),
-            x: 0,
-            y: 0,
-            w: 2,
-            h: 2,
-            options: json!({}),
-        }];
+        let mut widgets = vec![place("cpu", 0, 0, 2, 2)];
         for (i, action) in actions.iter().enumerate() {
             let i = i as u8;
             widgets.push(WidgetPlacement {
@@ -102,114 +95,33 @@ impl AgentConfig {
                     Page {
                         name: "System".into(),
                         widgets: vec![
-                            WidgetPlacement {
-                                widget: "cpu".into(),
-                                x: 0,
-                                y: 0,
-                                w: 2,
-                                h: 1,
-                                options: json!({}),
-                            },
-                            WidgetPlacement {
-                                widget: "memory".into(),
-                                x: 2,
-                                y: 0,
-                                w: 2,
-                                h: 1,
-                                options: json!({}),
-                            },
-                            WidgetPlacement {
-                                widget: "disks".into(),
-                                x: 0,
-                                y: 1,
-                                w: 2,
-                                h: 1,
-                                options: json!({}),
-                            },
-                            WidgetPlacement {
-                                widget: "network".into(),
-                                x: 2,
-                                y: 1,
-                                w: 2,
-                                h: 1,
-                                options: json!({}),
-                            },
+                            place("cpu", 0, 0, 2, 1),
+                            place("gpu", 2, 0, 2, 1),
+                            place("memory", 0, 1, 1, 1),
+                            place("disks", 1, 1, 1, 1),
+                            place("network", 2, 1, 1, 1),
+                            place("ping", 3, 1, 1, 1),
                         ],
                     },
                     Page {
                         name: "Processes".into(),
-                        widgets: vec![WidgetPlacement {
-                            widget: "processes".into(),
-                            x: 0,
-                            y: 0,
-                            w: 4,
-                            h: 2,
-                            options: json!({}),
-                        }],
+                        widgets: vec![place("processes", 0, 0, 4, 2)],
                     },
                     Page {
                         name: "Media".into(),
-                        widgets: vec![WidgetPlacement {
-                            widget: "media".into(),
-                            x: 0,
-                            y: 0,
-                            w: 4,
-                            h: 2,
-                            options: json!({}),
-                        }],
+                        widgets: vec![place("media", 0, 0, 4, 2)],
                     },
                     Page {
                         name: "Today".into(),
-                        widgets: vec![
-                            WidgetPlacement {
-                                widget: "tasks".into(),
-                                x: 0,
-                                y: 0,
-                                w: 2,
-                                h: 2,
-                                options: json!({}),
-                            },
-                            WidgetPlacement {
-                                widget: "calendar".into(),
-                                x: 2,
-                                y: 0,
-                                w: 2,
-                                h: 2,
-                                options: json!({}),
-                            },
-                        ],
+                        widgets: vec![place("tasks", 0, 0, 2, 2), place("calendar", 2, 0, 2, 2)],
                     },
                     Page {
                         name: "Focus".into(),
-                        widgets: vec![WidgetPlacement {
-                            widget: "pomodoro".into(),
-                            x: 0,
-                            y: 0,
-                            w: 4,
-                            h: 2,
-                            options: json!({}),
-                        }],
+                        widgets: vec![place("pomodoro", 0, 0, 4, 2)],
                     },
                     Page {
                         name: "Wellness".into(),
-                        widgets: vec![
-                            WidgetPlacement {
-                                widget: "water".into(),
-                                x: 0,
-                                y: 0,
-                                w: 2,
-                                h: 2,
-                                options: json!({}),
-                            },
-                            WidgetPlacement {
-                                widget: "breaks".into(),
-                                x: 2,
-                                y: 0,
-                                w: 2,
-                                h: 2,
-                                options: json!({}),
-                            },
-                        ],
+                        widgets: vec![place("water", 0, 0, 2, 2), place("breaks", 2, 0, 2, 2)],
                     },
                 ],
             },
@@ -218,6 +130,18 @@ impl AgentConfig {
             wellness: WellnessSettings::default(),
             processes: ProcessSettings::default(),
         }
+    }
+}
+
+/// A widget with no options.
+fn place(widget: &str, x: u8, y: u8, w: u8, h: u8) -> WidgetPlacement {
+    WidgetPlacement {
+        widget: widget.into(),
+        x,
+        y,
+        w,
+        h,
+        options: json!({}),
     }
 }
 
