@@ -30,6 +30,7 @@ core/                 The agent itself (library + `upcycle-agent` binary, for th
     api.rs            Inbound adapter: REST, WebSocket, /pair, /panel/
     console.rs        Inbound adapter: QR code and commands in the terminal
     app.rs            Composition root: picks the adapters and wires everything
+  tests/              Tests of each module, in the same folders as src/. The modules include them, so they also reach what is private
 ```
 
 Architecture: hexagonal (ports and adapters), an in-process event bus and lightweight DDD. The Tauri window is another inbound adapter around `core`, in the same process. It uses no network, so a phone can never change what the buttons open.

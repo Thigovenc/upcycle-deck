@@ -30,11 +30,5 @@ pub fn ping(server: Ipv4Addr) -> anyhow::Result<Option<u32>> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn pings_this_computer() {
-        assert!(ping(Ipv4Addr::LOCALHOST).unwrap().is_some_and(|ms| ms < 1000));
-    }
-}
+#[path = "../../../tests/adapters/ping/windows.rs"]
+mod tests;
