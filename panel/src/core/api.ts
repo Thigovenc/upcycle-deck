@@ -18,7 +18,7 @@ export class AgentApi {
   async config(): Promise<PanelConfig> {
     const res = await fetch(`${this.base}/api/config`, { cache: "no-store" });
     if (res.status === 401) throw new NotPairedError();
-    if (!res.ok) throw new Error(`The agent answered ${res.status}`);
+    if (!res.ok) throw new Error(`The PC answered ${res.status}`);
     return (await res.json()) as PanelConfig;
   }
 
@@ -69,7 +69,7 @@ export class AgentApi {
     if (res.status === 401) throw new NotPairedError();
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(body.error ?? `The agent answered ${res.status}`);
+      throw new Error(body.error ?? `The PC answered ${res.status}`);
     }
   }
 
