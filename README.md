@@ -101,7 +101,7 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
   - [ ] System: temperature of the processor on Windows, which needs administrator rights
   - [x] Media: what is playing, its controls and the volume
   - [x] Today: to-do list and calendar
-  - [ ] Today: events from an online calendar
+  - [x] Today: events from an online calendar
   - [x] Deck: keyboard shortcuts
   - [x] AI: open Claude Code sessions
   - [ ] AI: quota usage and reset times, and Codex

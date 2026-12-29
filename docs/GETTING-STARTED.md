@@ -108,7 +108,16 @@ On Linux it needs `playerctl` for the player, and `wpctl`, which comes with Pipe
 A new configuration comes with a **Today** page. If yours is older, add a page and then **Tasks** and **Calendar**.
 
 - **Tasks:** click the widget in the editor and write your tasks on the right. They are saved right away, without the **Save** button. On the phone, tap a task to mark it as done, and again to take it back. Done tasks stay on the list until you remove them in the editor.
-- **Calendar:** the month, with today marked. The arrows change the month, and tapping its name comes back. It uses the phone's own date, so check the phone's clock and time zone if the day is wrong. It doesn't show events yet.
+- **Calendar:** the month, with today marked. The arrows change the month, and tapping its name comes back. It uses the phone's own date, so check the phone's clock and time zone if the day is wrong. To show your events, connect a calendar as below. Days with events then have a dot, tapping one lists them, and the next event is at the bottom.
+
+#### Connect a calendar
+
+1. Copy the calendar's address in the **iCal** format. In Google Calendar, on a computer, open the settings of the calendar and copy the **Secret address in iCal format**. Other calendars that give an iCal (`.ics`) address work too.
+2. In the editor, click the **Calendar** widget, paste the address on the right and choose **Connect**. It is saved right away.
+
+Whoever has this address can read your calendar, so treat it like a password. Upcycle Deck keeps it in `calendar.json`, next to the configuration file, and phones only get the events. If it leaks, make a new one in the settings of your calendar.
+
+The PC reads the calendar every 15 minutes, while a phone is connected and a page has the widget. The service itself can take hours to show a change at this address. It shows one calendar, from the month before to six months ahead, and can't change it.
 
 ### Pomodoro
 

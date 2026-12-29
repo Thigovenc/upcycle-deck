@@ -1,5 +1,6 @@
 pub mod action;
 pub mod ai;
+pub mod calendar;
 pub mod config;
 pub mod device;
 pub mod keys;

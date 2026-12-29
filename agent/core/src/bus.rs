@@ -6,6 +6,7 @@ use serde::Serialize;
 use tokio::sync::broadcast;
 
 use crate::domain::ai::AiSessions;
+use crate::domain::calendar::CalendarEntry;
 use crate::domain::media::MediaState;
 use crate::domain::pomodoro::PomodoroView;
 use crate::domain::processes::TopPrograms;
@@ -36,6 +37,9 @@ pub enum Event {
     Media(MediaState),
     #[serde(rename = "tasks")]
     Tasks { tasks: Vec<Task> },
+    /// Nothing when no calendar is connected, or it was not read yet.
+    #[serde(rename = "calendar")]
+    Calendar { events: Option<Vec<CalendarEntry>> },
     #[serde(rename = "theme")]
     Theme { id: String },
     /// The pages or the buttons changed; panels ask for them again.
@@ -72,6 +76,7 @@ impl Event {
             Event::AiSessions(_) => "ai.sessions",
             Event::Media(_) => "media",
             Event::Tasks { .. } => "tasks",
+            Event::Calendar { .. } => "calendar",
             Event::Theme { .. } => "theme",
             Event::Layout { .. } => "layout",
             Event::Pomodoro { .. } => "pomodoro",

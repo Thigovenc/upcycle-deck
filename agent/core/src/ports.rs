@@ -3,6 +3,7 @@
 use thiserror::Error;
 
 use crate::domain::action::Action;
+use crate::domain::calendar::{CalendarAddress, CalendarEntry, Period};
 use crate::domain::config::AgentConfig;
 use crate::domain::device::PairedDevice;
 use crate::domain::media::{MediaCommand, MediaState};
@@ -58,6 +59,17 @@ pub trait DeviceRepository: Send + Sync {
 pub trait TaskRepository: Send + Sync {
     fn load(&self) -> anyhow::Result<TaskList>;
     fn save(&self, list: &TaskList) -> anyhow::Result<()>;
+}
+
+/// Reads a calendar on the internet. The errors are shown to the person and must not have the address.
+pub trait CalendarSource: Send + Sync {
+    fn read(&self, address: &CalendarAddress, period: Period) -> anyhow::Result<Vec<CalendarEntry>>;
+}
+
+/// Remembers the address of the calendar.
+pub trait CalendarRepository: Send + Sync {
+    fn load(&self) -> anyhow::Result<Option<CalendarAddress>>;
+    fn save(&self, address: Option<&CalendarAddress>) -> anyhow::Result<()>;
 }
 
 /// Remembers the water marked today.

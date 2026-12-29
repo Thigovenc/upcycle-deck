@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { WidgetContext, WidgetInstance } from "../core/registry";
-import type { StreamEvent, Task } from "../core/types";
+import type { CalendarEvent, StreamEvent, Task } from "../core/types";
 import { calendarWidget } from "./calendar";
 import { firstDayOfWeek, weeksOf } from "./calendar/month";
 import { tasksWidget } from "./tasks";
@@ -39,6 +39,17 @@ it("lists open tasks first and marks them", () => {
   expect(body.textContent).toContain("Write them on the PC");
 });
 
+function calendar() {
+  let send!: (event: StreamEvent) => void;
+  const body = document.createElement("div");
+  const connection = { on: (_: string, handler: typeof send) => ((send = handler), () => {}) };
+  widget = calendarWidget.create(body, { connection } as unknown as WidgetContext);
+  const show = (events: CalendarEvent[] | null) => send({ type: "calendar", events });
+  const text = (what: string) => body.querySelector(what)!.textContent;
+  const visible = (what: string) => !body.querySelector<HTMLElement>(what)!.hidden;
+  return { body, show, text, visible };
+}
+
 it("puts the days under the right names", () => {
   // March 2026 begins on a Sunday; February has exactly four weeks.
   expect(weeksOf({ year: 2026, month: 1 }, 0)).toHaveLength(28);
@@ -50,8 +61,7 @@ it("puts the days under the right names", () => {
 
 it("turns the pages and notices a new day", () => {
   vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 55));
-  const body = document.createElement("div");
-  widget = calendarWidget.create(body, {} as WidgetContext);
+  const { body } = calendar();
   const title = () => body.querySelector("[data-month]")!.textContent;
   const today = () => body.querySelector(".is-today")?.textContent;
   const click = (label: string) => body.querySelector<HTMLElement>(`[aria-label="${label}"]`)!.click();
@@ -61,4 +71,36 @@ it("turns the pages and notices a new day", () => {
   click("Back to this month");
   vi.advanceTimersByTime(10_000);
   expect([title(), today()]).toEqual(["January 2027", "1"]);
+});
+
+it("shows the next event and the events of a day", () => {
+  vi.setSystemTime(new Date(2026, 11, 30, 10, 0));
+  const { body, show, text, visible } = calendar();
+  expect(visible("[data-next]")).toBe(false);
+  show([
+    { day: "2026-12-30", time: "09:00", title: "Over" },
+    { day: "2026-12-31", time: null, title: "<b>Party" },
+    { day: "2026-12-31", time: "14:30", title: "Dentist" },
+    { day: "2027-01-02", time: "08:00", title: "Trip" },
+  ]);
+  expect(text("[data-next]")).toBe("Tomorrow<b>Party");
+  const marked = [...body.querySelectorAll("[data-days] [data-open]")].map((d) => d.textContent);
+  expect(marked).toEqual(["30", "31"]);
+
+  body.querySelector<HTMLElement>('[data-open="2026-12-31"]')!.click();
+  expect([visible("[data-day]"), text("[data-back]")]).toEqual([true, "‹ 31 December 2026"]);
+  const rows = [...body.querySelectorAll("[data-events] > *")].map((row) => row.textContent);
+  expect(rows).toEqual(["All day<b>Party", "14:30Dentist"]);
+  body.querySelector<HTMLElement>("[data-back]")!.click();
+  expect(visible("[data-day]")).toBe(false);
+
+  vi.setSystemTime(new Date(2026, 11, 31, 23, 50));
+  vi.advanceTimersByTime(10_000);
+  expect(text("[data-next]")).toBe("Today<b>Party");
+  vi.setSystemTime(new Date(2027, 0, 2, 8, 1));
+  vi.advanceTimersByTime(10_000);
+  expect(text("[data-next]")).toBe("Nothing coming up");
+  show(null);
+  expect(visible("[data-next]")).toBe(false);
+  expect(body.querySelectorAll("[data-days] [data-open]")).toHaveLength(0);
 });

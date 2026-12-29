@@ -7,6 +7,7 @@ use serde::Serialize;
 use tauri::{AppHandle, State, WebviewWindow};
 
 use upcycle_agent::app::Services;
+use upcycle_agent::application::calendar::CalendarStatus;
 use upcycle_agent::application::invitation::Invitation;
 use upcycle_agent::domain::config::{AgentConfig, THEMES};
 use upcycle_agent::domain::tasks::Task;
@@ -99,6 +100,22 @@ pub fn remove_task(services: State<Services>, id: u32) -> Result<(), String> {
 #[tauri::command]
 pub fn remove_done_tasks(services: State<Services>) -> Result<(), String> {
     services.tasks.remove_done().map_err(message)
+}
+
+#[tauri::command]
+pub fn calendar_status(services: State<Services>) -> CalendarStatus {
+    services.calendar.status()
+}
+
+/// Away from the window's own thread, which would freeze during the download.
+#[tauri::command(async)]
+pub fn connect_calendar(services: State<Services>, address: String) -> Result<(), String> {
+    services.calendar.connect(&address).map_err(message)
+}
+
+#[tauri::command]
+pub fn disconnect_calendar(services: State<Services>) -> Result<(), String> {
+    services.calendar.disconnect().map_err(message)
 }
 
 #[tauri::command]

@@ -1,3 +1,4 @@
+import { CalendarAddress } from "./CalendarAddress";
 import { iconNames, iconSvg } from "../../../panel/src/core/icons";
 import { getWidget } from "../../../panel/src/core/registry";
 import {
@@ -95,6 +96,7 @@ export function Inspector({ config, widget, onConfig, onWidget, onRemove }: Prop
         />
       )}
       {widget.widget === "tasks" && <Tasks />}
+      {widget.widget === "calendar" && <CalendarAddress />}
       {widget.widget === "processes" && (
         <fieldset>
           <legend>From the phone</legend>
