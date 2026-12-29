@@ -37,7 +37,9 @@ export const buttonWidget: WidgetDefinition = {
       button.classList.add("is-busy");
       try {
         await ctx.api.runAction(action.id);
-        ctx.toast(action.kind === "url" ? `Opening ${action.label} in your browser…` : `Opening ${action.label} on your PC…`);
+        if (action.kind === "url") ctx.toast(`Opening ${action.label} in your browser…`);
+        else if (action.kind === "keys") ctx.toast(`Pressed ${action.label} on your PC`);
+        else ctx.toast(`Opening ${action.label} on your PC…`);
       } catch (err) {
         ctx.toast(err instanceof Error ? err.message : "Could not run the action", "error");
       } finally {

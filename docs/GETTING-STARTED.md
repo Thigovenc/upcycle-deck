@@ -62,7 +62,18 @@ A paired phone uses the cable when it opens with one plugged in, and goes back t
 
 ## Build your panel
 
-In the editor's window you add, move and resize widgets on a phone that shows the real panel, create pages, and choose what each button opens. **Save** (Ctrl+S) shows it on every open panel right away.
+In the editor's window you add, move and resize widgets on a phone that shows the real panel, create pages, and choose what each button does. **Save** (Ctrl+S) shows it on every open panel right away.
+
+### Buttons
+
+Add a **Button**, click **New shortcut** and choose what it does: open a program, open a website or press **Keys**, such as Ctrl+Shift+M to mute yourself in a call.
+
+The keys go to the window you are using on the PC, as if you had pressed them there. Good to know:
+
+- Letters, digits, F1 to F24, the arrows and keys such as Enter work, alone or with Ctrl, Alt, Shift and Win. Punctuation doesn't.
+- F13 to F24 are on almost no keyboard, so they are good for shortcuts you create in other programs, such as OBS.
+- Windows doesn't let programs press Win+L or Ctrl+Alt+Delete. It also ignores the keys, without a warning, when the window you are using runs as administrator.
+- On Linux it needs `xdotool`. With Wayland, only programs that still use X11 get the keys.
 
 ### System
 
@@ -128,14 +139,15 @@ On first start the agent writes its configuration to:
 - Windows: `%APPDATA%\upcycle-deck\config.json`
 - Linux: `~/.config/upcycle-deck/config.json`
 
-Edit the `actions` list and restart the agent. Two kinds exist today:
+Edit the `actions` list and restart the agent. Three kinds exist today:
 
 ```json
 { "id": "files", "label": "Files", "icon": "folder", "type": "app", "command": "explorer.exe" },
-{ "id": "twitch", "label": "Twitch", "icon": "globe", "type": "url", "url": "https://twitch.tv" }
+{ "id": "twitch", "label": "Twitch", "icon": "globe", "type": "url", "url": "https://twitch.tv" },
+{ "id": "mute", "label": "Mute", "icon": "mic", "type": "keys", "keys": "Ctrl+Shift+M" }
 ```
 
-Icons: `folder`, `chart`, `calculator`, `globe`, `terminal`, `play`. The phone only ever sends an action's `id`; the command itself never leaves the PC. The visual editor writes this same file.
+Icons: `folder`, `chart`, `calculator`, `globe`, `terminal`, `play`, `keyboard`, `mic`. The phone only ever sends an action's `id`; the command or the keys never leave the PC. The visual editor writes this same file.
 
 ### Add pages
 

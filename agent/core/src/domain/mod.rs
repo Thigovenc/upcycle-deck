@@ -1,6 +1,7 @@
 pub mod action;
 pub mod config;
 pub mod device;
+pub mod keys;
 pub mod layout;
 pub mod media;
 pub mod pomodoro;

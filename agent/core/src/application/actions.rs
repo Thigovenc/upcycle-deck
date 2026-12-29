@@ -15,7 +15,7 @@ pub struct ActionService {
 pub enum RunActionError {
     #[error("no action with id '{0}'")]
     NotFound(String),
-    #[error("Couldn't open {label}: {source}")]
+    #[error("{label} didn't work: {source}")]
     Failed {
         label: String,
         #[source]

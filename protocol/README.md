@@ -32,8 +32,8 @@ Over a USB cable the agent is always at `127.0.0.1:8765` on the phone, whatever 
 | --- | --- |
 | `GET /pair` | A form for the pairing code. |
 | `GET /pair?code=…&name=…` | Pairs the device: `303` to `/panel/` with the key, or `403` if the code is wrong, used or expired. |
-| `GET /api/config` | Theme, layout, the public view of each action (`id`, `label`, `icon`, `kind`) and the `revision` they add up to. A panel that hears another revision on the stream asks again. Commands never leave the PC. |
-| `POST /api/actions/{id}/run` | Runs an action. `204` on success, `404` for an unknown id, `500` with `{ "error": "…" }` if it could not start. |
+| `GET /api/config` | Theme, layout, the public view of each action (`id`, `label`, `icon`, and `kind`: `app`, `url` or `keys`) and the `revision` they add up to. A panel that hears another revision on the stream asks again. Commands and keys never leave the PC. |
+| `POST /api/actions/{id}/run` | Runs an action. `204` on success, `404` for an unknown id, `500` with `{ "error": "…" }` if it did not work. |
 | `POST /api/pomodoro/{command}` | `start`, `pause`, `skip` or `reset` the timer. `204`, or `400` for anything else. The new state arrives on the stream. |
 | `PUT /api/water/{period}` | Marks the water of the `morning`, `afternoon` or `evening` as drunk; `DELETE` takes the mark back. `204`, or `400` for another period. |
 | `POST /api/breaks/restart` | The person got up, so the time sitting counts from the beginning. `204`. |

@@ -70,4 +70,6 @@ pub trait WaterRepository: Send + Sync {
 pub enum RunError {
     #[error("'{target}' {reason}")]
     Start { target: String, reason: String },
+    #[error("{0}")]
+    Press(String),
 }

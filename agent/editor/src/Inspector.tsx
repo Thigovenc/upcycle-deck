@@ -1,6 +1,17 @@
 import { iconNames, iconSvg } from "../../../panel/src/core/icons";
 import { getWidget } from "../../../panel/src/core/registry";
-import { type Action, type Config, fullUrl, newActionId, type WidgetPlacement, withoutAction } from "./config";
+import {
+  type Action,
+  type Config,
+  fullUrl,
+  HELD_KEYS,
+  KEYS,
+  newActionId,
+  readKeys,
+  type WidgetPlacement,
+  withoutAction,
+  writeKeys,
+} from "./config";
 import { Tasks } from "./Tasks";
 
 interface Props {
@@ -140,7 +151,7 @@ function ActionForm({ action, onChange }: { action: Action; onChange: (next: Act
   const { id, label, icon } = action;
   return (
     <fieldset>
-      <legend>What it opens</legend>
+      <legend>What it does</legend>
       <label>
         Name
         <input value={label} onChange={(e) => onChange({ ...action, label: e.target.value })} />
@@ -169,8 +180,15 @@ function ActionForm({ action, onChange }: { action: Action; onChange: (next: Act
         >
           Website
         </button>
+        <button
+          aria-pressed={action.type === "keys"}
+          onClick={() => action.type !== "keys" && onChange({ id, label, icon, type: "keys", keys: "" })}
+        >
+          Keys
+        </button>
       </div>
-      {action.type === "url" ? (
+      {action.type === "keys" && <KeysFields keys={action.keys} onChange={(keys) => onChange({ ...action, keys })} />}
+      {action.type === "url" && (
         <label>
           Address
           <input
@@ -180,7 +198,8 @@ function ActionForm({ action, onChange }: { action: Action; onChange: (next: Act
             onBlur={(e) => onChange({ ...action, url: fullUrl(e.target.value) })}
           />
         </label>
-      ) : (
+      )}
+      {action.type === "app" && (
         <>
           <label>
             Program
@@ -204,5 +223,31 @@ function ActionForm({ action, onChange }: { action: Action; onChange: (next: Act
         </>
       )}
     </fieldset>
+  );
+}
+
+function KeysFields({ keys, onChange }: { keys: string; onChange: (next: string) => void }) {
+  const { held, key } = readKeys(keys);
+  const toggle = (name: string) => (held.includes(name) ? held.filter((other) => other !== name) : [...held, name]);
+  return (
+    <>
+      <div className="choice" role="group" aria-label="Keys to hold">
+        {HELD_KEYS.map((name) => (
+          <button key={name} aria-pressed={held.includes(name)} onClick={() => onChange(writeKeys(toggle(name), key))}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <label>
+        Key
+        <select value={key} onChange={(e) => onChange(writeKeys(held, e.target.value))}>
+          <option value="">Choose a key</option>
+          {KEYS.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+      </label>
+      <p>Pressed in the window you are using on the PC.</p>
+    </>
   );
 }
