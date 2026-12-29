@@ -10,6 +10,7 @@ src/
     base.css          Layout and card frame, built only from tokens
     <theme>/          One theme per folder: theme.json and tokens.css (see themes/README.md)
   main.ts
+tests/                Tests, in the same folders as src/
 ```
 
 Each widget declares its grid size, its title and the stream topics it listens to (`needs`). Widgets only use theme tokens, never fixed colors.

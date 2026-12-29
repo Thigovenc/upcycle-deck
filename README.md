@@ -13,9 +13,9 @@ Turn that Android sitting in a drawer into a desk panel and a shortcut deck for 
 
 ---
 
-> 🚧 **Early preview.** The panel, the visual editor, the widgets and the five themes below already work, over Wi‑Fi or a USB cable. The connection is encrypted and only devices you paired can use it. So far it was tried on Windows and on the Android emulator; tests on real phones and on Linux come next.
+> 🚧 **Early preview.** The panel, the visual editor, the widgets and the five themes below already work, over Wi‑Fi or a USB cable. The connection is encrypted and only devices you paired can use it. So far it was tried on Windows, with a real phone and the Android emulator; Linux comes next.
 >
-> **Want to try it?** There is nothing to download yet: [Getting started](docs/GETTING-STARTED.md) shows how to build it, start it and pair your phone.
+> **Want to try it?** There is nothing to download yet: [Getting started](docs/GETTING-STARTED.md) shows how to build it, and the [user guide](docs/USER-GUIDE.md) how to install and use it.
 
 ## Why "upcycle"?
 
@@ -107,8 +107,8 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
 - [ ] **Phase 5 · Release** (in progress)
   - [x] Terminal, Minimal and E-ink themes, and the theme guide
   - [x] Page templates
-  - [ ] Windows installer and APK, tested on a real phone
-  - [ ] User guide
+  - [x] Windows installer and APK, tried on a real phone
+  - [x] User guide
   - [ ] First version in GitHub Releases
 
 After the MVP: a page with the clock and the phone's battery, iOS, macOS, a theme editor, weather and integrations (OBS, Discord, Home Assistant).
