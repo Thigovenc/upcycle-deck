@@ -57,6 +57,10 @@ const sampleConnection = (pomodoro: Pomodoro, wellness: Wellness, { can_end }: P
       const track = { title: "Song title", artist: "Artist", playing: true, can_next: true, can_previous: true, cover: null };
       handler({ type: topic, track, volume: { level: 60, muted: false } });
     }
+    if (topic === "tasks") {
+      const texts = ["Buy coffee", "Call the bank", "Study for an hour", "Water the plants"];
+      handler({ type: topic, tasks: texts.map((text, i) => ({ id: i, text, done: i === 3 })) });
+    }
     if (topic === "stats.disks") {
       const disk = (name: string, used: number, total: number) => ({ name, used: used * GB, total: total * GB });
       handler({ type: topic, disks: [disk("C:", 310, 476), disk("D:", 870, 931)] });

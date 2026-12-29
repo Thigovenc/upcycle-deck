@@ -60,6 +60,10 @@ export class AgentApi {
     return this.send(muted ? "PUT" : "DELETE", "/api/volume/mute");
   }
 
+  markTask(id: number, done: boolean): Promise<void> {
+    return this.send(done ? "PUT" : "DELETE", `/api/tasks/${id}/done`);
+  }
+
   private async send(method: string, path: string): Promise<void> {
     const res = await fetch(this.base + path, { method });
     if (res.status === 401) throw new NotPairedError();

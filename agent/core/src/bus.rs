@@ -9,6 +9,7 @@ use crate::domain::media::MediaState;
 use crate::domain::pomodoro::PomodoroView;
 use crate::domain::processes::TopPrograms;
 use crate::domain::stats::{CpuSnapshot, DisksSnapshot, MemorySnapshot, NetworkSnapshot};
+use crate::domain::tasks::Task;
 use crate::domain::wellness::{BreakView, Period};
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -26,6 +27,8 @@ pub enum Event {
     Processes(TopPrograms),
     #[serde(rename = "media")]
     Media(MediaState),
+    #[serde(rename = "tasks")]
+    Tasks { tasks: Vec<Task> },
     #[serde(rename = "theme")]
     Theme { id: String },
     /// The pages or the buttons changed; panels ask for them again.
@@ -58,6 +61,7 @@ impl Event {
             Event::Network(_) => "stats.network",
             Event::Processes(_) => "stats.processes",
             Event::Media(_) => "media",
+            Event::Tasks { .. } => "tasks",
             Event::Theme { .. } => "theme",
             Event::Layout { .. } => "layout",
             Event::Pomodoro { .. } => "pomodoro",

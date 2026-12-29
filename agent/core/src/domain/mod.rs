@@ -6,4 +6,5 @@ pub mod media;
 pub mod pomodoro;
 pub mod processes;
 pub mod stats;
+pub mod tasks;
 pub mod wellness;

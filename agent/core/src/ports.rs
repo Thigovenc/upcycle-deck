@@ -7,6 +7,7 @@ use crate::domain::config::AgentConfig;
 use crate::domain::device::PairedDevice;
 use crate::domain::media::{MediaCommand, MediaState};
 use crate::domain::processes::Process;
+use crate::domain::tasks::TaskList;
 use crate::domain::wellness::WaterDay;
 
 /// Reads one thing about this computer. Takes `&mut self` because many compare with the previous reading.
@@ -51,6 +52,12 @@ pub trait ConfigRepository: Send + Sync {
 pub trait DeviceRepository: Send + Sync {
     fn load(&self) -> anyhow::Result<Vec<PairedDevice>>;
     fn save(&self, devices: &[PairedDevice]) -> anyhow::Result<()>;
+}
+
+/// Keeps the to-do list.
+pub trait TaskRepository: Send + Sync {
+    fn load(&self) -> anyhow::Result<TaskList>;
+    fn save(&self, list: &TaskList) -> anyhow::Result<()>;
 }
 
 /// Remembers the water marked today.

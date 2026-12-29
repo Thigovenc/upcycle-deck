@@ -139,6 +139,11 @@ body {
   --accent: var(--color-media);
 }
 
+.card[data-accent="tasks"],
+.card[data-accent="calendar"] {
+  --accent: var(--color-calendar);
+}
+
 .card[data-accent="pomodoro"] {
   --accent: var(--color-focus);
 }
@@ -310,6 +315,28 @@ body {
 .push:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+/* A box to tick, inside a button with aria-pressed. */
+.check {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+  color: var(--color-text);
+  background: var(--color-surface-alt);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: calc(var(--radius-card) * 0.5);
+}
+
+.check svg {
+  display: block;
+  width: 100%;
+  visibility: hidden;
+}
+
+[aria-pressed="true"] > .check svg {
+  visibility: visible;
 }
 
 .chart {

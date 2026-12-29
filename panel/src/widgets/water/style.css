@@ -28,27 +28,6 @@
   background: var(--color-wellness);
 }
 
-.water__check {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  padding: 2px;
-  color: var(--color-text);
-  background: var(--color-surface-alt);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: calc(var(--radius-card) * 0.5);
-}
-
-.water__check svg {
-  display: block;
-  width: 100%;
-  visibility: hidden;
-}
-
-.water__part[aria-pressed="true"] svg {
-  visibility: visible;
-}
-
 .water__amount {
   margin-left: auto;
   font-weight: 400;

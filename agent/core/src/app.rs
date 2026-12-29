@@ -13,6 +13,7 @@ use clap::Parser;
 use crate::adapters::adb::{self, PHONE_PORT};
 use crate::adapters::json_config::JsonConfigRepository;
 use crate::adapters::json_devices::JsonDeviceRepository;
+use crate::adapters::json_tasks::JsonTaskRepository;
 use crate::adapters::json_water::JsonWaterRepository;
 use crate::adapters::mdns::Announcement;
 use crate::adapters::media::SystemMedia;
@@ -29,6 +30,7 @@ use crate::application::media::MediaService;
 use crate::application::pairing::PairingService;
 use crate::application::pomodoro::PomodoroService;
 use crate::application::processes::ProcessService;
+use crate::application::tasks::TaskService;
 use crate::application::wellness::WellnessService;
 use crate::bus::{Event, EventBus};
 use crate::console::{Console, HELP};
@@ -63,6 +65,7 @@ pub struct Args {
 pub struct Services {
     pub configs: Arc<ConfigService>,
     pub inviter: Arc<Inviter>,
+    pub tasks: Arc<TaskService>,
 }
 
 /// Starts the agent and serves phones until Ctrl+C. With a `window`, it gets the services as soon as
@@ -107,6 +110,9 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
     ));
     tokio::spawn(media.clone().run());
 
+    let tasks = JsonTaskRepository::new(repo.path().with_file_name("tasks.json"));
+    let tasks = Arc::new(TaskService::load(Arc::new(tasks), bus.clone())?);
+
     let pomodoro = Arc::new(PomodoroService::new(configs.clone(), bus.clone()));
     tokio::spawn({
         let pomodoro = pomodoro.clone();
@@ -138,6 +144,7 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
         wellness,
         processes,
         media,
+        tasks: tasks.clone(),
     };
     let ip = if args.lan {
         IpAddr::V4(Ipv4Addr::UNSPECIFIED)
@@ -183,7 +190,11 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
     std::thread::spawn(move || console.run(std::io::stdin().lock()));
 
     if let Some(window) = window {
-        window(Services { configs, inviter });
+        window(Services {
+            configs,
+            inviter,
+            tasks,
+        });
     }
 
     let handle = Handle::new();
