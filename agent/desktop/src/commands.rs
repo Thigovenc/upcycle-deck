@@ -9,6 +9,7 @@ use tauri::{AppHandle, State, WebviewWindow};
 use upcycle_agent::app::Services;
 use upcycle_agent::application::invitation::Invitation;
 use upcycle_agent::domain::config::{AgentConfig, THEMES};
+use upcycle_agent::domain::tasks::Task;
 
 /// The editor has changes that were not saved.
 #[derive(Default)]
@@ -73,6 +74,31 @@ pub fn devices(services: State<Services>) -> Vec<Device> {
 #[tauri::command]
 pub fn forget_device(services: State<Services>, id: String) -> Result<(), String> {
     services.inviter.pairing.forget(&id).map(|_| ()).map_err(message)
+}
+
+#[tauri::command]
+pub fn tasks(services: State<Services>) -> Vec<Task> {
+    services.tasks.tasks()
+}
+
+#[tauri::command]
+pub fn add_task(services: State<Services>, text: String) -> Result<(), String> {
+    services.tasks.add(&text).map_err(message)
+}
+
+#[tauri::command]
+pub fn mark_task(services: State<Services>, id: u32, done: bool) -> Result<(), String> {
+    services.tasks.mark(id, done).map_err(message)
+}
+
+#[tauri::command]
+pub fn remove_task(services: State<Services>, id: u32) -> Result<(), String> {
+    services.tasks.remove(id).map_err(message)
+}
+
+#[tauri::command]
+pub fn remove_done_tasks(services: State<Services>) -> Result<(), String> {
+    services.tasks.remove_done().map_err(message)
 }
 
 #[tauri::command]

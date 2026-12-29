@@ -134,6 +134,18 @@ export interface MediaState {
   volume: { level: number; muted: boolean } | null;
 }
 
+export interface Task {
+  id: number;
+  text: string;
+  done: boolean;
+}
+
+/** Sent on subscribing and whenever the list changes. */
+export interface TasksState {
+  type: "tasks";
+  tasks: Task[];
+}
+
 /** Every message the agent can push over the stream. */
 export type StreamEvent =
   | CpuStats
@@ -146,4 +158,5 @@ export type StreamEvent =
   | PomodoroState
   | WaterState
   | BreaksState
-  | MediaState;
+  | MediaState
+  | TasksState;

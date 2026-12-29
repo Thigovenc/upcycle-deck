@@ -6,4 +6,5 @@ pub mod media;
 pub mod pairing;
 pub mod pomodoro;
 pub mod processes;
+pub mod tasks;
 pub mod wellness;

@@ -138,6 +138,14 @@ legend { padding: 0 6px; font-weight: 600; }
 .icons button { min-width: 0; padding: 0; aspect-ratio: 1; display: grid; place-items: center; }
 .icons svg { width: 18px; height: 18px; pointer-events: none; }
 .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tasks-list form { display: flex; gap: 6px; }
+.tasks-list form button { flex: none; }
+.tasks-list ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tasks-list li { display: flex; align-items: center; gap: 6px; }
+.tasks-list li label { flex: 1; min-width: 0; }
+.tasks-list li span { min-width: 0; overflow-wrap: anywhere; }
+.tasks-list li button { flex: none; padding: 2px 9px; }
+.inspector .tasks-list p[role="alert"] { color: var(--red); }
 .danger { margin-top: auto; color: var(--red); }
 
 .phones {

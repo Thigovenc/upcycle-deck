@@ -1,6 +1,7 @@
 import { iconNames, iconSvg } from "../../../panel/src/core/icons";
 import { getWidget } from "../../../panel/src/core/registry";
 import { type Action, type Config, fullUrl, newActionId, type WidgetPlacement, withoutAction } from "./config";
+import { Tasks } from "./Tasks";
 
 interface Props {
   config: Config;
@@ -82,6 +83,7 @@ export function Inspector({ config, widget, onConfig, onWidget, onRemove }: Prop
           onChange={(wellness) => onConfig({ ...config, wellness })}
         />
       )}
+      {widget.widget === "tasks" && <Tasks />}
       {widget.widget === "processes" && (
         <fieldset>
           <legend>From the phone</legend>

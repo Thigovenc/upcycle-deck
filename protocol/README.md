@@ -42,6 +42,7 @@ Over a USB cable the agent is always at `127.0.0.1:8765` on the phone, whatever 
 | `GET /api/media/cover` | The picture of what is playing, or `404`. |
 | `PUT /api/volume/{level}` | Sets the volume of the PC, from `0` to `100`. `204`. |
 | `PUT /api/volume/mute` | Silences the PC; `DELETE` brings the sound back. `204`. |
+| `PUT /api/tasks/{id}/done` | Marks a task as done; `DELETE` takes the mark back. `204`, or `404` if it is not on the list any more. Tasks are written and removed only on the PC. |
 | `GET /panel/*` | The panel's files. Public: they hold no data. |
 
 There is no way to change the configuration over the network, on purpose: it says which programs the buttons start. Only the editor and the terminal on the PC can.
@@ -82,8 +83,11 @@ The phone says which topics it wants; the agent then sends only those.
 
 // agent → phone, right after subscribing to "media" and whenever something in it changes
 { "type": "media", "track": { "title": "Song", "artist": "Band", "playing": true, "can_next": true, "can_previous": false, "cover": "9c1e0b7a52d4f836" }, "volume": { "level": 40, "muted": false } }
+
+// agent → phone, right after subscribing to "tasks" and whenever the list changes
+{ "type": "tasks", "tasks": [{ "id": 1, "text": "Buy coffee", "done": false }] }
 ```
 
-CPU values are percentages from 0 to 100 with one decimal. Memory and disks are in bytes, and the network in bytes per second. Each program adds up all its processes, and is ranked by its share of the processor or of the memory, whichever is larger. The agent keeps the Pomodoro and the phone only counts down between messages. `phase` is `focus`, `short_break` or `long_break`; `done` counts the focus sessions since the last long break; `finished` is true only when the previous phase has just run out, so panels call for attention. `breaks` works the same way: `left_ms` stays at 0 until the person gets up. In `media`, `track` is `null` when no player is open and `volume` is `null` when there is nothing to play sound on; `cover` changes with the picture, so panels know when to ask for it again. Future topics: `stats.gpu`, `ai.usage`, `calendar`, `tasks`.
+CPU values are percentages from 0 to 100 with one decimal. Memory and disks are in bytes, and the network in bytes per second. Each program adds up all its processes, and is ranked by its share of the processor or of the memory, whichever is larger. The agent keeps the Pomodoro and the phone only counts down between messages. `phase` is `focus`, `short_break` or `long_break`; `done` counts the focus sessions since the last long break; `finished` is true only when the previous phase has just run out, so panels call for attention. `breaks` works the same way: `left_ms` stays at 0 until the person gets up. In `media`, `track` is `null` when no player is open and `volume` is `null` when there is nothing to play sound on; `cover` changes with the picture, so panels know when to ask for it again. `tasks` always brings the whole list, in the order it was written. Future topics: `stats.gpu`, `ai.usage`, `calendar`.
 
 TypeScript types will be generated from the Rust structs with `ts-rs`; today they live in `panel/src/core/types.ts`.

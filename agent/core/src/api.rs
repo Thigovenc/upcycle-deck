@@ -9,6 +9,7 @@
 //! - `POST /api/media/{command}`   play or pause, next or previous
 //! - `GET  /api/media/cover`       picture of what is playing
 //! - `PUT  /api/volume/{level}`    from 0 to 100; `PUT` and `DELETE /api/volume/mute` silence it and back
+//! - `PUT  /api/tasks/{id}/done`  mark a task as done; `DELETE` takes it back
 //! - `GET  /api/stream`            WebSocket: `{"type":"subscribe","topics":[...]}`, then live events
 //! - `GET  /pair`                 a form for the code; also what the app opens to check the certificate first
 //! - `GET  /pair?code=&name=`      exchange a pairing code for this device's key, kept in a cookie
@@ -39,10 +40,12 @@ use crate::application::media::MediaService;
 use crate::application::pairing::{PairError, PairingService};
 use crate::application::pomodoro::PomodoroService;
 use crate::application::processes::{EndError, ProcessService};
+use crate::application::tasks::TaskService;
 use crate::application::wellness::WellnessService;
 use crate::bus::EventBus;
 use crate::domain::media::MediaCommand;
 use crate::domain::pomodoro::Command;
+use crate::domain::tasks::TaskError;
 use crate::domain::wellness::Period;
 
 #[derive(Clone)]
@@ -55,6 +58,7 @@ pub struct AppState {
     pub wellness: Arc<WellnessService>,
     pub processes: Arc<ProcessService>,
     pub media: Arc<MediaService>,
+    pub tasks: Arc<TaskService>,
 }
 
 /// The app sets the same cookie from the key it keeps.
@@ -76,6 +80,7 @@ pub fn router(state: AppState, panel_dir: Option<PathBuf>) -> Router {
         .route("/api/media/{command}", post(media))
         .route("/api/volume/mute", put(mute).delete(unmute))
         .route("/api/volume/{level}", put(volume))
+        .route("/api/tasks/{id}/done", put(finish_task).delete(reopen_task))
         .route("/api/stream", get(stream))
         .route_layer(middleware::from_fn_with_state(state.clone(), require_paired_device))
         .route("/", get(|| async { Redirect::temporary("/panel/") }))
@@ -282,6 +287,26 @@ async fn cover(State(state): State<AppState>) -> Response {
     (headers, cover.bytes.clone()).into_response()
 }
 
+async fn finish_task(State(state): State<AppState>, Path(id): Path<u32>) -> Response {
+    mark_task(&state, id, true)
+}
+
+async fn reopen_task(State(state): State<AppState>, Path(id): Path<u32>) -> Response {
+    mark_task(&state, id, false)
+}
+
+fn mark_task(state: &AppState, id: u32, done: bool) -> Response {
+    let Err(cause) = state.tasks.mark(id, done) else {
+        return StatusCode::NO_CONTENT.into_response();
+    };
+    if let Some(error) = cause.downcast_ref::<TaskError>() {
+        return (StatusCode::NOT_FOUND, Json(json!({ "error": error.to_string() }))).into_response();
+    }
+    tracing::error!(cause = format!("{cause:#}"), "could not save the tasks");
+    let error = Json(json!({ "error": "The PC could not save it." }));
+    (StatusCode::INTERNAL_SERVER_ERROR, error).into_response()
+}
+
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
 enum ClientMessage {
@@ -315,6 +340,7 @@ async fn forward_events(socket: WebSocket, state: AppState, device: String) {
                             state.wellness.water_event(),
                             state.wellness.break_event(),
                             state.media.event(),
+                            state.tasks.event(),
                         ];
                         for event in now {
                             if !topics.contains(event.topic()) || before.contains(event.topic()) {
@@ -367,6 +393,7 @@ mod tests {
     use crate::application::pairing::tests::service as pairing_service;
     use crate::application::pomodoro::tests::service as pomodoro_service;
     use crate::application::processes::tests::service as process_service;
+    use crate::application::tasks::tests::service as task_service;
     use crate::application::wellness::tests::service as wellness_service;
     use crate::bus::Event;
     use crate::domain::stats::CpuSnapshot;
@@ -384,6 +411,7 @@ mod tests {
                 wellness: Arc::new(wellness_service(bus.clone())),
                 processes: Arc::new(process_service(bus.clone(), false)),
                 media: Arc::new(media_service(bus.clone())),
+                tasks: Arc::new(task_service(bus.clone())),
                 bus,
                 pairing: Arc::new(pairing_service()),
             },
@@ -420,6 +448,7 @@ mod tests {
             Request::get("/api/media/cover"),
             Request::put("/api/volume/10"),
             Request::put("/api/volume/mute"),
+            Request::put("/api/tasks/1/done"),
             Request::get("/api/stream"),
             Request::get("/api/config").header("cookie", "upcycle_key=wrong"),
         ] {
@@ -621,6 +650,27 @@ mod tests {
         assert_eq!(res.status(), StatusCode::NO_CONTENT);
         let shown = serde_json::to_value(state.media.event()).unwrap();
         assert_eq!(shown["volume"]["muted"], json!(false));
+    }
+
+    #[tokio::test]
+    async fn marks_tasks_but_does_not_write_them() {
+        let (state, _) = state();
+        let cookie = paired(&state);
+        state.tasks.add("Buy coffee").unwrap();
+        let app = router(state.clone(), None);
+        for (request, expected, done) in [
+            (Request::put("/api/tasks/1/done"), StatusCode::NO_CONTENT, true),
+            (Request::put("/api/tasks/2/done"), StatusCode::NOT_FOUND, true),
+            (Request::delete("/api/tasks/1/done"), StatusCode::NO_CONTENT, false),
+            (Request::delete("/api/tasks/1"), StatusCode::NOT_FOUND, false),
+            (Request::post("/api/tasks"), StatusCode::NOT_FOUND, false),
+        ] {
+            let request = request.header("cookie", &cookie).body(Body::empty()).unwrap();
+            assert_eq!(app.clone().oneshot(request).await.unwrap().status(), expected);
+            let shown = serde_json::to_value(state.tasks.event()).unwrap();
+            let task = json!({ "id": 1, "text": "Buy coffee", "done": done });
+            assert_eq!(shown, json!({ "type": "tasks", "tasks": [task] }));
+        }
     }
 
     #[tokio::test]

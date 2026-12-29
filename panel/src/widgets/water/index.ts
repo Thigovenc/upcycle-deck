@@ -1,4 +1,5 @@
 import "./style.css";
+import { CHECK } from "../../core/icons";
 import type { WidgetDefinition } from "../../core/registry";
 import type { DayPeriod } from "../../core/types";
 
@@ -7,8 +8,6 @@ const PERIODS: [DayPeriod, string][] = [
   ["afternoon", "Afternoon"],
   ["evening", "Evening"],
 ];
-const CHECK =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l5 5L19 7"/></svg>';
 
 /** 2000 → "2 L", 670 → "670 ml" */
 export function amount(ml: number): string {
@@ -30,7 +29,7 @@ export const waterWidget: WidgetDefinition = {
         ${PERIODS.map(
           ([id, name]) => `
         <button type="button" class="push water__part" data-period="${id}" aria-pressed="false" disabled>
-          <span class="water__check" aria-hidden="true">${CHECK}</span>
+          <span class="check" aria-hidden="true">${CHECK}</span>
           <span>${name}</span>
           <span class="water__amount"></span>
         </button>`,

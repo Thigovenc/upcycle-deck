@@ -37,7 +37,7 @@ Less e-waste, more use out of what you already own.
 | 🎵 **Media** | What's playing (Spotify, YouTube Music or any player), with cover art and controls |
 | 🤖 **AI** | Claude Code and Codex quota usage and reset times, plus your open sessions |
 | ⏱️ **Focus** | The Pomodoro timer, on a page of its own |
-| 📅 **Today** | To-do list and upcoming calendar events |
+| 📅 **Today** | To-do list, written on the PC and marked off on the phone, next to the month |
 | 💧 **Wellness** | Your daily water goal, marked off in the morning, afternoon and evening, and reminders to get up from the chair |
 | 🎛️ **Deck** | Buttons that open apps and websites, send keyboard shortcuts and control media |
 | 🕐 **Desk** | Clock, date and the phone's own battery |
@@ -99,7 +99,9 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
   - [x] System: processor, memory, disks, network and top processes
   - [ ] System: graphics card, temperatures and ping
   - [x] Media: what is playing, its controls and the volume
-  - [ ] AI, today and deck
+  - [x] Today: to-do list and calendar
+  - [ ] Today: events from an online calendar
+  - [ ] AI and deck
 - [ ] **Phase 5 · Release:** Terminal, Minimal and E-ink themes, theme guide, templates, installers and APK in GitHub Releases
 
 After the MVP: iOS, macOS, a theme editor, weather and integrations (OBS, Discord, Home Assistant).

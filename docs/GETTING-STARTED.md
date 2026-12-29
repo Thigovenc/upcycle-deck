@@ -89,6 +89,13 @@ It shows what the PC is playing, in a player or in the browser, with buttons to 
 
 On Linux it needs `playerctl` for the player, and `wpctl`, which comes with PipeWire, for the volume. Covers that are on the web, as Spotify's are, don't show up there.
 
+### Today
+
+A new configuration comes with a **Today** page. If yours is older, add a page and then **Tasks** and **Calendar**.
+
+- **Tasks:** click the widget in the editor and write your tasks on the right. They are saved right away, without the **Save** button. On the phone, tap a task to mark it as done, and again to take it back. Done tasks stay on the list until you remove them in the editor.
+- **Calendar:** the month, with today marked. The arrows change the month, and tapping its name comes back. It uses the phone's own date, so check the phone's clock and time zone if the day is wrong. It doesn't show events yet.
+
 ### Pomodoro
 
 A new configuration comes with a **Focus** page. If yours is older, click **Add page** and then **Pomodoro**.
