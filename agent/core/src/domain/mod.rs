@@ -1,4 +1,5 @@
 pub mod action;
+pub mod ai;
 pub mod config;
 pub mod device;
 pub mod keys;

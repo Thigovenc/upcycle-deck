@@ -25,8 +25,8 @@ core/                 The agent itself (library + `upcycle-agent` binary, for th
     domain/           Action, Keys, Layout, AgentConfig, Pomodoro, WaterDay, BreakTimer, CpuSnapshot and the other readings, PairedDevice: rules, no I/O
     ports.rs          Traits the application depends on (StatsSource, ProcessControl, MediaControl, ActionRunner, ConfigRepository, DeviceRepository, WaterRepository, TaskRepository)
     application/      Use cases: run an action, collect readings, pair devices, change the configuration, run the Pomodoro, water and breaks, keep the tasks
-    adapters/         sysinfo readings, graphics card, ping, player and volume, system action runner, keyboard, JSON config, device, water and task files, TLS certificate, mDNS announcement, USB cable (adb)
-    bus.rs            Event topics (stats.cpu, stats.memory, stats.disks, stats.network, stats.gpu, stats.ping, stats.processes, theme, layout, pomodoro, water, breaks, media, tasks)
+    adapters/         sysinfo readings, graphics card, ping, Claude Code sessions, player and volume, system action runner, keyboard, JSON config, device, water and task files, TLS certificate, mDNS announcement, USB cable (adb)
+    bus.rs            Event topics (stats.cpu, stats.memory, stats.disks, stats.network, stats.gpu, stats.ping, stats.processes, ai.sessions, theme, layout, pomodoro, water, breaks, media, tasks)
     api.rs            Inbound adapter: REST, WebSocket, /pair, /panel/
     console.rs        Inbound adapter: QR code and commands in the terminal
     app.rs            Composition root: picks the adapters and wires everything

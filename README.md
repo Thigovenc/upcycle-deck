@@ -35,7 +35,7 @@ Less e-waste, more use out of what you already own.
 | --- | --- |
 | 🖥️ **System** | CPU, GPU, temperatures, RAM, VRAM, disks, network, ping, top processes and volume |
 | 🎵 **Media** | What's playing (Spotify, YouTube Music or any player), with cover art and controls |
-| 🤖 **AI** | Claude Code and Codex quota usage and reset times, plus your open sessions |
+| 🤖 **AI** | Your open Claude Code sessions and which ones need you; later, quota usage and reset times |
 | ⏱️ **Focus** | The Pomodoro timer, on a page of its own |
 | 📅 **Today** | To-do list, written on the PC and marked off on the phone, next to the month |
 | 💧 **Wellness** | Your daily water goal, marked off in the morning, afternoon and evening, and reminders to get up from the chair |
@@ -103,7 +103,8 @@ tools/      Helper scripts (for example, the one that renders the demo GIF)
   - [x] Today: to-do list and calendar
   - [ ] Today: events from an online calendar
   - [x] Deck: keyboard shortcuts
-  - [ ] AI
+  - [x] AI: open Claude Code sessions
+  - [ ] AI: quota usage and reset times, and Codex
 - [ ] **Phase 5 · Release:** Terminal, Minimal and E-ink themes, theme guide, templates, installers and APK in GitHub Releases
 
 After the MVP: iOS, macOS, a theme editor, weather and integrations (OBS, Discord, Home Assistant).

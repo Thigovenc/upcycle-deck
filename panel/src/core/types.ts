@@ -161,6 +161,19 @@ export interface TasksState {
   tasks: Task[];
 }
 
+export interface AiSession {
+  name: string;
+  state: "waiting" | "busy" | "idle";
+  /** For how long it has been like that. */
+  seconds: number;
+}
+
+/** The open sessions of Claude Code, first the ones that wait for the person. */
+export interface AiSessions {
+  type: "ai.sessions";
+  sessions: AiSession[];
+}
+
 /** Every message the agent can push over the stream. */
 export type StreamEvent =
   | CpuStats
@@ -176,4 +189,5 @@ export type StreamEvent =
   | WaterState
   | BreaksState
   | MediaState
-  | TasksState;
+  | TasksState
+  | AiSessions;

@@ -61,6 +61,14 @@ const sampleConnection = (pomodoro: Pomodoro, wellness: Wellness, { can_end }: P
       const texts = ["Buy coffee", "Call the bank", "Study for an hour", "Water the plants"];
       handler({ type: topic, tasks: texts.map((text, i) => ({ id: i, text, done: i === 3 })) });
     }
+    if (topic === "ai.sessions") {
+      const sessions = [
+        { name: "Fix the login", state: "waiting" as const, seconds: 130 },
+        { name: "Write the tests", state: "busy" as const, seconds: 20 },
+        { name: "Update the docs", state: "idle" as const, seconds: 5000 },
+      ];
+      handler({ type: topic, sessions });
+    }
     if (topic === "stats.disks") {
       const disk = (name: string, used: number, total: number) => ({ name, used: used * GB, total: total * GB });
       handler({ type: topic, disks: [disk("C:", 310, 476), disk("D:", 870, 931)] });

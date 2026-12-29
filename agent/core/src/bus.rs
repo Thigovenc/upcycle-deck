@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 use serde::Serialize;
 use tokio::sync::broadcast;
 
+use crate::domain::ai::AiSessions;
 use crate::domain::media::MediaState;
 use crate::domain::pomodoro::PomodoroView;
 use crate::domain::processes::TopPrograms;
@@ -29,6 +30,8 @@ pub enum Event {
     Ping(PingSnapshot),
     #[serde(rename = "stats.processes")]
     Processes(TopPrograms),
+    #[serde(rename = "ai.sessions")]
+    AiSessions(AiSessions),
     #[serde(rename = "media")]
     Media(MediaState),
     #[serde(rename = "tasks")]
@@ -66,6 +69,7 @@ impl Event {
             Event::Gpu(_) => "stats.gpu",
             Event::Ping(_) => "stats.ping",
             Event::Processes(_) => "stats.processes",
+            Event::AiSessions(_) => "ai.sessions",
             Event::Media(_) => "media",
             Event::Tasks { .. } => "tasks",
             Event::Theme { .. } => "theme",
