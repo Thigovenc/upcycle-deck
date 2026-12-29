@@ -153,6 +153,10 @@ body {
   --accent: var(--color-focus);
 }
 
+.card[data-accent="claude"] {
+  --accent: var(--color-ai);
+}
+
 .card[data-accent="water"],
 .card[data-accent="breaks"] {
   --accent: var(--color-wellness);

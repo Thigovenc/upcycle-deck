@@ -125,6 +125,18 @@ A new configuration comes with a **Wellness** page. If yours is older, add a pag
 - **Water:** choose the amount for the day in the editor. On the phone, tap morning, afternoon or evening once you drank that part; tap again to take it back. The marks are cleared at midnight.
 - **Breaks:** the phone plays a sound when it is time to get up from the chair, every 60 minutes unless you change it. It waits until you tap **I got up** and then counts again. It also starts over when the PC wakes up from sleep.
 
+### AI
+
+A new configuration comes with an **AI** page. If yours is older, add a page and then **Claude Code**.
+
+It shows the Claude Code sessions open on the PC, from the terminal or the desktop app, and for how long each one has been like that:
+
+- **Needs you:** it stopped at a question or a permission. These come first.
+- **Working:** it is doing what you asked.
+- **Idle:** it finished and waits for the next message.
+
+The PC reads the small files that Claude Code keeps for its open sessions, and never opens the conversations. The name of a session can be the start of its first message: rename it in Claude Code if you don't want that on the phone's screen. These files are not an official interface, so a new version of Claude Code can leave the list empty until Upcycle Deck is updated.
+
 ## Without a window
 
 In the terminal, type:

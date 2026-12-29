@@ -2,6 +2,7 @@ import { registerWidget } from "../core/registry";
 import { breaksWidget } from "./breaks";
 import { buttonWidget } from "./button";
 import { calendarWidget } from "./calendar";
+import { claudeWidget } from "./claude";
 import { cpuWidget } from "./cpu";
 import { disksWidget } from "./disks";
 import { gpuWidget } from "./gpu";
@@ -30,4 +31,5 @@ export function registerBuiltInWidgets(): void {
   registerWidget(pomodoroWidget);
   registerWidget(waterWidget);
   registerWidget(breaksWidget);
+  registerWidget(claudeWidget);
 }

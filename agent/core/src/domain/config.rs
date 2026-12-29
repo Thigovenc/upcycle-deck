@@ -68,7 +68,8 @@ impl AgentConfig {
     }
 
     /// The configuration written on first start: a CPU widget and four buttons, and pages with
-    /// system readings, the programs that use the most, what is playing, tasks and calendar, the Pomodoro, and water and breaks.
+    /// system readings, the programs that use the most, what is playing, tasks and calendar, the Pomodoro,
+    /// water and breaks, and the open sessions of Claude Code.
     pub fn default_for_this_os() -> Self {
         let actions = default_actions();
         let mut widgets = vec![place("cpu", 0, 0, 2, 2)];
@@ -122,6 +123,10 @@ impl AgentConfig {
                     Page {
                         name: "Wellness".into(),
                         widgets: vec![place("water", 0, 0, 2, 2), place("breaks", 2, 0, 2, 2)],
+                    },
+                    Page {
+                        name: "AI".into(),
+                        widgets: vec![place("claude", 0, 0, 4, 2)],
                     },
                 ],
             },

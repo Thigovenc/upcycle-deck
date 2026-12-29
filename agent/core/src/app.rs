@@ -11,6 +11,7 @@ use axum_server::tls_rustls::RustlsConfig;
 use clap::Parser;
 
 use crate::adapters::adb::{self, PHONE_PORT};
+use crate::adapters::claude_sessions::ClaudeSessions;
 use crate::adapters::gpu::SystemGpu;
 use crate::adapters::json_config::JsonConfigRepository;
 use crate::adapters::json_devices::JsonDeviceRepository;
@@ -113,6 +114,15 @@ pub async fn run(args: Args, window: Option<Box<dyn FnOnce(Services) + Send>>) -
         configs.clone(),
         bus.clone(),
         second,
+    ));
+
+    tokio::spawn(run_widget_collector(
+        ClaudeSessions::new()?,
+        "claude",
+        Event::AiSessions,
+        configs.clone(),
+        bus.clone(),
+        2 * second,
     ));
 
     let processes = Arc::new(ProcessService::new(

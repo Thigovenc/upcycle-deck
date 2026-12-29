@@ -64,6 +64,9 @@ The phone says which topics it wants; the agent then sends only those.
 { "type": "stats.gpu", "gpu": { "name": "NVIDIA GeForce RTX 4060", "usage": 21.7, "memory_used": 1740000000, "memory_total": 8340000000, "temperature": 51.6 } }
 { "type": "stats.ping", "server": "1.1.1.1", "ms": 25 }
 
+// agent → phone, every 2 seconds, only while a page has the widget
+{ "type": "ai.sessions", "sessions": [{ "name": "Fix the login", "state": "waiting", "seconds": 130 }] }
+
 // agent → phone, every 3 seconds while someone listens
 { "type": "stats.disks", "disks": [{ "name": "C:", "used": 453000000000, "total": 510000000000 }] }
 
@@ -92,6 +95,6 @@ The phone says which topics it wants; the agent then sends only those.
 { "type": "tasks", "tasks": [{ "id": 1, "text": "Buy coffee", "done": false }] }
 ```
 
-CPU values are percentages from 0 to 100 with one decimal, and come with a `temperature` in °C when the PC knows it. In `stats.gpu`, `gpu` is `null` without a card that can be read, and its `temperature` is `null` when the driver doesn't tell. In `stats.ping`, `ms` is `null` without an answer. Memory and disks are in bytes, and the network in bytes per second. Each program adds up all its processes, and is ranked by its share of the processor or of the memory, whichever is larger. The agent keeps the Pomodoro and the phone only counts down between messages. `phase` is `focus`, `short_break` or `long_break`; `done` counts the focus sessions since the last long break; `finished` is true only when the previous phase has just run out, so panels call for attention. `breaks` works the same way: `left_ms` stays at 0 until the person gets up. In `media`, `track` is `null` when no player is open and `volume` is `null` when there is nothing to play sound on; `cover` changes with the picture, so panels know when to ask for it again. `tasks` always brings the whole list, in the order it was written. Future topics: `ai.usage`, `calendar`.
+CPU values are percentages from 0 to 100 with one decimal, and come with a `temperature` in °C when the PC knows it. In `stats.gpu`, `gpu` is `null` without a card that can be read, and its `temperature` is `null` when the driver doesn't tell. In `stats.ping`, `ms` is `null` without an answer. In `ai.sessions`, `state` is `waiting` (for the person), `busy` or `idle`, and `seconds` tells for how long. Memory and disks are in bytes, and the network in bytes per second. Each program adds up all its processes, and is ranked by its share of the processor or of the memory, whichever is larger. The agent keeps the Pomodoro and the phone only counts down between messages. `phase` is `focus`, `short_break` or `long_break`; `done` counts the focus sessions since the last long break; `finished` is true only when the previous phase has just run out, so panels call for attention. `breaks` works the same way: `left_ms` stays at 0 until the person gets up. In `media`, `track` is `null` when no player is open and `volume` is `null` when there is nothing to play sound on; `cover` changes with the picture, so panels know when to ask for it again. `tasks` always brings the whole list, in the order it was written. Future topics: `ai.usage`, `calendar`.
 
 TypeScript types will be generated from the Rust structs with `ts-rs`; today they live in `panel/src/core/types.ts`.
