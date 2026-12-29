@@ -1,6 +1,6 @@
 [package]
 name = "upcycle-agent"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 # The files in tests/ belong to the modules in src/, which include them. They are not programs of their own.
 autotests = false
