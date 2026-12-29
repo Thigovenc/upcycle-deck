@@ -73,8 +73,12 @@ async fn connect(adb: &Path, serial: &str, agent_port: u16) {
 }
 
 async fn run(adb: &Path, args: &[&str]) -> anyhow::Result<()> {
+    let mut command = Command::new(adb);
+    // The installed program has no console, so Windows would open one for adb.
+    #[cfg(windows)]
+    command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     // No pipes: the server that adb leaves running would keep them open.
-    let status = Command::new(adb)
+    let status = command
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::null())

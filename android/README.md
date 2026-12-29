@@ -25,4 +25,13 @@ app/src/main/res/     Retro layout, drawables, launcher icon
 ./gradlew testDebugUnitTest
 ```
 
+### APK to install
+
+```powershell
+./gradlew assembleRelease
+powershell -ExecutionPolicy Bypass -File ../tools/sign-apk.ps1   # app/build/outputs/apk/release/upcycle-deck.apk
+```
+
+The script asks for the password of the key, and creates the key the first time, in your user folder. Back up the file and the password outside the repository: without both, a new version can't be installed over the old one. A phone with `app-debug.apk` has to uninstall it first, and pair again.
+
 Requires JDK 17 and the Android SDK (Android Studio includes both).

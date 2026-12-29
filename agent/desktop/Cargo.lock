@@ -4810,6 +4810,7 @@ dependencies = [
  "tokio",
  "tracing-subscriber",
  "upcycle-agent",
+ "windows",
 ]
 
 [[package]]

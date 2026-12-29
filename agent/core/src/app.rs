@@ -52,7 +52,7 @@ pub struct Args {
     /// Listen on the local network so the phone can connect over Wi-Fi.
     /// Without it the agent only answers on this computer and over a USB cable.
     #[arg(long)]
-    lan: bool,
+    pub lan: bool,
 
     /// Do not look for phones on the USB cable.
     #[arg(long)]

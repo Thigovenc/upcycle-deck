@@ -47,6 +47,15 @@ After changing the editor, build it again and then `desktop`, which carries its 
 
 Options: `--port` (default 8765), `--lan` (listen on the local network), `--no-usb` (leave the USB cable alone), `--config <file>`, `--panel-dir <dir>`.
 
+## Windows installer
+
+```bash
+cd desktop
+npx @tauri-apps/cli@2 build   # target/release/bundle/nsis/
+```
+
+It installs for the current user, without administrator rights, and carries the panel inside. The installed program has no terminal: opened without options, it listens on the local network as with `--lan`, and an error that stops it comes in a message. It is not signed, so Windows may warn about an unknown publisher.
+
 ## USB
 
 The agent follows the phones that `adb` sees and runs `adb reverse tcp:8765 tcp:<port>` on each one, so `127.0.0.1:8765` on the phone leads to the agent. It does this for every phone with USB debugging accepted, and starts the `adb` server if it isn't running. The cable gives no access by itself: the phone still has to be paired.

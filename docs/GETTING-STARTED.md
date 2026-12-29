@@ -11,7 +11,7 @@ You need Rust (stable) and Node 22 with pnpm 10. For the phone app, Android Stud
 ```bash
 cd panel && pnpm install && pnpm build
 cd ../agent/editor && pnpm install && pnpm build
-cd ../desktop && cargo build --release
+cd ../desktop && cargo build
 cd ../../android && ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
 ```
 
@@ -20,7 +20,7 @@ cd ../../android && ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-
 From `agent/desktop`:
 
 ```bash
-cargo run --release -- --lan --panel-dir ../../panel/dist
+cargo run -- --lan --panel-dir ../../panel/dist
 ```
 
 This opens Upcycle Deck's window. Closing it only hides it: the agent keeps running next to the clock, so your phone stays connected. Click the icon there to open the window again. To stop the agent, right-click the icon and choose **Quit**, or press Ctrl+C in the terminal.
